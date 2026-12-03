@@ -20,50 +20,30 @@ class OverviewPage extends StatelessWidget {
     final serverTime = data.lastUpdated.add(demoTimeZone);
     final hours = serverTime.hour.toString().padLeft(2, '0');
     final minutes = serverTime.minute.toString().padLeft(2, '0');
-    Widget reading(String value) => Text(
-      value,
-      style: TextStyle(
-        color: CupertinoColors.label.resolveFrom(context),
-        fontWeight: FontWeight.w600,
-      ),
-    );
-
     return PreviewPage(
       title: '概览',
       sections: [
-        PreviewSection(
+        PreviewStatusCard(
           title: '实例状态',
-          rows: [
-            CupertinoListTile.notched(
-              leading: Icon(
-                CupertinoIcons.circle_fill,
-                size: 10,
-                color: CupertinoDynamicColor.resolve(color, context),
-              ),
-              title: Text(status),
-              subtitle: Text(
-                data.connected
-                    ? '香港服务器 · 已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时'
-                    : '香港服务器 · 最后更新 $hours:$minutes',
-                maxLines: 3,
-                overflow: TextOverflow.visible,
-              ),
-            ),
-          ],
+          status: status,
+          color: color,
+          detail: data.connected
+              ? '香港服务器 · 已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时'
+              : '香港服务器 · 最后更新 $hours:$minutes',
         ),
         PreviewSection(
           title: data.connected ? '今日活动' : '最近活动',
           rows: [
             if (data.todayActivity.isEmpty)
-              const CupertinoListTile.notched(title: Text('暂无活动数据'))
+              const PreviewRow(label: '暂无活动数据')
             else ...[
-              CupertinoListTile.notched(
-                title: const Text('消息'),
-                additionalInfo: reading(_groupThousands(data.todayMessages)),
+              PreviewRow(
+                label: '消息',
+                value: _groupThousands(data.todayMessages),
               ),
-              CupertinoListTile.notched(
-                title: const Text('Token'),
-                additionalInfo: reading(_groupThousands(data.todayTokens)),
+              PreviewRow(
+                label: 'Token',
+                value: _groupThousands(data.todayTokens),
               ),
             ],
           ],
@@ -71,18 +51,9 @@ class OverviewPage extends StatelessWidget {
         PreviewSection(
           title: data.connected ? '服务状态' : '最后已知服务状态',
           rows: [
-            CupertinoListTile.notched(
-              title: const Text('消息平台'),
-              additionalInfo: reading('${data.onlinePlatforms} 个在线'),
-            ),
-            CupertinoListTile.notched(
-              title: const Text('模型提供商'),
-              additionalInfo: reading('${data.availableProviders} 个可用'),
-            ),
-            CupertinoListTile.notched(
-              title: const Text('插件'),
-              additionalInfo: reading('${data.enabledPlugins} 个已启用'),
-            ),
+            PreviewRow(label: '消息平台', value: '${data.onlinePlatforms} 个在线'),
+            PreviewRow(label: '模型提供商', value: '${data.availableProviders} 个可用'),
+            PreviewRow(label: '插件', value: '${data.enabledPlugins} 个已启用'),
           ],
         ),
       ],

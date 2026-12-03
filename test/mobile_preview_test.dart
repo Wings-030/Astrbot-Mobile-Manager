@@ -168,12 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> tab(String label) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(CupertinoTabBar),
-          matching: find.text(label),
-        ),
-      );
+      await tester.tap(find.byKey(ValueKey('tab-$label')));
       await tester.pumpAndSettle();
     }
 
@@ -183,7 +178,7 @@ void main() {
     final plugin = find.widgetWithText(CupertinoListTile, '待办清单');
     await tester.dragUntilVisible(
       plugin.hitTestable(),
-      find.byType(ListView),
+      find.byType(CustomScrollView),
       const Offset(0, -300),
     );
     await tester.tap(

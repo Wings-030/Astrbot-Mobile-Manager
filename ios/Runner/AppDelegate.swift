@@ -11,6 +11,12 @@ import webview_flutter_wkwebview
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     excludeConnectionDataFromBackup()
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AstrBotPreviewTransparency")
+    {
+      let channel = FlutterEventChannel(
+        name: "app.astrbotmobile/preview_transparency", binaryMessenger: registrar.messenger())
+      channel.setStreamHandler(PreviewTransparencyEvents())
+    }
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AstrBotMobileWebFiles")
     else { return }
     let channel = FlutterMethodChannel(
@@ -57,6 +63,42 @@ import webview_flutter_wkwebview
       resources.isExcludedFromBackup = true
       try? directory.setResourceValues(resources)
     }
+  }
+}
+
+private final class PreviewTransparencyEvents: NSObject, FlutterStreamHandler {
+  private var observations: [NSObjectProtocol] = []
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
+    -> FlutterError?
+  {
+    stopObserving()
+    observations = [
+      UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+      UIScene.didActivateNotification,
+    ].map { name in
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+        events(UIAccessibility.isReduceTransparencyEnabled)
+      }
+    }
+    events(UIAccessibility.isReduceTransparencyEnabled)
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stopObserving()
+    return nil
+  }
+
+  private func stopObserving() {
+    for observation in observations {
+      NotificationCenter.default.removeObserver(observation)
+    }
+    observations.removeAll()
+  }
+
+  deinit {
+    stopObserving()
   }
 }
 
