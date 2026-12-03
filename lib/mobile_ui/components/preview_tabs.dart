@@ -25,6 +25,9 @@ class PreviewTabs extends StatefulWidget {
   final bool reduceTransparency;
   final bool systemReduceTransparency;
 
+  static void select(BuildContext context, int index) =>
+      context.findAncestorStateOfType<_PreviewTabsState>()!._select(index);
+
   @override
   State<PreviewTabs> createState() => _PreviewTabsState();
 }
@@ -176,6 +179,7 @@ class _FloatingTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassSurface(
     key: const ValueKey('floating-tab-bar'),
+    height: itemHeight + 2 * PreviewStyle.tabPadding,
     child: Padding(
       padding: const EdgeInsets.all(PreviewStyle.tabPadding),
       child: Row(

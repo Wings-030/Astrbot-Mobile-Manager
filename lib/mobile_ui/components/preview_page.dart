@@ -31,10 +31,16 @@ class _PreviewPageRoute extends CupertinoPageRoute<void> {
 }
 
 class PreviewPage extends StatelessWidget {
-  const PreviewPage({super.key, required this.title, required this.sections});
+  const PreviewPage({
+    super.key,
+    required this.title,
+    required this.sections,
+    this.trailing,
+  });
 
   final String title;
   final List<Widget> sections;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +53,7 @@ class PreviewPage extends StatelessWidget {
           CupertinoSliverNavigationBar(
             largeTitle: Text(title),
             alwaysShowMiddle: false,
+            trailing: trailing,
             backgroundColor: chrome.opaque
                 ? CupertinoColors.systemGroupedBackground
                 : null,
@@ -79,21 +86,16 @@ class PreviewPage extends StatelessWidget {
 }
 
 class PreviewSection extends StatelessWidget {
-  const PreviewSection({super.key, required this.title, required this.rows});
+  const PreviewSection({super.key, this.title, required this.rows});
 
-  final String title;
+  final String? title;
   final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) => CupertinoListSection.insetGrouped(
     margin: EdgeInsets.zero,
-    decoration: BoxDecoration(
-      color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
-        context,
-      ),
-      borderRadius: BorderRadius.circular(PreviewStyle.rowRadius),
-    ),
-    header: Semantics(header: true, child: Text(title)),
+    decoration: PreviewStyle.cardDecoration(context),
+    header: title == null ? null : Semantics(header: true, child: Text(title!)),
     children: rows,
   );
 }
@@ -104,6 +106,7 @@ class PreviewRow extends StatelessWidget {
     required this.label,
     this.detail,
     this.value,
+    this.valueStyle,
     this.leading,
     this.trailing,
     this.selected,
@@ -113,6 +116,7 @@ class PreviewRow extends StatelessWidget {
   final String label;
   final String? detail;
   final String? value;
+  final TextStyle? valueStyle;
   final Widget? leading;
   final Widget? trailing;
   final bool? selected;
@@ -133,10 +137,12 @@ class PreviewRow extends StatelessWidget {
           ? null
           : Text(
               reading,
-              style: TextStyle(
-                color: CupertinoColors.label.resolveFrom(context),
-                fontWeight: FontWeight.w600,
-              ),
+              style:
+                  valueStyle ??
+                  TextStyle(
+                    color: CupertinoColors.label.resolveFrom(context),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
       trailing:
           trailing ??
@@ -154,30 +160,51 @@ class PreviewRow extends StatelessWidget {
 class PreviewStatusCard extends StatelessWidget {
   const PreviewStatusCard({
     super.key,
-    required this.title,
     required this.status,
     required this.detail,
     required this.color,
   });
 
-  final String title;
   final String status;
   final String detail;
   final CupertinoDynamicColor color;
 
   @override
-  Widget build(BuildContext context) => PreviewSection(
-    title: title,
-    rows: [
-      PreviewRow(
-        label: status,
-        detail: detail,
-        leading: Icon(
-          CupertinoIcons.circle_fill,
-          size: 10,
-          color: color.resolveFrom(context),
-        ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: PreviewStyle.cardDecoration(context),
+    child: Padding(
+      padding: const EdgeInsets.all(PreviewStyle.pageInset),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  CupertinoIcons.circle_fill,
+                  size: 10,
+                  color: color.resolveFrom(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  status,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            detail,
+            style: TextStyle(
+              fontSize: 14,
+              color: PreviewStyle.secondaryText(context),
+            ),
+          ),
+        ],
       ),
-    ],
+    ),
   );
 }

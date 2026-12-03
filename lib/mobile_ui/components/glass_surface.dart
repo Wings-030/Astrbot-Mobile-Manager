@@ -25,8 +25,9 @@ enum GlassTreatment {
 }
 
 class GlassSurface extends StatefulWidget {
-  const GlassSurface({super.key, required this.child});
+  const GlassSurface({super.key, required this.height, required this.child});
 
+  final double height;
   final Widget child;
 
   @override
@@ -40,6 +41,7 @@ class _GlassSurfaceState extends State<GlassSurface> {
   static final _blur = ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6);
   ui.ImageFilter? _refraction;
   ui.FragmentShader? _shader;
+  double? _lensHeight;
 
   @override
   void dispose() {
@@ -62,15 +64,21 @@ class _GlassSurfaceState extends State<GlassSurface> {
       context,
     );
     final rim = CupertinoColors.opaqueSeparator.resolveFrom(context);
+    final lensHeight = widget.height * MediaQuery.devicePixelRatioOf(context);
 
     return FutureBuilder(
       future: treatment == GlassTreatment.refractive ? _program : null,
       builder: (context, snapshot) {
-        if (treatment == GlassTreatment.refractive && snapshot.hasData) {
-          _refraction ??= ui.ImageFilter.shader(
-            _shader = snapshot.requireData.fragmentShader(),
+        if (treatment == GlassTreatment.refractive &&
+            snapshot.hasData &&
+            lensHeight != _lensHeight) {
+          final shader = _shader ??= snapshot.requireData.fragmentShader();
+          shader.setFloat(2, lensHeight);
+          _refraction = ui.ImageFilter.shader(
+            shader,
             filterQuality: FilterQuality.low,
           );
+          _lensHeight = lensHeight;
         }
         final solid = treatment == GlassTreatment.solid;
         final lens =

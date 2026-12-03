@@ -5,12 +5,16 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'components/preview_page.dart';
 import 'components/preview_style.dart';
 import 'components/preview_tabs.dart';
 import 'conversations/conversations_page.dart';
 import 'demo/demo_data.dart';
 import 'demo/demo_store.dart';
 import 'management/management_page.dart';
+import 'management/service_list_page.dart';
+import 'overview/activity_metric.dart';
+import 'overview/activity_trend_page.dart';
 import 'overview/overview_page.dart';
 import 'settings/settings_page.dart';
 
@@ -22,6 +26,7 @@ class MobilePreviewApp extends StatefulWidget {
 }
 
 class _MobilePreviewAppState extends State<MobilePreviewApp> {
+  static const _settingsTab = 3;
   final _demo = DemoStore();
   PreviewTheme _theme = PreviewTheme.system;
   GlassMode _glassMode = GlassMode.automatic;
@@ -62,11 +67,39 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
     super.dispose();
   }
 
-  WidgetBuilder _sample(Widget Function(DemoSnapshot) page) =>
+  WidgetBuilder _sample(Widget Function(BuildContext, DemoSnapshot) page) =>
       (_) => ListenableBuilder(
         listenable: _demo,
-        builder: (_, _) => page(_demo.snapshot),
+        builder: (context, _) => page(context, _demo.snapshot),
       );
+
+  void _openService(BuildContext context, ServiceCategory category) {
+    unawaited(
+      pushPreviewPage(
+        context,
+        title: category.title,
+        builder: _sample(
+          (_, data) => ServiceListPage(
+            category: category,
+            data: data,
+            onPluginEnabled: _demo.setPluginEnabled,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openTrend(BuildContext context, ActivityMetric metric) {
+    unawaited(
+      pushPreviewPage(
+        context,
+        title: metric.trendTitle,
+        builder: _sample(
+          (_, data) => ActivityTrendPage(data: data, metric: metric),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => CupertinoApp(
@@ -85,22 +118,29 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
         (
           label: '概览',
           icon: CupertinoIcons.chart_bar,
-          builder: _sample((data) => OverviewPage(data: data)),
+          builder: _sample(
+            (context, data) => OverviewPage(
+              data: data,
+              onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
+              onOpenTrend: (metric) => _openTrend(context, metric),
+              onOpenService: (category) => _openService(context, category),
+            ),
+          ),
         ),
         (
           label: '会话',
           icon: CupertinoIcons.chat_bubble_2,
           builder: _sample(
-            (data) => ConversationsPage(sessions: data.sessions),
+            (_, data) => ConversationsPage(sessions: data.sessions),
           ),
         ),
         (
           label: '管理',
           icon: CupertinoIcons.square_grid_2x2,
           builder: _sample(
-            (data) => ManagementPage(
+            (context, data) => ManagementPage(
               data: data,
-              onPluginEnabled: _demo.setPluginEnabled,
+              onOpenService: (category) => _openService(context, category),
             ),
           ),
         ),
@@ -108,7 +148,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
           label: '设置',
           icon: CupertinoIcons.gear,
           builder: _sample(
-            (data) => PreviewSettingsPage(
+            (_, data) => PreviewSettingsPage(
               scenario: data.scenario,
               onScenarioSelected: _demo.selectScenario,
               onThemeSelected: (theme) => setState(() => _theme = theme),

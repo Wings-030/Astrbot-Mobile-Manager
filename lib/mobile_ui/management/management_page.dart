@@ -2,66 +2,35 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../components/preview_page.dart';
-import '../components/preview_style.dart';
 import '../demo/demo_data.dart';
+import 'service_list_page.dart';
 
 class ManagementPage extends StatelessWidget {
   const ManagementPage({
     super.key,
     required this.data,
-    required this.onPluginEnabled,
+    required this.onOpenService,
   });
 
   final DemoSnapshot data;
-  final void Function(String name, bool enabled) onPluginEnabled;
+  final ValueChanged<ServiceCategory> onOpenService;
 
   @override
   Widget build(BuildContext context) => PreviewPage(
     title: '管理',
     sections: [
-      _services('消息平台', data.platforms),
-      _services('模型提供商', data.providers),
       PreviewSection(
-        title: '插件',
+        title: '服务',
         rows: [
-          if (data.plugins.isEmpty)
-            const PreviewRow(label: '暂无插件')
-          else
-            for (final plugin in data.plugins)
-              MergeSemantics(
-                child: PreviewRow(
-                  label: plugin.name,
-                  trailing: SizedBox(
-                    height: PreviewStyle.targetSize,
-                    child: CupertinoSwitch(
-                      value: plugin.enabled,
-                      onChanged: !data.connected
-                          ? null
-                          : (enabled) => onPluginEnabled(plugin.name, enabled),
-                    ),
-                  ),
-                ),
-              ),
+          for (final category in ServiceCategory.values)
+            PreviewRow(
+              label: category.title,
+              value: category.summary(data),
+              leading: ServiceIcon(category: category),
+              onTap: () => onOpenService(category),
+            ),
         ],
       ),
-    ],
-  );
-
-  Widget _services(String title, List<DemoService> services) => PreviewSection(
-    title: title,
-    rows: [
-      if (services.isEmpty)
-        const PreviewRow(label: '暂无服务')
-      else
-        for (final service in services)
-          PreviewRow(
-            label: service.name,
-            value: switch (service.status) {
-              DemoServiceStatus.available => '可用',
-              DemoServiceStatus.offline => '停用',
-              DemoServiceStatus.failed => '异常',
-            },
-          ),
     ],
   );
 }

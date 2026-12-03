@@ -21,6 +21,16 @@ abstract final class PreviewStyle {
   static double get targetSize =>
       defaultTargetPlatform == TargetPlatform.iOS ? 44 : 48;
 
+  static BoxDecoration cardDecoration(BuildContext context) => BoxDecoration(
+    color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+      context,
+    ),
+    borderRadius: BorderRadius.circular(rowRadius),
+  );
+
+  static Color secondaryText(BuildContext context) =>
+      CupertinoColors.label.resolveFrom(context).withValues(alpha: 0.68);
+
   static void selectionFeedback() {
     unawaited(HapticFeedback.selectionClick());
   }

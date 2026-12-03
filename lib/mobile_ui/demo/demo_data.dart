@@ -3,6 +3,8 @@ enum DemoScenario { normal, empty, degraded, disconnected }
 
 enum DemoServiceStatus { available, offline, failed }
 
+enum DemoActivityRange { day, week }
+
 typedef DemoService = ({String name, DemoServiceStatus status});
 
 typedef DemoPlugin = ({String name, bool enabled});
@@ -29,7 +31,7 @@ class DemoSnapshot {
   final DemoScenario scenario;
   final bool connected;
   final DateTime now;
-  final DateTime lastUpdated;
+  final DateTime? lastUpdated;
   final DateTime startedAt;
   final List<DemoActivity> activity;
   final List<DemoService> platforms;
@@ -37,23 +39,57 @@ class DemoSnapshot {
   final List<DemoPlugin> plugins;
   final List<String> sessions;
 
-  DateTime get observedAt => connected ? now : lastUpdated;
+  DateTime get observedAt => connected ? now : lastUpdated ?? now;
 
-  Iterable<DemoActivity> get todayActivity {
+  bool get hasSnapshot => connected || lastUpdated != null;
+
+  DateTime get _serverMidnight {
     final serverTime = observedAt.add(demoTimeZone);
-    final midnight = DateTime.utc(
+    return DateTime.utc(
       serverTime.year,
       serverTime.month,
       serverTime.day,
     ).subtract(demoTimeZone);
-    return activity.where((entry) => !entry.at.isBefore(midnight));
   }
+
+  Iterable<DemoActivity> get todayActivity => _activitySince(_serverMidnight);
+
+  Iterable<DemoActivity> _activitySince(DateTime start) => hasSnapshot
+      ? activity.where(
+          (entry) => !entry.at.isBefore(start) && !entry.at.isAfter(observedAt),
+        )
+      : const [];
 
   int get todayMessages =>
       todayActivity.fold(0, (total, entry) => total + entry.messages);
 
   int get todayTokens =>
       todayActivity.fold(0, (total, entry) => total + entry.tokens);
+
+  List<DemoActivity> activityBuckets(DemoActivityRange range) {
+    final day = range == DemoActivityRange.day;
+    final start = day
+        ? _serverMidnight
+        : _serverMidnight.subtract(const Duration(days: 6));
+    final buckets = <DateTime, DemoActivity>{};
+    for (final entry in _activitySince(start)) {
+      final server = entry.at.add(demoTimeZone);
+      final at = DateTime.utc(
+        server.year,
+        server.month,
+        server.day,
+        day ? server.hour : 0,
+      ).subtract(demoTimeZone);
+      final previous = buckets[at];
+      buckets[at] = (
+        at: at,
+        messages: (previous?.messages ?? 0) + entry.messages,
+        tokens: (previous?.tokens ?? 0) + entry.tokens,
+      );
+    }
+    return buckets.values.toList()
+      ..sort((first, second) => first.at.compareTo(second.at));
+  }
 
   int get onlinePlatforms => _availableCount(platforms);
   int get availableProviders => _availableCount(providers);
@@ -86,6 +122,36 @@ DemoSnapshot demoSample(DemoScenario scenario) {
     activity: empty
         ? const []
         : List.unmodifiable([
+            (
+              at: demoStart.subtract(const Duration(days: 6)),
+              messages: 1040,
+              tokens: 65200,
+            ),
+            (
+              at: demoStart.subtract(const Duration(days: 5)),
+              messages: 1210,
+              tokens: 74900,
+            ),
+            (
+              at: demoStart.subtract(const Duration(days: 4)),
+              messages: 970,
+              tokens: 62000,
+            ),
+            (
+              at: demoStart.subtract(const Duration(days: 3)),
+              messages: 1420,
+              tokens: 90700,
+            ),
+            (
+              at: demoStart.subtract(const Duration(days: 2)),
+              messages: 1180,
+              tokens: 78100,
+            ),
+            (
+              at: demoStart.subtract(const Duration(days: 1)),
+              messages: 1370,
+              tokens: 87600,
+            ),
             (at: DateTime.utc(2026, 12, 2, 23), messages: 110, tokens: 7100),
             (at: DateTime.utc(2026, 12, 3), messages: 178, tokens: 11300),
             (at: DateTime.utc(2026, 12, 3, 1), messages: 226, tokens: 14800),

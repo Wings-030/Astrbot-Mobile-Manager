@@ -147,9 +147,9 @@ void main() {
       preview.main();
       await tester.pumpAndSettle();
 
-      expect(find.text('运行正常'), findsOneWidget);
+      expect(find.text('AstrBot 正常运行'), findsOneWidget);
       expect(find.text('1,284'), findsOneWidget);
-      expect(find.text('82,600'), findsOneWidget);
+      expect(find.text('82.6K'), findsOneWidget);
       expect(preferences.reads, isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
     }
@@ -175,6 +175,8 @@ void main() {
     await tab('会话');
     expect(find.text('每周资讯整理'), findsOneWidget);
     await tab('管理');
+    await tester.tap(find.widgetWithText(CupertinoListTile, '插件'));
+    await tester.pumpAndSettle();
     final plugin = find.widgetWithText(CupertinoListTile, '待办清单');
     await tester.dragUntilVisible(
       plugin.hitTestable(),
@@ -186,19 +188,36 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tab('概览');
-    expect(find.text('13 个已启用'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('13 个').hitTestable(),
+      find.byType(CustomScrollView),
+      const Offset(0, -250),
+    );
 
     for (final (option, result) in [
-      ('无数据', '暂无活动数据'),
+      ('无数据', '暂无数据'),
       ('部分服务异常', '部分服务异常'),
       ('连接中断', '香港服务器 · 最后更新 12:00'),
-      ('正常', '12 个已启用'),
+      ('正常', '12 个'),
     ]) {
       await tab('设置');
       await tester.tap(find.text(option));
       await tester.pumpAndSettle();
       await tab('概览');
-      expect(find.text(result), findsOneWidget);
+      if (option == '正常') {
+        await tester.dragUntilVisible(
+          find.text(result).hitTestable(),
+          find.byType(CustomScrollView),
+          const Offset(0, -250),
+        );
+      } else {
+        tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position
+            .jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(find.text(result), findsWidgets);
+      }
     }
   });
 }

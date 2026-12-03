@@ -2,6 +2,7 @@
 #include <flutter/runtime_effect.glsl>
 
 uniform vec2 u_size;
+uniform float u_lens_height;
 uniform sampler2D u_backdrop;
 
 out vec4 frag_color;
@@ -14,10 +15,12 @@ void main() {
   float distance = length(from_axis);
   float rim = smoothstep(0.48 * radius, radius, distance);
   vec2 normal = from_axis / max(distance, 1.0);
+  // Backdrop textures can cover more than the clipped bar.
+  float lens_radius = min(radius, 0.5 * u_lens_height);
   // Bend the sampled image inward at the rim; keep the center stationary.
   // Flutter 3.50 uses top-down render-target textures on all Impeller backends.
-  vec2 uv = (point - normal * (0.30 * radius * rim * rim)) / u_size;
-  vec2 blur = (radius * 0.08) / u_size;
+  vec2 uv = (point - normal * (0.30 * lens_radius * rim * rim)) / u_size;
+  vec2 blur = (lens_radius * 0.08) / u_size;
   frag_color = 0.40 * texture(u_backdrop, uv) + 0.15 * (
       texture(u_backdrop, uv + vec2(blur.x, 0.0)) +
       texture(u_backdrop, uv - vec2(blur.x, 0.0)) +

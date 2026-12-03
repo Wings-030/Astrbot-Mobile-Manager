@@ -31,7 +31,7 @@ class DemoStore extends ChangeNotifier {
 
   late DemoSnapshot _sample;
   late DateTime _now;
-  late DateTime _lastUpdated;
+  late DateTime? _lastUpdated;
   late bool _connected;
   late List<DemoActivity> _activity;
   late List<DemoPlugin> _plugins;

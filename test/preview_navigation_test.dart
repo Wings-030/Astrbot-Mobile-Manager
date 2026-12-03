@@ -80,6 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _tab(tester, '管理');
+    await _open(tester, '插件');
     final last = find.widgetWithText(PreviewRow, '待办清单');
     await tester.dragUntilVisible(
       last.hitTestable(),
@@ -111,7 +112,7 @@ void main() {
     expect(input, findsNothing);
     expect(find.text('最近会话'), findsOneWidget);
     await _systemBack(tester);
-    expect(find.text('运行正常'), findsOneWidget);
+    expect(find.text('AstrBot 正常运行'), findsOneWidget);
   });
 
   testWidgets('Sheet dismisses on system back and solid glass keeps geometry', (
@@ -151,7 +152,7 @@ void main() {
     expect(_filter(tester).enabled, isFalse);
     expect(tester.getRect(bar), original);
     await _tab(tester, '概览');
-    expect(find.text('运行正常'), findsOneWidget);
+    expect(find.text('AstrBot 正常运行'), findsOneWidget);
   });
 
   testWidgets(
