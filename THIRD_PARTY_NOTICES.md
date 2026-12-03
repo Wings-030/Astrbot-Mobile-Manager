@@ -19,6 +19,8 @@ The exact versions and hashes of the Dart packages are recorded in [pubspec.lock
 | Direct runtime dependency | License | Primary source |
 | --- | --- | --- |
 | Flutter, Material UI | BSD-3-Clause | [Flutter](https://github.com/flutter/flutter/blob/ae9b586f34a8443573f82ef57c3bf914a908cbf7/LICENSE), [material_ui](https://pub.dev/packages/material_ui/versions/1.11.1/license) |
+| Cupertino UI | BSD-3-Clause | [cupertino_ui](https://pub.dev/packages/cupertino_ui/versions/1.1.7/license) |
+| Cupertino Icons | MIT | [cupertino_icons](https://pub.dev/packages/cupertino_icons/versions/1.0.9/license) |
 | dartssh2 | MIT | [dartssh2](https://pub.dev/packages/dartssh2/versions/4.2.0/license) |
 | flutter_secure_storage | BSD-3-Clause | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage/versions/11.2.0/license) |
 | file_selector | BSD-3-Clause | [file_selector](https://pub.dev/packages/file_selector/versions/1.1.0/license) |

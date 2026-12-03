@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
+import 'package:astrbot_mobile_manager/main_preview.dart' as preview;
+import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_data.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_store.dart';
+import 'package:astrbot_mobile_manager/models/connection_profile.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+
+final class _RecordingPreferences extends InMemorySharedPreferencesAsync {
+  _RecordingPreferences(super.data) : super.withData();
+
+  final reads = <String>[];
+
+  @override
+  Future<String?> getString(String key, SharedPreferencesOptions options) {
+    reads.add(key);
+    return super.getString(key, options);
+  }
+}
+
+final class _OfflineSockets extends IOOverrides {
+  int attempts = 0;
+
+  Never _reject() {
+    attempts++;
+    throw StateError('The preview tried to open a socket.');
+  }
+
+  @override
+  Future<Socket> socketConnect(
+    Object? host,
+    int port, {
+    Object? sourceAddress,
+    int sourcePort = 0,
+    Duration? timeout,
+  }) => _reject();
+
+  @override
+  Future<ConnectionTask<Socket>> socketStartConnect(
+    Object? host,
+    int port, {
+    Object? sourceAddress,
+    int sourcePort = 0,
+  }) => _reject();
+
+  @override
+  Future<ServerSocket> serverSocketBind(
+    Object? address,
+    int port, {
+    int backlog = 0,
+    bool v6Only = false,
+    bool shared = false,
+  }) => _reject();
+}
+
+void main() {
+  test(
+    'A scripted timeline advances explicitly and replays on reset',
+    () async {
+      final store = DemoStore();
+      addTearDown(store.dispose);
+      final events = <({DateTime at, DemoEvent event})>[];
+      final subscription = store.events.listen(events.add);
+      addTearDown(subscription.cancel);
+
+      final normal = store.snapshot;
+      expect(normal.todayMessages, 1284);
+      expect(normal.todayTokens, 82600);
+      expect(normal.onlinePlatforms, 2);
+      expect(normal.availableProviders, 4);
+      expect(normal.enabledPlugins, 12);
+
+      store.setPluginEnabled('待办清单', true);
+      expect(store.snapshot.enabledPlugins, 13);
+      expect(normal.enabledPlugins, 12);
+
+      store.advance(const Duration(minutes: 2));
+      await Future<void>.delayed(Duration.zero);
+      expect(events.map((event) => event.event), [
+        isA<DemoActivityEvent>(),
+        isA<DemoConnectionEvent>(),
+      ]);
+      expect(store.snapshot.connected, isFalse);
+      expect(store.snapshot.todayTokens, 82780);
+      expect(
+        store.snapshot.lastUpdated,
+        demoStart.add(const Duration(minutes: 1)),
+      );
+      store.setPluginEnabled('待办清单', false);
+      expect(store.snapshot.enabledPlugins, 13);
+
+      store.advance(const Duration(minutes: 1));
+      expect(store.snapshot.connected, isTrue);
+      expect(store.snapshot.lastUpdated, store.now);
+      store.advance(const Duration(hours: 12));
+      expect(store.snapshot.todayActivity, isEmpty);
+
+      store.selectScenario(DemoScenario.normal);
+      expect(store.now, demoStart);
+      expect(store.snapshot.todayMessages, 1284);
+      expect(store.snapshot.enabledPlugins, 12);
+    },
+  );
+
+  testWidgets('Preview starts directly with or without saved SSH metadata', (
+    tester,
+  ) async {
+    final original = SharedPreferencesAsyncPlatform.instance;
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = original);
+    final originalOverrides = IOOverrides.current;
+    final sockets = _OfflineSockets();
+    IOOverrides.global = sockets;
+    addTearDown(() => IOOverrides.global = originalOverrides);
+    const secureStorage = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final credentialCalls = <String>[];
+    messenger.setMockMethodCallHandler(secureStorage, (call) async {
+      credentialCalls.add(call.method);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(secureStorage, null));
+
+    final saved = jsonEncode({
+      'profile': const ConnectionProfile(
+        host: 'example.test',
+        username: 'demo',
+      ).toJson(),
+      'credentialsRef': 'a',
+    });
+
+    for (final data in <Map<String, Object>>[
+      {},
+      {ConnectionStore.profileKey: saved},
+    ]) {
+      final preferences = _RecordingPreferences(data);
+      SharedPreferencesAsyncPlatform.instance = preferences;
+      preview.main();
+      await tester.pumpAndSettle();
+
+      expect(find.text('运行正常'), findsOneWidget);
+      expect(find.text('1,284'), findsOneWidget);
+      expect(find.text('82,600'), findsOneWidget);
+      expect(preferences.reads, isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    expect(credentialCalls, isEmpty);
+    expect(sockets.attempts, 0);
+  });
+
+  testWidgets('All tabs read the same scenario and plugin state', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 740));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    preview.main();
+    await tester.pumpAndSettle();
+
+    Future<void> tab(String label) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CupertinoTabBar),
+          matching: find.text(label),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tab('会话');
+    expect(find.text('每周资讯整理'), findsOneWidget);
+    await tab('管理');
+    final plugin = find.widgetWithText(CupertinoListTile, '待办清单');
+    await tester.dragUntilVisible(
+      plugin.hitTestable(),
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.tap(
+      find.descendant(of: plugin, matching: find.byType(CupertinoSwitch)),
+    );
+    await tester.pumpAndSettle();
+    await tab('概览');
+    expect(find.text('13 个已启用'), findsOneWidget);
+
+    for (final (option, result) in [
+      ('无数据', '暂无活动数据'),
+      ('部分服务异常', '部分服务异常'),
+      ('连接中断', '香港服务器 · 最后更新 12:00'),
+      ('正常', '12 个已启用'),
+    ]) {
+      await tab('设置');
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+      await tab('概览');
+      expect(find.text(result), findsOneWidget);
+    }
+  });
+}
