@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'demo_chat.dart';
 import 'demo_data.dart';
+import 'demo_management.dart';
 
 sealed class DemoEvent {
   const DemoEvent();
@@ -28,15 +29,21 @@ typedef _ScheduledEvent = ({Duration after, DemoEvent event});
 class DemoStore extends ChangeNotifier {
   DemoStore([DemoScenario scenario = DemoScenario.normal]) {
     _load(scenario);
+    management.addListener(_onManagementChanged);
+    chat.retrievalEnabled = () => management.chatRetrievalEnabled;
+    chat.configuredModels = () => management.chatModels;
+    chat.configuredProfiles = () =>
+        management.items(ManagedKind.profile).map((profile) => profile.name);
+    chat.mappedProfile = management.chatProfileFor;
   }
 
   final chat = DemoChatStore();
+  final management = DemoManagementStore();
   late DemoSnapshot _sample;
   late DateTime _now;
   late DateTime? _lastUpdated;
   late bool _connected;
   late List<DemoActivity> _activity;
-  late List<DemoPlugin> _plugins;
   late List<_ScheduledEvent> _timeline;
   int _nextEvent = 0;
 
@@ -53,25 +60,28 @@ class DemoStore extends ChangeNotifier {
     lastUpdated: _lastUpdated,
     startedAt: _sample.startedAt,
     activity: _activity,
-    platforms: _sample.platforms,
-    providers: _sample.providers,
-    plugins: _plugins,
+    platforms: management.services(ManagedKind.platform),
+    providers: management.services(ManagedKind.provider),
+    plugins: management.plugins,
     sessions: _sample.sessions,
   );
 
   void selectScenario(DemoScenario scenario) {
     _load(scenario);
-    notifyListeners();
+    management.refresh();
   }
 
-  void setPluginEnabled(String name, bool enabled) {
-    if (!_connected) return;
-    final index = _plugins.indexWhere((plugin) => plugin.name == name);
-    if (index < 0 || _plugins[index].enabled == enabled) return;
-    final plugins = [..._plugins];
-    plugins[index] = (name: name, enabled: enabled);
-    _plugins = List.unmodifiable(plugins);
-    _lastUpdated = _now;
+  void setPluginEnabled(String name, bool enabled) =>
+      management.setPluginEnabled(name, enabled);
+
+  void _onManagementChanged() {
+    final latestLog = management.logs.firstOrNull?.at;
+    if (_connected &&
+        latestLog != null &&
+        (_lastUpdated == null || latestLog.isAfter(_lastUpdated!))) {
+      _lastUpdated = latestLog;
+    }
+    chat.refreshOptions();
     notifyListeners();
   }
 
@@ -79,10 +89,13 @@ class DemoStore extends ChangeNotifier {
   void advance(Duration duration) {
     if (duration.isNegative) throw ArgumentError.value(duration, 'duration');
     final target = _now.add(duration);
+    var cursor = _now;
     while (_nextEvent < _timeline.length) {
       final scheduled = _timeline[_nextEvent];
       final at = demoStart.add(scheduled.after);
       if (at.isAfter(target)) break;
+      management.advanceJobs(cursor, at);
+      cursor = at;
       _nextEvent++;
       switch (scheduled.event) {
         case DemoActivityEvent(:final messages, :final tokens):
@@ -91,14 +104,23 @@ class DemoStore extends ChangeNotifier {
             (at: at, messages: messages, tokens: tokens),
           ]);
           _lastUpdated = at;
+          management.recordTimeline('收到 $messages 条样例消息', at, call: true);
         case DemoConnectionEvent(:final connected):
           _connected = connected;
+          management.setClock(at, connected);
           if (connected) _lastUpdated = at;
+          management.recordTimeline(
+            connected ? '预览连接已恢复' : '预览连接中断',
+            at,
+            disconnected: !connected,
+          );
       }
       _events.add((at: at, event: scheduled.event));
     }
+    management.advanceJobs(cursor, target);
     _now = target;
-    notifyListeners();
+    management.setClock(target, _connected);
+    management.refresh();
   }
 
   void _load(DemoScenario scenario) {
@@ -108,7 +130,7 @@ class DemoStore extends ChangeNotifier {
     _lastUpdated = _sample.lastUpdated;
     _connected = _sample.connected;
     _activity = _sample.activity;
-    _plugins = _sample.plugins;
+    management.reset(_sample);
     _nextEvent = 0;
     _timeline = switch (scenario) {
       DemoScenario.empty => const [],
@@ -137,7 +159,9 @@ class DemoStore extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_events.close());
+    management.removeListener(_onManagementChanged);
     chat.dispose();
+    management.dispose();
     super.dispose();
   }
 }

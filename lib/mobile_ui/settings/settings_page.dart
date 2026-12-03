@@ -14,6 +14,7 @@ class PreviewSettingsPage extends StatelessWidget {
     required this.onThemeSelected,
     required this.onGlassSelected,
     required this.onReduceTransparencyChanged,
+    required this.onOpenLogs,
   });
 
   final DemoScenario scenario;
@@ -21,6 +22,7 @@ class PreviewSettingsPage extends StatelessWidget {
   final ValueChanged<PreviewTheme> onThemeSelected;
   final ValueChanged<GlassMode> onGlassSelected;
   final ValueChanged<bool> onReduceTransparencyChanged;
+  final VoidCallback onOpenLogs;
 
   Future<void> _pickTheme(BuildContext context, PreviewTheme current) async {
     final choice = await showCupertinoModalPopup<PreviewTheme>(
@@ -110,6 +112,10 @@ class PreviewSettingsPage extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        PreviewSection(
+          title: '诊断',
+          rows: [PreviewRow(label: '查看与导出日志', onTap: onOpenLogs)],
         ),
       ],
     );

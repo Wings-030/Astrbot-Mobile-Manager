@@ -66,13 +66,17 @@ class DemoSnapshot {
   int get todayTokens =>
       todayActivity.fold(0, (total, entry) => total + entry.tokens);
 
-  List<DemoActivity> activityBuckets(DemoActivityRange range) {
+  List<DemoActivity> activityBuckets(
+    DemoActivityRange range, {
+    bool Function(DemoActivity)? include,
+  }) {
     final day = range == DemoActivityRange.day;
     final start = day
         ? _serverMidnight
         : _serverMidnight.subtract(const Duration(days: 6));
     final buckets = <DateTime, DemoActivity>{};
     for (final entry in _activitySince(start)) {
+      if (include != null && !include(entry)) continue;
       final server = entry.at.add(demoTimeZone);
       final at = DateTime.utc(
         server.year,

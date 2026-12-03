@@ -12,6 +12,7 @@ import 'conversations/conversations_page.dart';
 import 'demo/demo_data.dart';
 import 'demo/demo_store.dart';
 import 'management/management_page.dart';
+import 'management/operation_pages.dart';
 import 'management/service_list_page.dart';
 import 'overview/activity_metric.dart';
 import 'overview/activity_trend_page.dart';
@@ -82,7 +83,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
           (_, data) => ServiceListPage(
             category: category,
             data: data,
-            onPluginEnabled: _demo.setPluginEnabled,
+            store: _demo.management,
           ),
         ),
       ),
@@ -138,6 +139,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
           builder: _sample(
             (context, data) => ManagementPage(
               data: data,
+              store: _demo,
               onOpenService: (category) => _openService(context, category),
             ),
           ),
@@ -146,8 +148,9 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
           label: '设置',
           icon: CupertinoIcons.gear,
           builder: _sample(
-            (_, data) => PreviewSettingsPage(
+            (context, data) => PreviewSettingsPage(
               scenario: data.scenario,
+              onOpenLogs: () => openManagedLogs(context, _demo),
               onScenarioSelected: _demo.selectScenario,
               onThemeSelected: (theme) => setState(() => _theme = theme),
               onGlassSelected: (mode) => setState(() => _glassMode = mode),

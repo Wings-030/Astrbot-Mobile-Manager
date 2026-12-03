@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../components/activity_chart.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
+import '../conversations/chat_controls.dart';
 import '../demo/demo_data.dart';
 import 'activity_metric.dart';
 
@@ -12,10 +13,12 @@ class ActivityTrendPage extends StatefulWidget {
     super.key,
     required this.metric,
     required this.data,
+    this.allowFiltering = false,
   });
 
   final ActivityMetric metric;
   final DemoSnapshot data;
+  final bool allowFiltering;
 
   @override
   State<ActivityTrendPage> createState() => _ActivityTrendPageState();
@@ -24,6 +27,7 @@ class ActivityTrendPage extends StatefulWidget {
 class _ActivityTrendPageState extends State<ActivityTrendPage> {
   DemoActivityRange _range = DemoActivityRange.day;
   DateTime? _selectedAt;
+  String? _source;
 
   void _select(DateTime at) {
     if (at == _selectedAt) return;
@@ -43,7 +47,17 @@ class _ActivityTrendPageState extends State<ActivityTrendPage> {
   Widget build(BuildContext context) {
     final metric = widget.metric;
     final data = widget.data;
-    final buckets = data.activityBuckets(_range);
+    final messages = metric == ActivityMetric.messages;
+    final options = messages
+        ? const ['Telegram', '微信']
+        : const ['对话模型', '视觉模型'];
+    final sourceLabel = messages ? '平台' : '模型来源';
+    final buckets = data.activityBuckets(
+      _range,
+      include: _source == null
+          ? null
+          : (entry) => options[entry.at.hour % options.length] == _source,
+    );
     final day = _range == DemoActivityRange.day;
     final since = day ? '当日' : '近 7 天';
     final color = metric.color.resolveFrom(context);
@@ -70,6 +84,25 @@ class _ActivityTrendPageState extends State<ActivityTrendPage> {
               ),
           },
         ),
+        if (widget.allowFiltering)
+          PreviewSection(
+            rows: [
+              PreviewRow(
+                label: sourceLabel,
+                value: _source ?? '全部',
+                onTap: () async {
+                  final selected = await chatOptions(context, sourceLabel, {
+                    for (final name in ['全部', ...options]) name: name,
+                  });
+                  if (selected == null || !mounted) return;
+                  setState(() {
+                    _source = selected == '全部' ? null : selected;
+                    _selectedAt = null;
+                  });
+                },
+              ),
+            ],
+          ),
         if (!data.connected)
           Text(
             data.lastUpdated == null

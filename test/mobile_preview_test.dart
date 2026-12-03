@@ -175,7 +175,7 @@ void main() {
     await tab('会话');
     expect(find.text('每周资讯整理'), findsOneWidget);
     await tab('管理');
-    await tester.tap(find.widgetWithText(CupertinoListTile, '插件'));
+    await tester.tap(find.widgetWithText(CupertinoListTile, '已安装插件'));
     await tester.pumpAndSettle();
     final plugin = find.widgetWithText(CupertinoListTile, '待办清单');
     await tester.dragUntilVisible(

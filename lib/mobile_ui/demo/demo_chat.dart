@@ -94,6 +94,7 @@ class DemoChatSession {
   String _draft = '';
   String _model = DemoChatStore.models.first;
   String _configuration = DemoChatStore.configurations.first;
+  bool _configurationSelected = false;
   DemoReplyMode _nextReply = DemoReplyMode.normal;
   int _nextBranch = 1;
   DemoChatFile _workbenchFile = DemoChatFile.meeting;
@@ -142,8 +143,41 @@ class _DemoReply {
 }
 
 class DemoChatStore extends ChangeNotifier {
+  bool Function()? retrievalEnabled;
+  Iterable<String> Function()? configuredModels;
+  Iterable<String> Function()? configuredProfiles;
+  String? Function(String, String)? mappedProfile;
   static const models = ['对话模型', '快速模型', '视觉模型'];
   static const configurations = ['默认配置', '简洁回复'];
+
+  Iterable<String> get modelOptions {
+    final options = configuredModels?.call().toSet();
+    return options == null || options.isEmpty ? models : options;
+  }
+
+  Iterable<String> get configurationOptions {
+    final options = configuredProfiles?.call().toSet();
+    return options == null || options.isEmpty ? configurations : options;
+  }
+
+  String effectiveModel(DemoChatSession session) {
+    final options = modelOptions;
+    return options.contains(session.model) ? session.model : options.first;
+  }
+
+  String effectiveConfiguration(DemoChatSession session) {
+    final source = session.parentId == null
+        ? session
+        : this.session(session.parentId!) ?? session;
+    final selected = session._configurationSelected
+        ? session.configuration
+        : mappedProfile?.call(source.title, source.sender) ??
+              session.configuration;
+    final options = configurationOptions;
+    return options.contains(selected) ? selected : options.first;
+  }
+
+  void refreshOptions() => notifyListeners();
   static const replyInterval = Duration(milliseconds: 650);
   static const uploadInterval = Duration(milliseconds: 430);
   static const pluginDelay = Duration(milliseconds: 400);
@@ -273,7 +307,8 @@ class DemoChatStore extends ChangeNotifier {
             anchorId: messageId,
           )
           .._model = parent.model
-          .._configuration = parent.configuration;
+          .._configuration = parent.configuration
+          .._configurationSelected = parent._configurationSelected;
     branch._messages.addAll(
       parent._messages
           .take(index + 1)
@@ -316,15 +351,16 @@ class DemoChatStore extends ChangeNotifier {
 
   void selectModel(int id, String value) {
     final session = _sessions[id];
-    if (session == null || !models.contains(value)) return;
+    if (session == null || !modelOptions.contains(value)) return;
     session._model = value;
     notifyListeners();
   }
 
   void selectConfiguration(int id, String value) {
     final session = _sessions[id];
-    if (session == null || !configurations.contains(value)) return;
+    if (session == null || !configurationOptions.contains(value)) return;
     session._configuration = value;
+    session._configurationSelected = true;
     notifyListeners();
   }
 
@@ -381,7 +417,7 @@ class DemoChatStore extends ChangeNotifier {
     );
     final id = _nextId++;
     session._messages.add(
-      DemoChatMessage._(id: id, text: '', model: session.model),
+      DemoChatMessage._(id: id, text: '', model: effectiveModel(session)),
     );
     final mode = session.nextReply;
     session._nextReply = DemoReplyMode.normal;
@@ -408,7 +444,7 @@ class DemoChatStore extends ChangeNotifier {
     _pluginActions.remove((id, target))?.cancel();
     _replaceMessage(
       session,
-      DemoChatMessage._(id: target, text: '', model: session.model),
+      DemoChatMessage._(id: target, text: '', model: effectiveModel(session)),
     );
     _startReply(session, target, DemoReplyMode.normal);
   }
@@ -422,7 +458,11 @@ class DemoChatStore extends ChangeNotifier {
   }
 
   void _startReply(DemoChatSession session, int messageId, DemoReplyMode mode) {
-    session._reply = _DemoReply(messageId, session.configuration, mode);
+    session._reply = _DemoReply(
+      messageId,
+      effectiveConfiguration(session),
+      mode,
+    );
     _touch(session);
     _scheduleChunk(session);
     notifyListeners();
@@ -447,17 +487,21 @@ class DemoChatStore extends ChangeNotifier {
         case 0:
           _replaceMessage(session, message._update(text: '我先整理这次请求。'));
         case 1:
-          _replaceMessage(
-            session,
-            message._update(
-              text: '${message.text}\n\n已用本地资料核对样例内容。',
-              hasTool: true,
-            ),
-          );
+          if (retrievalEnabled?.call() ?? true) {
+            _replaceMessage(
+              session,
+              message._update(
+                text: '${message.text}\n\n已用本地资料核对样例内容。',
+                hasTool: true,
+              ),
+            );
+          }
         case 2:
           final close = reply.configuration == configurations.last
               ? '\n\n要点已整理。'
-              : '\n\n已汇总样例要点。你可以查看工具结果，也可以把结果添加到检查清单。';
+              : message.hasTool
+              ? '\n\n已汇总样例要点。你可以查看工具结果，也可以把结果添加到检查清单。'
+              : '\n\n已汇总样例要点。你可以将结果添加到检查清单。';
           _replaceMessage(
             session,
             message._update(text: '${message.text}$close', hasPlugin: true),

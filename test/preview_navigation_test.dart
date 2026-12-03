@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _tab(tester, '管理');
-    await _open(tester, '插件');
+    await _open(tester, '已安装插件');
     final last = find.widgetWithText(PreviewRow, '待办清单');
     await tester.dragUntilVisible(
       last.hitTestable(),

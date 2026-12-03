@@ -79,10 +79,14 @@ class _ChatPageState extends State<ChatPage> {
         final name = await chatText(context, '重命名', initial: session.title);
         if (name != null && mounted) _store.renameSession(_id, name);
       case 'configuration':
-        final value = await chatOptions(context, '聊天配置', {
-          for (final configuration in DemoChatStore.configurations)
-            configuration: configuration,
-        });
+        final value = await chatOptions(
+          context,
+          '当前配置 · ${_store.effectiveConfiguration(session)}',
+          {
+            for (final configuration in _store.configurationOptions)
+              configuration: configuration,
+          },
+        );
         if (value != null && mounted) _store.selectConfiguration(_id, value);
       case 'replyMode':
         final mode = await chatOptions(context, '下次回复样例', {
@@ -167,7 +171,7 @@ class _ChatPageState extends State<ChatPage> {
 
   Future<void> _selectModel() async {
     final model = await chatOptions(context, '选择模型', {
-      for (final model in DemoChatStore.models) model: model,
+      for (final model in _store.modelOptions) model: model,
     });
     if (model != null && mounted) _store.selectModel(_id, model);
   }
@@ -235,7 +239,10 @@ class _ChatPageState extends State<ChatPage> {
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             minimumSize: Size.square(PreviewStyle.targetSize),
                             onPressed: _selectModel,
-                            child: Text(session.model, maxLines: 2),
+                            child: Text(
+                              _store.effectiveModel(session),
+                              maxLines: 2,
+                            ),
                           ),
                         ),
                       ),

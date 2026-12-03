@@ -35,11 +35,13 @@ class PreviewPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.sections,
+    this.leading,
     this.trailing,
   });
 
   final String title;
   final List<Widget> sections;
+  final Widget? leading;
   final Widget? trailing;
 
   @override
@@ -53,6 +55,8 @@ class PreviewPage extends StatelessWidget {
           CupertinoSliverNavigationBar(
             largeTitle: Text(title),
             alwaysShowMiddle: false,
+            leading: leading,
+            automaticallyImplyLeading: leading == null,
             trailing: trailing,
             backgroundColor: chrome.opaque
                 ? CupertinoColors.systemGroupedBackground
