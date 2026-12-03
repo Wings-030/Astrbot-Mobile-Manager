@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'demo_chat.dart';
 import 'demo_data.dart';
 import 'demo_management.dart';
+import 'demo_settings.dart';
 
 sealed class DemoEvent {
   const DemoEvent();
@@ -39,8 +40,15 @@ class DemoStore extends ChangeNotifier {
 
   final chat = DemoChatStore();
   final management = DemoManagementStore();
+  late final settings = DemoSettingsStore(
+    onConnectionChanged: _settingsConnection,
+    onRestarted: () => _startedAt = _now,
+    now: () => _now,
+    onLogCleanup: management.clearLogHistory,
+  );
   late DemoSnapshot _sample;
   late DateTime _now;
+  late DateTime _startedAt;
   late DateTime? _lastUpdated;
   late bool _connected;
   late List<DemoActivity> _activity;
@@ -58,7 +66,7 @@ class DemoStore extends ChangeNotifier {
     connected: _connected,
     now: _now,
     lastUpdated: _lastUpdated,
-    startedAt: _sample.startedAt,
+    startedAt: _startedAt,
     activity: _activity,
     platforms: management.services(ManagedKind.platform),
     providers: management.services(ManagedKind.provider),
@@ -73,6 +81,20 @@ class DemoStore extends ChangeNotifier {
 
   void setPluginEnabled(String name, bool enabled) =>
       management.setPluginEnabled(name, enabled);
+
+  void _settingsConnection(bool connected) {
+    if (_connected == connected) return;
+    _connected = connected;
+    if (connected) _lastUpdated = _now;
+    management.setClock(_now, connected);
+    management.recordTimeline(
+      connected ? '设置已恢复样例连接' : '设置已断开样例连接',
+      _now,
+      disconnected: !connected,
+    );
+    _events.add((at: _now, event: DemoConnectionEvent(connected: connected)));
+    management.refresh();
+  }
 
   void _onManagementChanged() {
     final latestLog = management.logs.firstOrNull?.at;
@@ -106,7 +128,9 @@ class DemoStore extends ChangeNotifier {
           _lastUpdated = at;
           management.recordTimeline('收到 $messages 条样例消息', at, call: true);
         case DemoConnectionEvent(:final connected):
+          if (settings.manualConnection) continue;
           _connected = connected;
+          settings.syncTimelineConnection(connected);
           management.setClock(at, connected);
           if (connected) _lastUpdated = at;
           management.recordTimeline(
@@ -127,10 +151,12 @@ class DemoStore extends ChangeNotifier {
     _sample = demoSample(scenario);
     chat.reset(_sample.sessions);
     _now = demoStart;
+    _startedAt = _sample.startedAt;
     _lastUpdated = _sample.lastUpdated;
     _connected = _sample.connected;
     _activity = _sample.activity;
     management.reset(_sample);
+    settings.reset(scenario, connected: _connected);
     _nextEvent = 0;
     _timeline = switch (scenario) {
       DemoScenario.empty => const [],
@@ -160,6 +186,7 @@ class DemoStore extends ChangeNotifier {
   void dispose() {
     unawaited(_events.close());
     management.removeListener(_onManagementChanged);
+    settings.dispose();
     chat.dispose();
     management.dispose();
     super.dispose();

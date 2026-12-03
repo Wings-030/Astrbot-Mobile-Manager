@@ -4,15 +4,17 @@ import 'dart:io';
 
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
 import 'package:astrbot_mobile_manager/main_preview.dart' as preview;
+import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_data.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_store.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-import 'package:shared_preferences_platform_interface/types.dart';
 
 final class _RecordingPreferences extends InMemorySharedPreferencesAsync {
   _RecordingPreferences(super.data) : super.withData();
@@ -124,8 +126,22 @@ void main() {
     );
     final messenger = tester.binding.defaultBinaryMessenger;
     final credentialCalls = <String>[];
+    final credentials = {
+      'connection.credentials.a': jsonEncode({'secret': 'saved-test-password'}),
+      'connection.hostKey.example.test:22': 'saved-test-fingerprint',
+    };
     messenger.setMockMethodCallHandler(secureStorage, (call) async {
       credentialCalls.add(call.method);
+      final key = (call.arguments as Map<Object?, Object?>)['key'] as String;
+      switch (call.method) {
+        case 'read':
+          return credentials[key];
+        case 'delete':
+          credentials.remove(key);
+        case 'write':
+          credentials[key] =
+              (call.arguments as Map<Object?, Object?>)['value'] as String;
+      }
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(secureStorage, null));
@@ -137,6 +153,31 @@ void main() {
       ).toJson(),
       'credentialsRef': 'a',
     });
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    Future<void> tapRow(String label) async {
+      final row = find.widgetWithText(PreviewRow, label).hitTestable();
+      if (row.evaluate().isEmpty) {
+        await tester.dragUntilVisible(
+          row,
+          find.byType(CustomScrollView).first,
+          const Offset(0, -230),
+        );
+      }
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirm(String action) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CupertinoAlertDialog),
+          matching: find.text(action),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
 
     for (final data in <Map<String, Object>>[
       {},
@@ -151,9 +192,35 @@ void main() {
       expect(find.text('1,284'), findsOneWidget);
       expect(find.text('82.6K'), findsOneWidget);
       expect(preferences.reads, isEmpty);
+      if (data.containsKey(ConnectionStore.profileKey)) {
+        await tester.tap(find.byKey(const ValueKey('tab-设置')));
+        await tester.pumpAndSettle();
+        await tapRow('服务器连接');
+        await tapRow('断开样例连接');
+        await tapRow('清除样例配置');
+        await confirm('清除');
+        expect(find.text('新建连接配置'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tapRow('重置离线样例');
+        await confirm('重置');
+        expect(preferences.reads, isEmpty);
+        expect(credentialCalls, isEmpty);
+
+        final formal = ConnectionStore(
+          SharedPreferencesAsync(),
+          const FlutterSecureStorage(),
+        );
+        expect((await formal.readProfile())?.host, 'example.test');
+        expect((await formal.readCredentials())?.secret, 'saved-test-password');
+        expect(
+          await formal.readPin('example.test:22'),
+          'saved-test-fingerprint',
+        );
+      }
       await tester.pumpWidget(const SizedBox.shrink());
     }
-    expect(credentialCalls, isEmpty);
+    expect(credentialCalls, ['read', 'read']);
     expect(sockets.attempts, 0);
   });
 

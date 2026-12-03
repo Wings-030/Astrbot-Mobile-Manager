@@ -371,6 +371,11 @@ class DemoManagementStore extends ChangeNotifier {
 
   void refresh() => notifyListeners();
 
+  void clearLogHistory() {
+    _logs.clear();
+    notifyListeners();
+  }
+
   void recordTimeline(
     String message,
     DateTime at, {
