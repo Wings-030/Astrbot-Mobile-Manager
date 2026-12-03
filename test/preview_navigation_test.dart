@@ -67,7 +67,7 @@ void main() {
     await _launch(tester);
     await _tab(tester, '会话');
     await _open(tester, '每周资讯整理');
-    final input = find.byType(CupertinoTextField);
+    final input = find.byKey(const ValueKey('chat-draft'));
     await tester.enterText(input, '周末草稿');
 
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -165,7 +165,7 @@ void main() {
       await _launch(tester);
       await _tab(tester, '会话');
       await _open(tester, '每周资讯整理');
-      expect(find.byType(CupertinoTextField), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-draft')), findsOneWidget);
       await tester.dragFrom(const Offset(1, 300), const Offset(340, 0));
       await tester.pumpAndSettle();
       expect(find.text('最近会话'), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _open(tester, '每周资讯整理');
-      final input = tester.element(find.byType(CupertinoTextField));
+      final input = tester.element(find.byKey(const ValueKey('chat-draft')));
       expect(
         ModalRoute.of(input)!.transitionDuration,
         PreviewStyle.reducedTransitionDuration,

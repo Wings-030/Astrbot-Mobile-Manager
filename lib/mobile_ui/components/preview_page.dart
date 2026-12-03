@@ -153,7 +153,12 @@ class PreviewRow extends StatelessWidget {
           },
       onTap: onTap,
     );
-    return selected == null ? tile : Semantics(selected: selected, child: tile);
+    return Semantics(
+      container: true,
+      button: onTap == null ? null : true,
+      selected: selected,
+      child: tile,
+    );
   }
 }
 

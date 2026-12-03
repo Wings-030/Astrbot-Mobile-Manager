@@ -130,9 +130,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
         (
           label: '会话',
           icon: CupertinoIcons.chat_bubble_2,
-          builder: _sample(
-            (_, data) => ConversationsPage(sessions: data.sessions),
-          ),
+          builder: (_) => ConversationsPage(store: _demo.chat),
         ),
         (
           label: '管理',

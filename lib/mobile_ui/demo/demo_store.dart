@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'demo_chat.dart';
 import 'demo_data.dart';
 
 sealed class DemoEvent {
@@ -29,6 +30,7 @@ class DemoStore extends ChangeNotifier {
     _load(scenario);
   }
 
+  final chat = DemoChatStore();
   late DemoSnapshot _sample;
   late DateTime _now;
   late DateTime? _lastUpdated;
@@ -101,6 +103,7 @@ class DemoStore extends ChangeNotifier {
 
   void _load(DemoScenario scenario) {
     _sample = demoSample(scenario);
+    chat.reset(_sample.sessions);
     _now = demoStart;
     _lastUpdated = _sample.lastUpdated;
     _connected = _sample.connected;
@@ -134,6 +137,7 @@ class DemoStore extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_events.close());
+    chat.dispose();
     super.dispose();
   }
 }
