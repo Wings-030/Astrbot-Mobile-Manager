@@ -44,10 +44,12 @@ WebView → 127.0.0.1:<手机本地端口> → SSH 本地端口转发 → AstrBo
 
 ## 安装
 
-- **Android 7.0 及以上（API 24）** — ARM64 手机本地测试可安装 `astrbot-mobile-manager-0.1.0-arm64.apk`（约 19 MiB）。**Android test APK** 工作流目前生成体积较大的通用调试包 `app-debug.apk`。两种包都使用调试签名，覆盖安装需要签名一致且版本号符合 Android 的更新规则。
-- **iOS 15 及以上** — **iOS unsigned IPA** 工作流配置用于生成 `astrbot-mobile-unsigned.ipa`，可用 SideStore 或 Sideloadly 等工具签名。也可以打开 Xcode 工程配置签名后为设备构建。更改签名团队或 Bundle ID 可能影响已有 Keychain 数据的读取。
+- **Android 7.0 及以上（API 24）** — ARM64 手机本地测试可安装 `astrbot-mobile-manager-0.1.0-arm64.apk`（约 19 MiB）。**Mobile build and release** 工作流生成体积较大的通用调试包 `app-debug.apk`。两种包都使用调试签名，覆盖安装需要签名一致且版本号符合 Android 的更新规则。
+- **iOS 15 及以上** — 安装 `astrbot-mobile-unsigned.ipa` 前，可用 SideStore 或 Sideloadly 等工具为 IPA 签名。也可以打开 Xcode 工程配置签名后为设备构建。更改签名团队或 Bundle ID 可能影响已有 Keychain 数据的读取。
 
-通过 GitHub 构建时，先确认工作流文件已进入仓库默认分支。打开 **Actions** 并选择对应工作流，在 **Run workflow** 中选定分支，运行完成后从 **Artifacts** 下载产物。
+手动构建时，打开 **Actions → Mobile build and release → Run workflow**，选定分支，运行完成后从 **Artifacts** 下载两个安装包。
+
+推送 `v0.2.0` 这类版本标签后，双端均通过静态分析、测试和构建，工作流会创建该标签对应的 GitHub Release 并上传两个安装包。也可以用 `gh workflow run mobile-release.yml --ref v0.2.0` 为已有版本标签手动触发。
 
 ## 开发与构建
 

@@ -44,10 +44,12 @@ The dashboard destination uses HTTP over SSH. The phone-to-SSH-server leg is enc
 
 ## Install a test build
 
-- **Android 7.0+ (API 24)** — For local testing on an ARM64 phone, install `astrbot-mobile-manager-0.1.0-arm64.apk` (about 19 MiB). The **Android test APK** workflow currently produces the larger universal `app-debug.apk`. Both use debug signing keys. To update an existing installation, use the same signing key and a compatible version code.
-- **iOS 15+** — The **iOS unsigned IPA** workflow is configured to produce `astrbot-mobile-unsigned.ipa` for signing with a tool such as SideStore or Sideloadly. You can also configure signing in Xcode and build the project for your device. Changing the signing team or bundle identifier can affect access to existing Keychain data.
+- **Android 7.0+ (API 24)** — For local testing on an ARM64 phone, install `astrbot-mobile-manager-0.1.0-arm64.apk` (about 19 MiB). The **Mobile build and release** workflow produces the larger universal `app-debug.apk`. Both use debug signing keys. To update an existing installation, use the same signing key and a compatible version code.
+- **iOS 15+** — Sign `astrbot-mobile-unsigned.ipa` with a tool such as SideStore or Sideloadly before installing. You can also configure signing in Xcode and build the project for your device. Changing the signing team or bundle identifier can affect access to existing Keychain data.
 
-To run a build on GitHub, first make sure the workflow file exists on the repository's default branch. Open **Actions**, select the workflow, choose a branch under **Run workflow**, and download the artifact after the run completes.
+For a manual build, open **Actions → Mobile build and release → Run workflow**, select a branch, and download both packages under **Artifacts** after the run completes.
+
+Push a version tag such as `v0.2.0` to publish both packages in the tag's GitHub Release after both platforms pass analysis, tests, and builds. To dispatch the workflow manually for an existing version tag, run `gh workflow run mobile-release.yml --ref v0.2.0`.
 
 ## Build and test
 
