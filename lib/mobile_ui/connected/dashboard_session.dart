@@ -18,5 +18,3 @@ List<Map<String, dynamic>> dashboardRecords(Object? value) {
   }
   throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
 }
-
-String dashboardSegment(String value) => Uri.encodeComponent(value);

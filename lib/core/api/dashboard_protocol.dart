@@ -2,6 +2,9 @@
 enum AstrBotApiProblem {
   unavailable('无法访问 AstrBot，请检查 SSH 和面板连接后重试。'),
   unsupported('服务器未提供所需的 AstrBot v1 接口，请核对服务端版本。'),
+  versionUnsupported('当前 AstrBot 版本不支持此功能，请更新服务端。'),
+  notFound('服务器找不到请求的资源。'),
+  unauthorized('此请求的凭据缺失或无效。'),
   invalidResponse('AstrBot 返回了无法识别的数据。'),
   expired('面板登录已失效，请重新登录。'),
   denied('面板拒绝了请求，请在 WebUI 检查账号状态与权限。'),
@@ -16,8 +19,10 @@ enum AstrBotApiProblem {
 }
 
 class AstrBotApiException implements Exception {
-  const AstrBotApiException(this.problem);
+  const AstrBotApiException(this.problem, {this.httpStatus, this.data});
   final AstrBotApiProblem problem;
+  final int? httpStatus;
+  final Object? data;
 }
 
-enum DashboardMethod { get, post, patch, put, delete }
+enum DashboardMethod { get, post, patch, put, delete, head, options, trace }

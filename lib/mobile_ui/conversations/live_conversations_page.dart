@@ -46,12 +46,10 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
 
   Future<List<LiveChatSession>> _fetch() async {
     final project = widget.projectId;
-    final response = await _session.api.request(
-      project == null
-          ? '/chat/sessions'
-          : '/chat/projects/${dashboardSegment(project)}/sessions',
-      query: project == null ? {'platform_id': 'webchat'} : null,
-    );
+    final sdk = _session.api.sdk;
+    final response = await (project == null
+        ? sdk.listChatSessions(platformId: 'webchat')
+        : sdk.listChatProjectSessions(projectId: project));
     return [
       for (final row in dashboardRecords(
         response is Map ? response['items'] ?? response['sessions'] : response,
@@ -68,9 +66,8 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
     try {
       final record = _sessionRecord(
         dashboardObject(
-          await _session.api.request(
-            '/chat/sessions/new',
-            retryOnReconnect: false,
+          await _session.api.sdk.createChatSession(
+            options: const ApiCallOptions(retryOnReconnect: false),
           ),
         ),
       );
@@ -78,9 +75,9 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
       }
       if (widget.projectId case final project?) {
-        await _session.api.request(
-          '/chat/projects/${dashboardSegment(project)}/sessions/${dashboardSegment(record.id)}',
-          method: DashboardMethod.post,
+        await _session.api.sdk.addChatProjectSession(
+          projectId: project,
+          sessionId: record.id,
         );
       }
       if (mounted) await _open(record);
@@ -196,7 +193,7 @@ class _LiveProjectsPageState extends State<_LiveProjectsPage> {
   bool _busy = false;
 
   Future<List<Map<String, dynamic>>> _fetch() async =>
-      dashboardRecords(await widget.session.api.request('/chat/projects'));
+      dashboardRecords(await widget.session.api.sdk.listChatProjects());
 
   void _reload() => setState(() => _projects = _fetch());
 
@@ -210,13 +207,13 @@ class _LiveProjectsPageState extends State<_LiveProjectsPage> {
     if (input == null || !mounted || _busy) return;
     setState(() => _busy = true);
     try {
-      await widget.session.api.request(
-        id == null
-            ? '/chat/projects'
-            : '/chat/projects/${dashboardSegment(id)}',
-        method: id == null ? DashboardMethod.post : DashboardMethod.patch,
-        body: {'title': input},
-      );
+      final sdk = widget.session.api.sdk;
+      final body = ChatProjectRequest(title: input);
+      if (id == null) {
+        await sdk.createChatProject(body: body);
+      } else {
+        await sdk.updateChatProject(projectId: id, body: body);
+      }
       if (mounted) _reload();
     } on AstrBotApiException catch (error) {
       if (mounted) await dashboardMessage(context, dashboardError(error));
@@ -292,14 +289,11 @@ class _LiveHistoryPageState extends State<_LiveHistoryPage> {
 
   Future<List<Map<String, dynamic>>> _fetch() async {
     final response = dashboardObject(
-      await widget.session.api.request(
-        '/conversations',
-        query: {
-          'page': '$_page',
-          'page_size': '25',
-          'search': _query,
-          'include_history': 'false',
-        },
+      await widget.session.api.sdk.listConversations(
+        page: _page,
+        pageSize: 25,
+        search: _query,
+        includeHistory: false,
       ),
     );
     return dashboardRecords(

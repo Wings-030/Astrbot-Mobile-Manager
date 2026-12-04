@@ -1,0 +1,10 @@
+{
+  "generatorName": "dart-dio",
+  "additionalProperties": {
+    "pubName": "astrbot_api_v1",
+    "serializationLibrary": "built_value",
+    "disallowAdditionalPropertiesIfNotPresent": false,
+    "hideGenerationTimestamp": true
+  },
+  "globalProperties": {"apis": "", "apiTests": "false", "apiDocs": "false"}
+}

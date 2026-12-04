@@ -194,8 +194,8 @@ class _RuntimePageState extends State<_RuntimePage> {
   late Future<List<Map<String, dynamic>>> _settings = _fetch();
 
   Future<List<Map<String, dynamic>>> _fetch() async => (await Future.wait([
-    widget.session.api.request('/system-config'),
-    widget.session.api.request('/stats/version'),
+    widget.session.api.sdk.getSystemConfig(),
+    widget.session.api.readVersion().then((data) => data.toJson()),
   ])).map(dashboardObject).toList();
 
   void _reload() => setState(() => _settings = _fetch());
@@ -263,12 +263,7 @@ class _BackupsPageState extends State<_BackupsPage> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final data = dashboardObject(
-        await widget.session.api.request(
-          '/backups',
-          method: DashboardMethod.post,
-        ),
-      );
+      final data = dashboardObject(await widget.session.api.sdk.createBackup());
       final id = dashboardLabel(data['task_id']);
       if (id == null) {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
@@ -290,7 +285,7 @@ class _BackupsPageState extends State<_BackupsPage> {
   }
 
   Future<Map<String, dynamic>> _fetch(String id) async => dashboardObject(
-    await widget.session.api.request('/backups/tasks/${dashboardSegment(id)}'),
+    await widget.session.api.sdk.getBackupProgress(taskId: id),
   );
 
   @override
@@ -369,10 +364,7 @@ class _RestartPageState extends State<_RestartPage> {
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      await widget.session.api.request(
-        '/system/restart',
-        method: DashboardMethod.post,
-      );
+      await widget.session.api.sdk.restartCore();
       if (mounted) await dashboardMessage(context, '已向服务器发送重启请求。');
     } on AstrBotApiException catch (error) {
       if (mounted) await dashboardMessage(context, dashboardError(error));

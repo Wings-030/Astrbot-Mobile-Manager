@@ -6,6 +6,10 @@ AstrBot Mobile Manager is licensed under [AGPL-3.0-or-later](LICENSE). The app o
 
 Android and iOS project scaffolding originates from the Flutter 3.50.1 application template. Copyright 2014 The Flutter Authors. The Flutter SDK and template are provided under the [BSD 3-Clause license](https://github.com/flutter/flutter/blob/ae9b586f34a8443573f82ef57c3bf914a908cbf7/LICENSE).
 
+## AstrBot API specification
+
+The vendored OpenAPI specification comes from AstrBot v4.30.3 and is distributed under its upstream AGPL license. [Specification](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/openspec/openapi-v1.yaml) · [License](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/LICENSE)
+
 ## Launcher artwork
 
 The Android and iOS launcher assets are resized copies of AstrBotDevs' [AstrBot Desktop application icon](https://github.com/AstrBotDevs/AstrBot-desktop/blob/32b0e693ca865276f8162bab9fdf7ecb08d11fa9/src-tauri/icons/icon.png). These are the default resources for both local and CI builds. See the [upstream license](https://github.com/AstrBotDevs/AstrBot-desktop/blob/32b0e693ca865276f8162bab9fdf7ecb08d11fa9/LICENSE). AstrBot Mobile Manager identifies itself as an independent community client.
@@ -23,6 +27,7 @@ The exact versions and hashes of the Dart packages are recorded in [pubspec.lock
 | Cupertino Icons | MIT | [cupertino_icons](https://pub.dev/packages/cupertino_icons/versions/1.0.9/license) |
 | dartssh2 | MIT | [dartssh2](https://pub.dev/packages/dartssh2/versions/4.2.0/license) |
 | Dio | MIT | [dio](https://pub.dev/packages/dio/versions/5.11.1/license) |
+| crypto | BSD-3-Clause | [Dart crypto](https://pub.dev/packages/crypto/versions/3.0.8/license) |
 | flutter_secure_storage | BSD-3-Clause | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage/versions/11.2.0/license) |
 | file_selector | BSD-3-Clause | [file_selector](https://pub.dev/packages/file_selector/versions/1.1.0/license) |
 | shared_preferences | BSD-3-Clause | [shared_preferences](https://pub.dev/packages/shared_preferences/versions/2.5.6/license) |

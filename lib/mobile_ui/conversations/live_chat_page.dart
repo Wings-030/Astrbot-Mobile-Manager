@@ -29,6 +29,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
   late String _title = widget.entry.title;
   List<LiveMessage> _history = [];
   StreamSubscription<Map<String, dynamic>>? _stream;
+  CancelToken? _streamCancellation;
   String? _pendingPrompt;
   String _reply = '';
   String? _problem;
@@ -41,8 +42,6 @@ class _LiveChatPageState extends State<LiveChatPage> {
   bool _hasMore = false;
   int _page = 1;
 
-  String get _path => '/chat/sessions/${dashboardSegment(widget.entry.id)}';
-
   @override
   void initState() {
     super.initState();
@@ -51,6 +50,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
 
   @override
   void dispose() {
+    _streamCancellation?.cancel();
     unawaited(_stream?.cancel());
     _draft.dispose();
     _scroll.dispose();
@@ -63,9 +63,10 @@ class _LiveChatPageState extends State<LiveChatPage> {
     setState(() => _loading = true);
     try {
       final response = dashboardObject(
-        await widget.session.api.request(
-          _path,
-          query: {'page': '$page', 'page_size': '60'},
+        await widget.session.api.sdk.getChatSession(
+          sessionId: widget.entry.id,
+          page: page,
+          pageSize: 60,
         ),
       );
       final existing = older ? _history : <LiveMessage>[];
@@ -123,15 +124,17 @@ class _LiveChatPageState extends State<LiveChatPage> {
       _draft.clear();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    final cancellation = _streamCancellation = CancelToken();
     _stream = api
-        .chatStream('/chat', {
-          'session_id': widget.entry.id,
-          'message': [
-            {'type': 'plain', 'text': message},
-          ],
-          'enable_streaming': true,
-          'selected_provider': ?_selectedProvider,
-        })
+        .chatStream(
+          ChatRequest(
+            sessionId: widget.entry.id,
+            message: [MessagePart(typeValue: 'plain', text: message)],
+            enableStreaming: true,
+            selectedProvider: _selectedProvider,
+          ),
+          cancellation: cancellation,
+        )
         .listen(
           _appendEvent,
           onError: (Object error, StackTrace _) =>
@@ -157,6 +160,8 @@ class _LiveChatPageState extends State<LiveChatPage> {
 
   void _finish([String? problem]) {
     _stream = null;
+    _streamCancellation?.cancel();
+    _streamCancellation = null;
     if (!mounted) return;
     setState(() {
       _streaming = false;
@@ -170,12 +175,11 @@ class _LiveChatPageState extends State<LiveChatPage> {
     setState(() => _stopping = true);
     final subscription = _stream;
     try {
-      await widget.session.api.request(
-        '$_path/stop',
-        method: DashboardMethod.post,
-      );
+      await widget.session.api.sdk.stopChatSession(sessionId: widget.entry.id);
       if (!mounted || _stream != subscription) return;
-      await subscription?.cancel();
+      final settled = subscription?.cancel();
+      _streamCancellation?.cancel();
+      await settled;
       _finish();
     } on AstrBotApiException catch (error) {
       if (mounted) setState(() => _problem = dashboardError(error));
@@ -187,9 +191,9 @@ class _LiveChatPageState extends State<LiveChatPage> {
   Future<void> _pickProvider() async {
     try {
       final data = dashboardObject(
-        await widget.session.api.request(
-          '/providers',
-          query: {'capability': 'chat_completion', 'enabled': 'true'},
+        await widget.session.api.sdk.listProviders(
+          capability: 'chat_completion',
+          enabled: true,
         ),
       );
       final choices = {
@@ -221,10 +225,9 @@ class _LiveChatPageState extends State<LiveChatPage> {
         case 'rename':
           final name = await chatText(context, '重命名会话', initial: _title);
           if (!mounted || name == null) return;
-          await widget.session.api.request(
-            _path,
-            method: DashboardMethod.patch,
-            body: {'display_name': name},
+          await widget.session.api.sdk.updateChatSession(
+            sessionId: widget.entry.id,
+            body: ChatSessionPatchRequest(displayName: name),
           );
           if (mounted) setState(() => _title = name);
         case 'delete':
@@ -232,9 +235,8 @@ class _LiveChatPageState extends State<LiveChatPage> {
               !mounted) {
             return;
           }
-          await widget.session.api.request(
-            _path,
-            method: DashboardMethod.delete,
+          await widget.session.api.sdk.deleteChatSession(
+            sessionId: widget.entry.id,
           );
           if (mounted) Navigator.of(context).pop();
       }

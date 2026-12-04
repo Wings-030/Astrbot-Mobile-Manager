@@ -31,3 +31,49 @@
 交接可复现的 SDK 生成入口和清单路径。每项固定规范操作可经生成或手写入口调用，现有业务使用统一传输和鉴权。说明协议适配、序列化选择、版本限制和实际验证范围。
 
 汇报实际改动、关联 Issue、已核对及待人工验收的内容。新对话只执行维护者指定的 Phase 或批次。
+
+## 实施记录 · 2026-12-04
+
+SDK 固定适配 AstrBot `v4.30.3` 的 `4942cf36c7f00f369486e58caff35780250d9b9f`。操作级鉴权和参数以该提交的路由及服务端处理逻辑为准。兼容路径对照官方 WebUI 调用。 [固定规范](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/openspec/openapi-v1.yaml) · [路由注册](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/astrbot/dashboard/api/router.py) · [官方 WebUI 调用](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/api/v1.ts)
+
+### 生成方法
+
+使用 Java 21、Python 3.13、PyYAML 6.0.3、OpenAPI Generator `dart-dio` 7.17.0，以及 Flutter 3.50.1 配套的 Dart 3.14.0。在仓库根目录执行，Dart 未加入 PATH 时传入 `--dart`。
+
+```powershell
+python -m pip install -r tool/astrbot_api/requirements.txt
+python tool/astrbot_api/generate.py
+```
+
+[原始 YAML](api/openapi-v1.yaml) 与生成器 JAR 均校验固定 SHA-256。生成阶段保留 OpenAPI 3.1，将类型数组和 `nullable` 统一为显式空值分支，并应用有来源的[协议修正](../../tool/astrbot_api/patches.json)。[dart-dio 模板](../../tool/astrbot_api/templates/api.mustache) 生成调用方法，脚本生成 JSON 模型。产物位于 [`lib/core/api/generated/`](../../lib/core/api/generated/)。
+
+复核 7.17.0 的 `json_serializable` Beta 输出时，`SuccessEnvelope.data` 为 `Object?`，`SessionRuleRequest.profileId` 等字段只生成普通可空属性，构造函数无法表达省略与显式 `null` 两种调用意图。项目模型使用 `ApiField` 表示该区别，开放配置和复杂联合保留 JSON 结构。生成配置中的 `built_value` 仅用于加载 `dart-dio` 模板，应用依赖无需引入 `built_value`、`json_serializable`、`build_runner` 或 `analyzer`。 [dart-dio 生成器文档](https://openapi-generator.tech/docs/generators/dart-dio/)
+
+重审服务端路由时指定持有固定提交的上游 Git 仓库，并重采集正式原生引用。脚本直接读取 Git 对象。
+
+```powershell
+python tool/astrbot_api/generate.py --upstream-git F:/AstrBot --refresh-native
+```
+
+### 协议与版本兼容
+
+- Dashboard Bearer、Developer API Key 与公开请求采用各自的鉴权规则。Developer API Key 由调用者显式提供，SDK 只向允许的操作发送。Live Chat 和 Unified Chat WebSocket 按协议使用 Dashboard JWT 查询参数，Open API Chat WebSocket 使用 `X-API-Key`。传输绑定同一 SSH 实例与通道代次。
+- 聊天发送、恢复、重新生成、线程及适用的交互动作支持 SSE。聊天可通过 `run_id` 恢复。日志支持 GET SSE 和 `Last-Event-ID`，补发范围由服务端日志缓存决定。上传支持 multipart、文本和适用的二进制请求，下载按流返回字节。备份下载接受 Dashboard Bearer 或显式 `token`。
+- 仅在路由级 404 或 405 时调用 SDK 中已确认的 Legacy 路径，例如 `GET /api/stat/start-time`。认识的旧版本会收到已知不支持功能的提示，业务资源 404 单独报告。
+
+### 覆盖与验收
+
+唯一机器可读清单为 [coverage.json](api/coverage.json)。脚本按 Method + 完整 Path 合并，刷新规范和 SDK 生成字段，保留适用性、业务域、Repository、UI 与验证记录。删除的操作和契约变更会标记待核对。
+
+| 证据维度 | Phase 2 结果 |
+| --- | --- |
+| 固定规范 | 250 条路径，335 项去重操作 |
+| SDK | 335 项均有入口 |
+| 正式原生静态调用 | 57 项匹配规范，约 17.0%，另有 5 项具备可达的 Legacy 回退 |
+| 现有 UI 来源 | 57 项可追溯到页面或页面触发的调用 |
+| 规范外及 Legacy 清单 | 4 项规范外 v1 路由，223 项 Legacy 路由 |
+| Repository 接入与实际验证 | 0 项接入新 Repository，0 项完成真实验证 |
+
+57 项基于客户端 `a289c5fffe8df996f243da606170f42c74ca0558` 重新追踪。认证、概览、会话、管理与设置共用 SDK。原生静态统计排除了 Demo、测试、WebUI 和未由正式页面调用的生成方法，现有动态管理路径均映射到固定操作。
+
+已完成 SDK 生成、离线依赖解析和源码核对。Flutter analyze、软件测试、构建、真实服务端联调及 iOS/Android 真机行为待维护者验收。Issue #5 的日志协议已接通 SDK，历史日志字段映射和实时日志页面归 Phase 4A。Issue #6 的 SDK 层已覆盖，业务数据层和页面迁移按 Phase 3、4 推进。 [Issue #5](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) · [Issue #6](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/6)

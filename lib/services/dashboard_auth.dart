@@ -3,8 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/api/astrbot_sdk.dart';
 import '../core/api/dashboard_network.dart';
-import '../core/api/dashboard_protocol.dart';
 import '../core/storage/connection_store.dart';
 import 'connection_controller.dart';
 
@@ -28,6 +28,36 @@ class DashboardAuth extends ChangeNotifier {
   bool _disposed = false;
   int _operation = 0;
   AstrBotApiProblem? problem;
+  String? _serverVersion;
+
+  String? get serverVersion => _serverVersion;
+
+  AstrBotSdk get sdk => AstrBotSdk(
+    network,
+    instanceId,
+    authorization: () => authorization,
+    serverVersion: () => _serverVersion,
+  );
+
+  AstrBotSdk _onChannel(
+    ConnectionChannel channel, {
+    DashboardCredential? credential,
+  }) => AstrBotSdk(
+    network,
+    instanceId,
+    channel: channel,
+    authorization: () =>
+        credential == null ? authorization : _authorizationFor(credential),
+  );
+
+  Future<GetVersionData> readVersion() async {
+    final operation = _operation;
+    final data = await sdk.getVersion();
+    if (data['version'] case final String version when _current(operation)) {
+      _serverVersion = version;
+    }
+    return data;
+  }
 
   bool get authenticated => _validated && !_disposed;
   bool get restoring => _reading || (!authenticated && _checking != null);
@@ -117,13 +147,14 @@ class DashboardAuth extends ChangeNotifier {
     notifyListeners();
     try {
       // This v1 endpoint requires system scope, including for Dashboard JWTs.
-      final data = await network.read(
+      final data = await _onChannel(
         channel,
-        '/stats/version',
-        authorization: _authorizationFor(credential),
-      );
+        credential: credential,
+      ).getVersion();
       if (_current(operation) && _checking == channel) {
-        if (data is! Map<String, dynamic> || data['version'] is! String) {
+        if (data['version'] case final String version) {
+          _serverVersion = version;
+        } else {
           throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
         }
         _validated = true;
@@ -148,7 +179,8 @@ class DashboardAuth extends ChangeNotifier {
     final operation = ++_operation;
     _signingIn = true;
     try {
-      final setup = await network.read(channel, '/auth/setup-status');
+      final sdk = _onChannel(channel);
+      final setup = await sdk.getAuthSetupStatus();
       if (!_current(operation)) return;
       if (setup is! Map<String, dynamic>) {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
@@ -158,11 +190,8 @@ class DashboardAuth extends ChangeNotifier {
         throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
       }
 
-      final data = await network.read(
-        channel,
-        '/auth/login',
-        method: DashboardMethod.post,
-        body: {'username': name, 'password': password, 'code': ?code},
+      final data = await sdk.login(
+        body: LoginRequest(username: name, password: password, code: code),
       );
       if (!_current(operation)) return;
       if (data is! Map<String, dynamic>) {
@@ -227,6 +256,7 @@ class DashboardAuth extends ChangeNotifier {
   int _clear(AstrBotApiProblem? reason) {
     final operation = ++_operation;
     _credential = null;
+    _serverVersion = null;
     _validated = _reading = _signingIn = false;
     _deletionPending = true;
     _checking = _lastChecked = null;

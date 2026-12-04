@@ -24,9 +24,9 @@ Future<void> openLiveHistory(
       title: title,
       fetch: () async {
         final result = dashboardObject(
-          await session.api.request(
-            '/conversations/${dashboardSegment(id)}',
-            query: {'user_id': user},
+          await session.api.sdk.getConversation(
+            conversationId: id,
+            userId: user,
           ),
         );
         final raw = result['history'];
@@ -82,14 +82,11 @@ class _LiveWorkspacePage extends StatefulWidget {
 class _LiveWorkspacePageState extends State<_LiveWorkspacePage> {
   late Future<List<Map<String, dynamic>>> _files = _load();
 
-  String get _endpoint =>
-      '/chat/projects/${dashboardSegment(widget.projectId)}/workspace';
-
   Future<List<Map<String, dynamic>>> _load() async => dashboardRecords(
     dashboardObject(
-      await widget.session.api.request(
-        '$_endpoint/files',
-        query: {'path': widget.path},
+      await widget.session.api.sdk.listChatProjectWorkspaceFiles(
+        projectId: widget.projectId,
+        path: widget.path,
       ),
     )['entries'],
   );
@@ -104,9 +101,9 @@ class _LiveWorkspacePageState extends State<_LiveWorkspacePage> {
                 title: name,
                 fetch: () async {
                   final data = dashboardObject(
-                    await widget.session.api.request(
-                      '$_endpoint/file',
-                      query: {'path': path},
+                    await widget.session.api.sdk.getChatProjectWorkspaceFile(
+                      projectId: widget.projectId,
+                      path: path,
                     ),
                   );
                   final content = data['content'];

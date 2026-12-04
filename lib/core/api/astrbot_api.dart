@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:convert';
-
 import '../../services/dashboard_auth.dart';
+import 'astrbot_sdk.dart';
 import 'dashboard_network.dart';
-import 'dashboard_protocol.dart';
 
-export 'dashboard_protocol.dart';
+export 'astrbot_sdk.dart';
 
 typedef DashboardPoint = ({DateTime at, int value});
 typedef DashboardUsage = ({int? messages, int? tokens, int? activeSessions});
@@ -42,31 +40,27 @@ class AstrBotApi {
   final DashboardNetwork _network;
   final DashboardAuth _auth;
 
-  Future<Object?> request(
-    String path, {
-    DashboardMethod method = DashboardMethod.get,
-    Map<String, String>? query,
-    Map<String, Object?>? body,
-    bool retryOnReconnect = true,
-  }) async => _network.read(
-    _network.requireChannel(_auth.instanceId),
-    path,
-    method: method,
-    query: query,
-    body: body,
-    authorization: _auth.authorization,
-    retryOnReconnect: retryOnReconnect,
-  );
+  AstrBotSdk get sdk => _auth.sdk;
+
+  Future<GetVersionData> readVersion() => _auth.readVersion();
+
+  AstrBotSdk get sdk => _auth.sdk;
+
+  Future<GetVersionData> readVersion() => _auth.readVersion();
 
   Future<AstrBotOverview> fetchOverview() async {
     final channel = _network.requireChannel(_auth.instanceId);
     final authorization = _auth.authorization;
-    Future<Object?> read(String path, {Map<String, String>? query}) => _network
-        .read(channel, path, query: query, authorization: authorization);
+    final sdk = AstrBotSdk(
+      _network,
+      _auth.instanceId,
+      channel: channel,
+      authorization: () => authorization,
+    );
 
-    Future<Object?> optional(String path, {Map<String, String>? query}) async {
+    Future<Object?> optional(Future<Object?> request) async {
       try {
-        return await read(path, query: query);
+        return await request;
       } on AstrBotApiException {
         return null;
       }
@@ -80,12 +74,14 @@ class AstrBotApi {
       providers,
       plugins,
     ] = await Future.wait([
-      read('/stats', query: {'sections': 'daily_usage,messages'}),
-      optional('/stats/start-time'),
-      optional('/stats/provider-tokens', query: {'days': '1'}),
-      optional('/bots/stats'),
-      optional('/providers'),
-      optional('/plugins'),
+      sdk
+          .getStats(sections: 'daily_usage,messages')
+          .then((data) => data.toJson()),
+      optional(sdk.getStartTime()),
+      optional(sdk.getProviderTokenStats(days: 1)),
+      optional(sdk.listBotStats()),
+      optional(sdk.listProviders()),
+      optional(sdk.json(AstrBotOperation.listPlugins)),
     ]);
     if (!authorization.isCurrent() ||
         _network.requireChannel(_auth.instanceId) != channel) {
@@ -150,17 +146,13 @@ class AstrBotApi {
   }) async {
     final data = _asObject(
       await (tokens
-          ? request(
-              '/stats/provider-tokens',
-              query: {'days': weekly ? '7' : '1'},
-            )
-          : request(
-              '/stats',
-              query: {
-                'sections': 'messages',
-                'offset_sec': weekly ? '604800' : '86400',
-              },
-            )),
+          ? sdk.getProviderTokenStats(days: weekly ? 7 : 1)
+          : sdk
+                .getStats(
+                  sections: 'messages',
+                  offsetSec: weekly ? 604800 : 86400,
+                )
+                .then((data) => data.toJson())),
     );
     final series = tokens
         ? _objectOrEmpty(data['trend'])['total_series']
@@ -183,43 +175,14 @@ class AstrBotApi {
   }
 
   Stream<Map<String, dynamic>> chatStream(
-    String path,
-    Map<String, Object?> body,
-  ) => _network.stream(
-    _network.requireChannel(_auth.instanceId),
-    path,
-    method: DashboardMethod.post,
-    authorization: _auth.authorization,
-    body: body,
-    decode: _decodeChat,
-  );
-
-  Stream<Map<String, dynamic>> _decodeChat(
-    Stream<List<int>> bytes,
-    int status,
-    String? mime,
-  ) async* {
-    if (mime != 'text/event-stream') {
-      await DashboardNetwork.readEnvelope(bytes, status);
-      throw const AstrBotApiException(AstrBotApiProblem.rejected);
-    }
-    final lines = bytes.transform(utf8.decoder).transform(const LineSplitter());
-    final frame = StringBuffer();
-    await for (final line in lines) {
-      if (line.isEmpty && frame.isNotEmpty) {
-        yield _asObject(jsonDecode(frame.toString()));
-        frame.clear();
-      } else if (line.startsWith('data:')) {
-        if (frame.isNotEmpty) frame.writeln();
-        final data = line.substring(5);
-        frame.write(data.startsWith(' ') ? data.substring(1) : data);
-        if (frame.length > DashboardNetwork.maxResponseSize) {
-          throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-        }
-      }
-    }
-    if (frame.isNotEmpty) yield _asObject(jsonDecode(frame.toString()));
-  }
+    ChatRequest body, {
+    CancelToken? cancellation,
+  }) => sdk
+      .sendChatMessage(
+        body: body,
+        options: ApiCallOptions(cancellation: cancellation),
+      )
+      .map((event) => _asObject(event.decodeJson()));
 }
 
 Map<String, dynamic> _asObject(Object? value) {

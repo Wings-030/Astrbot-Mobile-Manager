@@ -13,41 +13,57 @@ import '../overview/live_activity_trend_page.dart';
 import 'service_list_page.dart';
 
 enum LiveResource {
-  platforms('消息平台', '/bots', field: 'bots', flag: 'enable'),
-  providers('模型提供商', '/providers', field: 'providers', flag: 'enable'),
-  plugins('已安装插件', '/plugins', id: 'name', flag: 'activated'),
-  profiles('配置文件', '/config-profiles', field: 'info_list'),
-  routes('会话映射', '/config-routes', field: 'routing'),
-  personas('人格', '/personas', id: 'persona_id'),
-  agents('子代理', '/agent-configs', id: 'id'),
-  knowledge('知识库', '/knowledge-bases', field: 'items', id: 'kb_id'),
-  jobs('计划任务', '/cron/jobs', id: 'job_id', flag: 'enabled'),
-  templates('文转图', '/t2i/templates', id: 'name'),
-  market('插件市场', '/plugins/market'),
-  views('插件视图', '/plugins', id: 'name'),
+  platforms('消息平台', AstrBotOperation.listBots, field: 'bots', flag: 'enable'),
+  providers(
+    '模型提供商',
+    AstrBotOperation.listProviders,
+    field: 'providers',
+    flag: 'enable',
+  ),
+  plugins('已安装插件', AstrBotOperation.listPlugins, id: 'name', flag: 'activated'),
+  profiles('配置文件', AstrBotOperation.listConfigProfiles, field: 'info_list'),
+  routes('会话映射', AstrBotOperation.listConfigRoutes, field: 'routing'),
+  personas('人格', AstrBotOperation.listPersonas, id: 'persona_id'),
+  agents('子代理', AstrBotOperation.listAgentConfigs, id: 'id'),
+  knowledge(
+    '知识库',
+    AstrBotOperation.listKnowledgeBases,
+    field: 'items',
+    id: 'kb_id',
+  ),
+  jobs('计划任务', AstrBotOperation.listCronJobs, id: 'job_id', flag: 'enabled'),
+  templates('文转图', AstrBotOperation.listT2iTemplates, id: 'name'),
+  market('插件市场', AstrBotOperation.listPluginMarket),
+  views('插件视图', AstrBotOperation.listPlugins, id: 'name'),
   commands(
     '命令',
-    '/commands',
+    AstrBotOperation.listCommands,
     field: 'items',
     id: 'handler_full_name',
     flag: 'enabled',
   ),
-  tools('工具', '/tools', id: 'name', flag: 'active'),
-  mcp('MCP', '/mcp/servers', id: 'name', flag: 'active'),
-  skills('Skills', '/skills', field: 'skills', id: 'name', flag: 'active'),
-  logs('日志', '/logs/history', field: 'logs'),
-  traces('Trace', '/trace/history', field: 'traces', id: 'trace_id'),
-  backups('备份', '/backups', field: 'items', id: 'filename');
+  tools('工具', AstrBotOperation.listTools, id: 'name', flag: 'active'),
+  mcp('MCP', AstrBotOperation.listMcpServers, id: 'name', flag: 'active'),
+  skills(
+    'Skills',
+    AstrBotOperation.listSkills,
+    field: 'skills',
+    id: 'name',
+    flag: 'active',
+  ),
+  logs('日志', AstrBotOperation.getLogHistory, field: 'logs'),
+  traces('Trace', AstrBotOperation.listTraces, field: 'traces', id: 'trace_id'),
+  backups('备份', AstrBotOperation.listBackups, field: 'items', id: 'filename');
 
   const LiveResource(
     this.title,
-    this.path, {
+    this.operation, {
     this.field,
     this.id = 'id',
     this.flag,
   });
   final String title;
-  final String path;
+  final AstrBotOperation operation;
   final String? field;
   final String id;
   final String? flag;
@@ -213,7 +229,7 @@ class _LiveResourcePageState extends State<LiveResourcePage> {
 
   Future<List<_LiveItem>> _fetch() async {
     final resource = widget.resource;
-    final data = await widget.session.api.request(resource.path);
+    final data = await widget.session.api.sdk.json(resource.operation);
     Object? records = resource.field == null
         ? data
         : dashboardObject(data)[resource.field];
@@ -376,15 +392,11 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
   late bool? _enabled = widget.item.enabled;
   bool _busy = false;
 
-  Future<bool> _perform(
-    String path,
-    DashboardMethod method, {
-    Map<String, Object?>? body,
-  }) async {
+  Future<bool> _perform(Future<Object?> Function(AstrBotSdk) request) async {
     if (_busy || !mounted) return false;
     setState(() => _busy = true);
     try {
-      await widget.session.api.request(path, method: method, body: body);
+      await request(widget.session.api.sdk);
       if (!mounted) return false;
       widget.onChanged();
       return true;
@@ -397,34 +409,39 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
   }
 
   Future<void> _toggle(String id, bool enabled) async {
-    final segment = dashboardSegment(id);
-    final (path, body) = switch (widget.resource) {
-      LiveResource.platforms => (
-        '/bots/enabled',
-        {'bot_id': id, 'enabled': enabled},
-      ),
-      LiveResource.providers => (
-        '/providers/enabled',
-        {'provider_id': id, 'enabled': enabled},
-      ),
-      LiveResource.plugins => (
-        '/plugins/enabled',
-        {'plugin_id': id, 'enabled': enabled},
-      ),
-      LiveResource.mcp => (
-        '/mcp/servers/enabled',
-        {'server_name': id, 'enabled': enabled},
-      ),
-      LiveResource.jobs => ('/cron/jobs/$segment', {'enabled': enabled}),
-      LiveResource.commands => ('/commands/$segment', {'enabled': enabled}),
-      LiveResource.tools => ('/tools/$segment/enabled', {'enabled': enabled}),
-      LiveResource.skills => (
-        '/skills/by-name',
-        {'skill_name': id, 'active': enabled},
-      ),
-      _ => throw StateError('Unsupported toggle'),
-    };
-    if (await _perform(path, DashboardMethod.patch, body: body) && mounted) {
+    final applied = await _perform(
+      (sdk) => switch (widget.resource) {
+        LiveResource.platforms => sdk.setBotEnabledById(
+          body: SetBotEnabledByIdBody(botId: id, enabled: enabled),
+        ),
+        LiveResource.providers => sdk.setProviderEnabledById(
+          body: SetProviderEnabledByIdBody(providerId: id, enabled: enabled),
+        ),
+        LiveResource.plugins => sdk.setPluginEnabledById(
+          body: SetPluginEnabledByIdBody(pluginId: id, enabled: enabled),
+        ),
+        LiveResource.mcp => sdk.setMcpServerEnabledByName(
+          body: SetMcpServerEnabledByNameBody(serverName: id, enabled: enabled),
+        ),
+        LiveResource.jobs => sdk.updateCronJob(
+          jobId: id,
+          body: CronJobPatchRequest(enabled: enabled),
+        ),
+        LiveResource.commands => sdk.updateCommand(
+          commandId: id,
+          body: CommandPatchRequest(enabled: enabled),
+        ),
+        LiveResource.tools => sdk.setToolEnabled(
+          toolId: id,
+          body: SetToolEnabledBody(enabled: enabled),
+        ),
+        LiveResource.skills => sdk.updateSkillByName(
+          body: UpdateSkillByNameBody(skillName: id, active: enabled),
+        ),
+        _ => throw StateError('Unsupported toggle'),
+      },
+    );
+    if (applied && mounted) {
       setState(() => _enabled = enabled);
     }
   }
@@ -433,11 +450,15 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
     final name = await chatText(context, '重命名', initial: _title);
     if (name == null || !mounted) return;
     final success = await _perform(
-      '${widget.resource.path}/${dashboardSegment(id)}',
-      DashboardMethod.patch,
-      body: {
-        widget.resource == LiveResource.backups ? 'new_name' : 'name': name,
-      },
+      (sdk) => widget.resource == LiveResource.backups
+          ? sdk.renameBackup(
+              filename: id,
+              body: BackupRenameRequest(newName: name),
+            )
+          : sdk.renameConfigProfile(
+              configId: id,
+              body: RenameRequest(name: name),
+            ),
     );
     if (success && mounted) setState(() => _title = name);
   }
@@ -461,11 +482,7 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    if (await _perform(
-          '/cron/jobs/${dashboardSegment(id)}/run',
-          DashboardMethod.post,
-        ) &&
-        mounted) {
+    if (await _perform((sdk) => sdk.runCronJob(jobId: id)) && mounted) {
       await dashboardMessage(context, '已提交执行请求。');
     }
   }
@@ -510,9 +527,9 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
                 onTap: online
                     ? () async {
                         final applied = await _perform(
-                          '/t2i/templates/active',
-                          DashboardMethod.put,
-                          body: {'name': id},
+                          (sdk) => sdk.setActiveT2iTemplate(
+                            body: NameRequest(name: id),
+                          ),
                         );
                         if (applied && context.mounted) {
                           await dashboardMessage(context, '已设为当前模板。');

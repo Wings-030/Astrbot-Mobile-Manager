@@ -68,7 +68,9 @@ void main() {
           expect(request.method, 'GET');
           expect(
             request.headers.value('authorization'),
-            'Bearer fixture-token',
+            request.uri.path == '/api/v1/stats/start-time'
+                ? isNull
+                : 'Bearer fixture-token',
           );
           final data = switch (request.uri.path) {
             '/api/v1/stats' => {
@@ -214,7 +216,10 @@ void main() {
             request.headers.value('authorization'),
             'Bearer fixture-token',
           );
-          expect(request.headers.value('accept'), 'text/event-stream');
+          expect(
+            request.headers.value('accept'),
+            'text/event-stream, application/json',
+          );
           expect(jsonDecode(await utf8.decoder.bind(request).join()), {
             'session_id': 'session-1',
             'message': [
@@ -238,19 +243,22 @@ void main() {
       }
     });
     await auth.signIn('panel', 'test-only');
-    await api.request(
-      '/providers/enabled',
-      method: DashboardMethod.patch,
-      body: {'provider_id': 'model/vendor?variant', 'enabled': false},
+    await api.sdk.setProviderEnabledById(
+      body: SetProviderEnabledByIdBody(
+        providerId: 'model/vendor?variant',
+        enabled: false,
+      ),
     );
     expect(settingsChanged, isTrue);
-    final events = await api.chatStream('/chat', {
-      'session_id': 'session-1',
-      'message': [
-        {'type': 'plain', 'text': '你好'},
-      ],
-      'enable_streaming': true,
-    }).toList();
+    final events = await api
+        .chatStream(
+          ChatRequest(
+            sessionId: 'session-1',
+            message: [MessagePart(typeValue: 'plain', text: '你好')],
+            enableStreaming: true,
+          ),
+        )
+        .toList();
     expect(events, [
       {'type': 'plain', 'data': '答复'},
       {'type': 'end'},
@@ -324,13 +332,15 @@ void main() {
       }
     });
     await auth.signIn('panel', 'test-only');
-    final read = api.request('/stats');
+    final read = api.sdk.getStats();
     final creation = expectLater(
-      api.request('/chat/sessions/new', retryOnReconnect: false),
+      api.sdk.createChatSession(
+        options: const ApiCallOptions(retryOnReconnect: false),
+      ),
       throwsA(_problem(AstrBotApiProblem.unavailable)),
     );
     final mutation = expectLater(
-      api.request('/system/restart', method: DashboardMethod.post),
+      api.sdk.restartCore(),
       throwsA(_problem(AstrBotApiProblem.unavailable)),
     );
     await Future.wait(received.map((request) => request.future));
@@ -349,7 +359,7 @@ void main() {
       }
     });
     connection.attach(profile, replacement.port);
-    expect(await read, {'source': 'replacement'});
+    expect((await read).toJson(), {'source': 'replacement'});
     await Future.wait([creation, mutation]);
   });
 
@@ -366,7 +376,7 @@ void main() {
       });
       await auth.signIn('panel', 'test-only');
       final read = expectLater(
-        api.request('/stats'),
+        api.sdk.getStats(),
         throwsA(_problem(AstrBotApiProblem.unavailable)),
       );
       await received.future;

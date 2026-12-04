@@ -2,7 +2,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 
@@ -15,6 +17,34 @@ typedef DashboardAuthorization = ({
   void Function() expire,
 });
 
+class DashboardCredentials {
+  const DashboardCredentials({this.dashboard, this.developerKey});
+
+  final DashboardAuthorization? dashboard;
+  final String? developerKey;
+
+  bool get isCurrent => dashboard?.isCurrent() ?? true;
+
+  Map<String, String> get headers => {
+    if (dashboard case final session?)
+      'Authorization': 'Bearer ${session.token}',
+    if (developerKey case final key?) 'X-API-Key': key,
+  };
+}
+
+class DashboardResponse {
+  const DashboardResponse(this.bytes, this.status, this.headers);
+
+  final Stream<List<int>> bytes;
+  final int status;
+  final Headers headers;
+
+  String? get mime =>
+      headers.value('content-type')?.split(';').first.trim().toLowerCase();
+  bool get isJson =>
+      mime == 'application/json' || (mime?.endsWith('+json') ?? false);
+}
+
 class DashboardNetwork {
   DashboardNetwork(this.connection) {
     connection.addListener(_channelChanged);
@@ -22,6 +52,7 @@ class DashboardNetwork {
   }
 
   static const _timeout = Duration(seconds: 12);
+  static const transferTimeout = Duration(minutes: 5);
   static const _reconnectTimeout = Duration(seconds: 10);
   static const maxResponseSize = 8 * 1024 * 1024;
   static const _unavailable = AstrBotApiException(
@@ -73,21 +104,32 @@ class DashboardNetwork {
     ConnectionChannel channel,
     String path, {
     DashboardMethod method = DashboardMethod.get,
-    DashboardAuthorization? authorization,
-    Map<String, String>? query,
-    Map<String, Object?>? body,
+    DashboardCredentials credentials = const DashboardCredentials(),
+    Map<String, Object?> query = const {},
+    Map<String, String> headers = const {},
+    Object? body,
+    String? contentType,
+    CancelToken? cancellation,
+    bool rawJson = false,
     bool retryOnReconnect = false,
   }) async {
-    Stream<Object?> send(ConnectionChannel selected) => _exchange(
+    Stream<Object?> send(ConnectionChannel selected) => exchange(
       selected,
       path,
       method: method,
-      authorization: authorization,
+      credentials: credentials,
       query: query,
+      headers: headers,
       body: body,
-      accept: 'application/json',
-      decode: (bytes, status, _) async* {
-        yield await readEnvelope(bytes, status, login: path == '/auth/login');
+      contentType: contentType,
+      cancellation: cancellation,
+      receiveTimeout: body is FormData ? transferTimeout : _timeout,
+      decode: (response) async* {
+        yield await readJson(
+          response,
+          envelope: !rawJson,
+          login: _isLogin(path),
+        );
       },
     );
 
@@ -98,41 +140,25 @@ class DashboardNetwork {
       if (error.problem != AstrBotApiProblem.unavailable ||
           !retryOnReconnect ||
           method != DashboardMethod.get ||
-          channel == connection.channel) {
+          channel == connection.channel ||
+          cancellation?.isCancelled == true) {
         rethrow;
       }
-      final replacement = await _waitForChannel(channel, intent, authorization);
+      final replacement = await _waitForChannel(
+        channel,
+        intent,
+        credentials,
+        cancellation,
+      );
       return send(replacement).single;
     }
   }
 
-  Stream<T> stream<T>(
-    ConnectionChannel channel,
-    String path, {
-    required DashboardMethod method,
-    required DashboardAuthorization authorization,
-    Map<String, Object?>? body,
-    required Stream<T> Function(
-      Stream<List<int>> bytes,
-      int status,
-      String? mime,
-    )
-    decode,
-  }) => _exchange(
-    channel,
-    path,
-    method: method,
-    authorization: authorization,
-    body: body,
-    accept: 'text/event-stream',
-    receiveTimeout: const Duration(seconds: 45),
-    decode: decode,
-  );
-
   Future<ConnectionChannel> _waitForChannel(
     ConnectionChannel previous,
     int intent,
-    DashboardAuthorization? authorization,
+    DashboardCredentials credentials,
+    CancelToken? cancellation,
   ) async {
     final next = Completer<ConnectionChannel>();
     void check() {
@@ -142,7 +168,8 @@ class DashboardNetwork {
           connection.connectionIntent != intent ||
           connection.profile?.instanceId != previous.instanceId ||
           connection.phase == ConnectionPhase.error ||
-          authorization?.isCurrent() == false) {
+          !credentials.isCurrent ||
+          cancellation?.isCancelled == true) {
         next.completeError(_unavailable);
       } else if (_pool?.channel case final channel? when channel != previous) {
         next.complete(channel);
@@ -152,75 +179,88 @@ class DashboardNetwork {
     _waiters.add(check);
     try {
       check();
-      return await next.future.timeout(
-        _reconnectTimeout,
-        onTimeout: () => throw _unavailable,
-      );
+      return await Future.any([
+        next.future,
+        if (cancellation != null)
+          cancellation.whenCancel.then<ConnectionChannel>(
+            (_) => throw _unavailable,
+          ),
+      ]).timeout(_reconnectTimeout, onTimeout: () => throw _unavailable);
     } finally {
       _waiters.remove(check);
     }
   }
 
-  Stream<T> _exchange<T>(
+  Stream<T> exchange<T>(
     ConnectionChannel channel,
     String path, {
     required DashboardMethod method,
-    required String accept,
-    required Stream<T> Function(Stream<List<int>>, int, String?) decode,
-    DashboardAuthorization? authorization,
-    Map<String, String>? query,
-    Map<String, Object?>? body,
+    required Stream<T> Function(DashboardResponse) decode,
+    DashboardCredentials credentials = const DashboardCredentials(),
+    Map<String, Object?> query = const {},
+    Map<String, String> headers = const {},
+    Object? body,
+    String? contentType,
+    String accept = 'application/json',
     Duration receiveTimeout = _timeout,
+    Duration? handshakeTimeout,
+    CancelToken? cancellation,
   }) async* {
     final pool = _pool;
     if (pool == null || pool.channel != channel) throw _unavailable;
     void ensureCurrent() {
-      if (!identical(_pool, pool) || authorization?.isCurrent() == false) {
+      if (!identical(_pool, pool) ||
+          !credentials.isCurrent ||
+          cancellation?.isCancelled == true) {
         throw _unavailable;
       }
     }
 
     ensureCurrent();
     final cancel = CancelToken();
+    void Function()? cancelRequest = cancel.cancel;
+    if (cancellation != null) {
+      unawaited(
+        cancellation.whenCancel.then<void>((_) => cancelRequest?.call()),
+      );
+    }
     pool.pending.add(cancel);
     try {
-      final response = await pool.dio.requestUri<ResponseBody>(
+      final pendingResponse = pool.dio.requestUri<ResponseBody>(
         _requestUri(channel.address, path, query),
         data: body,
         cancelToken: cancel,
         options: Options(
           method: method.name.toUpperCase(),
           receiveTimeout: receiveTimeout,
-          contentType: body == null ? null : Headers.jsonContentType,
+          sendTimeout: body is FormData || body is Stream
+              ? transferTimeout
+              : _timeout,
+          contentType: body == null || body is FormData ? null : contentType,
           headers: {
+            ..._safeHeaders(headers),
             HttpHeaders.acceptHeader: accept,
-            if (authorization != null)
-              HttpHeaders.authorizationHeader: 'Bearer ${authorization.token}',
+            ...credentials.headers,
           },
         ),
       );
+      final response = await (handshakeTimeout == null
+          ? pendingResponse
+          : pendingResponse.timeout(handshakeTimeout));
       ensureCurrent();
-      final status = response.statusCode!;
-      final mime = response.headers
-          .value(HttpHeaders.contentTypeHeader)
-          ?.split(';')
-          .first
-          .trim()
-          .toLowerCase();
-      final error = switch (status) {
-        404 || 405 => AstrBotApiProblem.unsupported,
-        403 => AstrBotApiProblem.denied,
-        401 when path != '/auth/login' => AstrBotApiProblem.expired,
-        >= 300 && < 400 => AstrBotApiProblem.unsupported,
-        >= 500 => AstrBotApiProblem.unavailable,
-        _ when mime == 'text/html' => AstrBotApiProblem.unsupported,
-        _ => null,
-      };
-      if (error != null) {
-        if (error == AstrBotApiProblem.expired) authorization?.expire();
-        throw AstrBotApiException(error);
-      }
-      await for (final value in decode(response.data!.stream, status, mime)) {
+      final result = DashboardResponse(
+        response.data!.stream,
+        response.statusCode!,
+        response.headers,
+      );
+      await _checkStatus(
+        result,
+        credentials,
+        login: _isLogin(path),
+        expectsJson: accept == 'application/json',
+      );
+      ensureCurrent();
+      await for (final value in decode(result)) {
         ensureCurrent();
         yield value;
       }
@@ -234,14 +274,82 @@ class DashboardNetwork {
     } on FormatException {
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
     } finally {
+      cancelRequest = null;
       pool.pending.remove(cancel);
       if (!cancel.isCancelled) cancel.cancel();
     }
   }
 
-  static Uri _requestUri(Uri origin, String path, Map<String, String>? query) {
-    // Keep all authenticated requests on the verified SSH loopback and v1 path.
+  static Future<void> _checkStatus(
+    DashboardResponse response,
+    DashboardCredentials credentials, {
+    required bool login,
+    bool expectsJson = false,
+  }) async {
+    final status = response.status;
+    if (status >= 200 && status < 300 || (login && status == 401)) return;
+    final error = switch (status) {
+      401 when credentials.dashboard != null => AstrBotApiProblem.expired,
+      401 => AstrBotApiProblem.unauthorized,
+      403 => AstrBotApiProblem.denied,
+      404 => AstrBotApiProblem.notFound,
+      405 || >= 300 && < 400 => AstrBotApiProblem.unsupported,
+      >= 500 => AstrBotApiProblem.unavailable,
+      _ => AstrBotApiProblem.rejected,
+    };
+    if (error == AstrBotApiProblem.expired) credentials.dashboard!.expire();
+    Object? details;
+    if (response.isJson && {400, 404, 409, 422}.contains(status)) {
+      try {
+        details = jsonDecode(
+          utf8.decode(await readBytes(response.bytes.timeout(_timeout))),
+        );
+      } on FormatException {
+        // The HTTP error still applies if the server sent malformed details.
+      } on AstrBotApiException {
+        // The HTTP error still applies if the details exceed the size limit.
+      }
+    }
+    final missingRoute =
+        error == AstrBotApiProblem.notFound &&
+        (expectsJson && response.mime == 'text/html' ||
+            details is Map &&
+                (details['message'] == 'Not Found' ||
+                    details['detail'] == 'Not Found'));
+    throw AstrBotApiException(
+      missingRoute ? AstrBotApiProblem.unsupported : error,
+      httpStatus: status,
+      data: details,
+    );
+  }
+
+  static Map<String, String> _safeHeaders(Map<String, String> headers) {
+    const transportHeaders = {
+      'authorization',
+      'x-api-key',
+      'cookie',
+      'host',
+      'connection',
+      'content-length',
+      'content-type',
+      'transfer-encoding',
+      'proxy-authorization',
+      'upgrade',
+      'expect',
+    };
+    return {
+      for (final header in headers.entries)
+        if (!transportHeaders.contains(header.key.toLowerCase()))
+          header.key: header.value,
+    };
+  }
+
+  static bool _isLogin(String path) =>
+      path == '/api/v1/auth/login' || path == '/api/auth/login';
+
+  static Uri _requestUri(Uri origin, String path, Map<String, Object?> query) {
     final relative = Uri.tryParse(path);
+    final resolved = relative == null ? null : origin.resolveUri(relative);
     if (origin.scheme != 'http' ||
         origin.host != '127.0.0.1' ||
         !origin.hasPort ||
@@ -251,18 +359,30 @@ class DashboardNetwork {
         relative.hasScheme ||
         relative.hasQuery ||
         relative.hasFragment ||
-        !path.startsWith('/') ||
-        !origin.resolve('/api/v1$path').path.startsWith('/api/v1/')) {
+        !RegExp(r'^/api/(v1|stat|auth|update)/').hasMatch(path) ||
+        relative.pathSegments
+            .expand((part) => part.split('/'))
+            .any(
+              (part) => part == '.' || part == '..' || part.contains('\\'),
+            ) ||
+        resolved?.path != relative.path) {
       throw const AstrBotApiException(AstrBotApiProblem.unsupported);
     }
-    return origin.replace(path: '/api/v1$path', queryParameters: query);
+    // Resolve the already encoded path once. replace(path:) would re-encode it.
+    return resolved!.replace(
+      queryParameters: {
+        for (final entry in query.entries)
+          if (entry.value != null)
+            entry.key: switch (entry.value) {
+              final Iterable<Object?> values =>
+                values.map((value) => value.toString()).toList(),
+              final value => value.toString(),
+            },
+      },
+    );
   }
 
-  static Future<Object?> readEnvelope(
-    Stream<List<int>> source,
-    int status, {
-    bool login = false,
-  }) async {
+  static Future<List<int>> readBytes(Stream<List<int>> source) async {
     final bytes = <int>[];
     await for (final part in source) {
       if (bytes.length + part.length > maxResponseSize) {
@@ -270,22 +390,218 @@ class DashboardNetwork {
       }
       bytes.addAll(part);
     }
-    final envelope = jsonDecode(utf8.decode(bytes));
-    if (envelope is! Map<String, dynamic>) {
+    return bytes;
+  }
+
+  static Future<Object?> readJson(
+    DashboardResponse response, {
+    bool envelope = true,
+    bool login = false,
+  }) async {
+    if (response.mime == 'text/html') {
+      throw const AstrBotApiException(AstrBotApiProblem.unsupported);
+    }
+    final value = jsonDecode(utf8.decode(await readBytes(response.bytes)));
+    return decodeJson(value, response.status, envelope: envelope, login: login);
+  }
+
+  static Object? decodeJson(
+    Object? value,
+    int status, {
+    bool envelope = true,
+    bool login = false,
+  }) {
+    if (value is Map<String, dynamic>) {
+      if (value['status'] == 'ok' && status >= 200 && status < 300 && envelope)
+        return value['data'];
+      if (value['status'] == 'error' &&
+          !envelope &&
+          value.containsKey('message')) {
+        throw AstrBotApiException(
+          AstrBotApiProblem.rejected,
+          httpStatus: status,
+          data: value['data'],
+        );
+      }
+    }
+    if (!envelope) return value;
+    if (value is! Map<String, dynamic>) {
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
     }
-    if (envelope['status'] == 'ok' && status >= 200 && status < 300) {
-      return envelope['data'];
-    }
+    final data = value['data'];
     if (login) {
-      final data = envelope['data'];
       throw AstrBotApiException(
         data is Map && data['totp_required'] == true
             ? AstrBotApiProblem.verificationRequired
             : AstrBotApiProblem.loginRejected,
+        httpStatus: status,
       );
     }
-    throw const AstrBotApiException(AstrBotApiProblem.rejected);
+    throw AstrBotApiException(
+      value['status'] == 'error'
+          ? AstrBotApiProblem.rejected
+          : AstrBotApiProblem.invalidResponse,
+      httpStatus: status,
+      data: data,
+    );
+  }
+
+  Future<DashboardWebSocket> openSocket(
+    ConnectionChannel channel,
+    String path, {
+    required DashboardCredentials credentials,
+    required bool tokenInQuery,
+    CancelToken? cancellation,
+  }) async {
+    final pool = _pool;
+    if (pool == null || pool.channel != channel) throw _unavailable;
+    bool current() =>
+        identical(_pool, pool) &&
+        credentials.isCurrent &&
+        cancellation?.isCancelled != true;
+    if (!current()) throw _unavailable;
+    final url = _requestUri(channel.address, path, {
+      if (tokenInQuery) 'token': credentials.dashboard!.token,
+    });
+    final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    client.connectionTimeout = _timeout;
+    Socket? upgraded;
+    void close() {
+      client.close(force: true);
+      upgraded?.destroy();
+    }
+
+    pool.sockets.add(close);
+    void Function()? cancelSocket = close;
+    if (cancellation != null) {
+      unawaited(
+        cancellation.whenCancel.then<void>((_) => cancelSocket?.call()),
+      );
+    }
+    void release() {
+      pool.sockets.remove(close);
+      cancelSocket = null;
+      close();
+    }
+
+    try {
+      final random = Random.secure();
+      final nonce = base64Encode(
+        List<int>.generate(16, (_) => random.nextInt(256)),
+      );
+      final request = await client.getUrl(url).timeout(_timeout);
+      request.followRedirects = false;
+      request.headers
+        ..set('Connection', 'Upgrade')
+        ..set('Upgrade', 'websocket')
+        ..set('Sec-WebSocket-Version', '13')
+        ..set('Sec-WebSocket-Key', nonce);
+      if (!tokenInQuery) credentials.headers.forEach(request.headers.set);
+      final response = await request.close().timeout(_timeout);
+      if (!current()) throw _unavailable;
+      if (response.statusCode != 101) {
+        final headers = Headers();
+        response.headers.forEach(headers.set);
+        await _checkStatus(
+          DashboardResponse(response, response.statusCode, headers),
+          tokenInQuery ? const DashboardCredentials() : credentials,
+          login: false,
+        );
+        throw const AstrBotApiException(AstrBotApiProblem.unsupported);
+      }
+      final accept = sha1.convert(
+        ascii.encode('${nonce}258EAFA5-E914-47DA-95CA-C5AB0DC85B11'),
+      );
+      if (response.headers.value('upgrade')?.toLowerCase() != 'websocket' ||
+          response.headers
+                  .value('connection')
+                  ?.toLowerCase()
+                  .split(',')
+                  .map((s) => s.trim())
+                  .contains('upgrade') !=
+              true ||
+          response.headers.value('sec-websocket-accept') !=
+              base64Encode(accept.bytes)) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      final transport = await response.detachSocket();
+      if (!current()) {
+        transport.destroy();
+        throw _unavailable;
+      }
+      upgraded = transport;
+      final connected = WebSocket.fromUpgradedSocket(
+        transport,
+        serverSide: false,
+      );
+      return DashboardWebSocket._(connected, credentials, current, release);
+    } on AstrBotApiException {
+      release();
+      rethrow;
+    } on Exception {
+      release();
+      throw _unavailable;
+    }
+  }
+}
+
+class DashboardWebSocket {
+  DashboardWebSocket._(
+    this._socket,
+    this._credentials,
+    this._current,
+    this._release,
+  );
+
+  final WebSocket _socket;
+  final DashboardCredentials _credentials;
+  final bool Function() _current;
+  final void Function() _release;
+
+  void send(Map<String, Object?> value) {
+    if (!_current() || _socket.readyState != WebSocket.open)
+      throw DashboardNetwork._unavailable;
+    _socket.add(jsonEncode(value));
+  }
+
+  Stream<Map<String, dynamic>> get messages async* {
+    try {
+      await for (final message in _socket) {
+        if (!_current()) throw DashboardNetwork._unavailable;
+        final value = message is String ? jsonDecode(message) : null;
+        if (value is! Map<String, dynamic>)
+          throw const FormatException('Expected WebSocket JSON object.');
+        yield value;
+      }
+      if (!_current()) throw DashboardNetwork._unavailable;
+      if (_socket.closeCode == WebSocketStatus.policyViolation) {
+        if (_credentials.dashboard case final session?
+            when {
+              'Token expired',
+              'Invalid token',
+            }.contains(_socket.closeReason)) {
+          session.expire();
+          throw const AstrBotApiException(AstrBotApiProblem.expired);
+        }
+        throw const AstrBotApiException(AstrBotApiProblem.unauthorized);
+      }
+      if (_socket.closeCode != WebSocketStatus.normalClosure)
+        throw DashboardNetwork._unavailable;
+    } on FormatException {
+      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+    } on IOException {
+      throw DashboardNetwork._unavailable;
+    } finally {
+      _release();
+    }
+  }
+
+  Future<void> close() async {
+    try {
+      await _socket.close(WebSocketStatus.normalClosure);
+    } finally {
+      _release();
+    }
   }
 }
 
@@ -294,6 +610,7 @@ class _ChannelPool {
 
   final ConnectionChannel channel;
   final pending = <CancelToken>{};
+  final sockets = <void Function()>{};
   final dio =
       Dio(
           BaseOptions(
@@ -311,6 +628,9 @@ class _ChannelPool {
   void close() {
     for (final token in pending) {
       token.cancel();
+    }
+    for (final close in sockets.toList()) {
+      close();
     }
     dio.close(force: true);
   }
