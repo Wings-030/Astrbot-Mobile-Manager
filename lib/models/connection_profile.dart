@@ -33,8 +33,9 @@ class ConnectionProfile {
   String get sshEndpoint =>
       Uri(scheme: 'ssh', host: host.toLowerCase(), port: sshPort).toString();
 
-  // The browser identity also changes when the SSH account or the target changes.
-  String get dashboardIdentity => [
+  // Derived from stored remote settings. Keep the encoding used by saved WebUI
+  // ports so existing profiles retain their preferred port and SSH credentials.
+  String get instanceId => [
     sshEndpoint,
     username,
     dashboardHost.toLowerCase(),

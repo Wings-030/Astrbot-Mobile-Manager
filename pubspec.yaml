@@ -14,6 +14,7 @@ dependencies:
   cupertino_icons: ^1.0.9
   cupertino_ui: ^1.1.7
   dartssh2: ^4.2.0
+  dio: ^5.11.1
   file_selector: ^1.1.0
   flutter_secure_storage: ^11.2.0
   material_ui: ^1.11.1

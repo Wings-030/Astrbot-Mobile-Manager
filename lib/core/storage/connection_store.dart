@@ -6,6 +6,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/connection_profile.dart';
 
+class DashboardCredential {
+  const DashboardCredential({
+    required this.username,
+    required this.token,
+    required this.hostPin,
+  });
+
+  final String username;
+  final String token;
+  final String hostPin;
+
+  static bool validToken(Object? value) =>
+      value is String && RegExp(r'^[\x21-\x7e]+$').hasMatch(value);
+}
+
 class ConnectionStore {
   ConnectionStore(this.preferences, this.secureStorage);
 
@@ -14,6 +29,69 @@ class ConnectionStore {
   static const _pinPrefix = 'connection.hostKey.';
   final SharedPreferencesAsync preferences;
   final FlutterSecureStorage secureStorage;
+  Future<void> _dashboardStorage = Future<void>.value();
+
+  String _dashboardKey(String instanceId) =>
+      'dashboard.session.${base64Url.encode(utf8.encode(instanceId))}';
+
+  // Order reads, writes and deletes even when a session is replaced while an
+  // operation is pending. Each instance has one active dashboard account.
+  Future<T> _withDashboardStorage<T>(Future<T> Function() action) {
+    final operation = _dashboardStorage.then((_) => action());
+    _dashboardStorage = operation.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return operation;
+  }
+
+  Future<DashboardCredential?> readDashboardCredential(String instanceId) =>
+      _withDashboardStorage(() async {
+        final key = _dashboardKey(instanceId);
+        final raw = await secureStorage.read(key: key);
+        if (raw == null) return null;
+        try {
+          final data = jsonDecode(raw);
+          if (data
+              case {
+                'username': final String username,
+                'token': final String token,
+                'hostPin': final String hostPin,
+              }
+              when username.trim().isNotEmpty &&
+                  hostPin.isNotEmpty &&
+                  DashboardCredential.validToken(token)) {
+            return DashboardCredential(
+              username: username,
+              token: token,
+              hostPin: hostPin,
+            );
+          }
+        } on FormatException {
+          // Discard a malformed record and let the user sign in again.
+        }
+        await secureStorage.delete(key: key);
+        return null;
+      });
+
+  Future<void> saveDashboardCredential(
+    String instanceId,
+    DashboardCredential credential,
+  ) => _withDashboardStorage(
+    () => secureStorage.write(
+      key: _dashboardKey(instanceId),
+      value: jsonEncode({
+        'username': credential.username,
+        'token': credential.token,
+        'hostPin': credential.hostPin,
+      }),
+    ),
+  );
+
+  Future<void> deleteDashboardCredential(String instanceId) =>
+      _withDashboardStorage(
+        () => secureStorage.delete(key: _dashboardKey(instanceId)),
+      );
 
   Future<ConnectionProfile?> readProfile() async {
     final raw = await preferences.getString(profileKey);
@@ -90,15 +168,13 @@ class ConnectionStore {
     final raw = await preferences.getString('webui.origin');
     if (raw == null) return null;
     final data = jsonDecode(raw) as Map<String, dynamic>;
-    return data['identity'] == profile.dashboardIdentity
-        ? data['port'] as int
-        : null;
+    return data['identity'] == profile.instanceId ? data['port'] as int : null;
   }
 
   Future<void> savePort(ConnectionProfile profile, int port) =>
       preferences.setString(
         'webui.origin',
-        jsonEncode({'identity': profile.dashboardIdentity, 'port': port}),
+        jsonEncode({'identity': profile.instanceId, 'port': port}),
       );
 
   Future<void> forgetPort() => preferences.remove('webui.origin');

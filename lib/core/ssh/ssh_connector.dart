@@ -12,6 +12,7 @@ import '../storage/connection_store.dart';
 typedef AskHostTrust = Future<bool> Function(HostKeyChallenge challenge);
 
 abstract interface class SshSession {
+  String get hostPin;
   Future<void> get done;
   Future<void> ping();
   Future<SSHSocket> openChannel(String host, int port, {int sourcePort = 0});
@@ -54,6 +55,7 @@ class SshConnector {
 
     onAbortAvailable?.call(socket.destroy);
     ConnectionFailure? keyFailure;
+    String? verifiedPin;
     final SSHClient client;
     try {
       client = SSHClient(
@@ -66,7 +68,10 @@ class SshConnector {
         authTimeout: timeout,
         onVerifyHostKey: (algorithm, value) async {
           final received = HostFingerprint(algorithm, utf8.decode(value));
-          if (savedPin == received.pin) return true;
+          if (savedPin == received.pin) {
+            verifiedPin = received.pin;
+            return true;
+          }
           if (savedPin != null) {
             keyFailure = const ConnectionFailure(
               ConnectionProblem.hostKeyChanged,
@@ -87,6 +92,7 @@ class SshConnector {
           }
           try {
             await store.writePin(endpoint, received.pin);
+            verifiedPin = received.pin;
             return true;
           } catch (_) {
             keyFailure = const ConnectionFailure(ConnectionProblem.storage);
@@ -105,7 +111,11 @@ class SshConnector {
     );
     try {
       await client.authenticated;
-      return _DartSshSession(client, socket);
+      final pin = verifiedPin;
+      if (pin == null) {
+        throw const ConnectionFailure(ConnectionProblem.handshake);
+      }
+      return _DartSshSession(client, socket, pin);
     } on SSHAuthFailError {
       client.close();
       socket.destroy();
@@ -131,10 +141,13 @@ Future<List<SSHKeyPair>> _decodeKey(SshCredentials credentials) async {
 }
 
 class _DartSshSession implements SshSession {
-  _DartSshSession(this.client, this.socket);
+  _DartSshSession(this.client, this.socket, this.hostPin);
 
   final SSHClient client;
   final SSHSocket socket;
+
+  @override
+  final String hostPin;
 
   @override
   Future<void> get done => client.done;

@@ -52,7 +52,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
     final username = _username.text.trim();
     final password = _password.text;
     final code = _code.text.trim();
-    if (_signingIn || !_session.online) return;
+    if (_signingIn || _session.restoring || !_session.online) return;
     if (username.isEmpty || password.isEmpty) {
       setState(() => _loginMessage = '请输入 AstrBot 面板的用户名和密码。');
       return;
@@ -196,7 +196,9 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   Widget _loginPage() => PreviewPage(
     title: '概览',
     sections: [
-      if (_session.online)
+      if (_session.restoring)
+        const PreviewSection(rows: [PreviewRow(label: '正在恢复面板登录')])
+      else if (_session.online)
         PreviewSection(
           title: '登录 AstrBot 面板',
           rows: [
@@ -218,6 +220,13 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
         PreviewSection(rows: [PreviewRow(label: message)]),
       PreviewSection(
         rows: [
+          if (_session.online && _session.canRetryRestore)
+            PreviewRow(
+              label: _session.pendingCredentialRemoval
+                  ? '重试清除本机登录凭据'
+                  : '重试恢复面板登录',
+              onTap: _signingIn ? null : _session.retryRestore,
+            ),
           if (_session.connection.phase == ConnectionPhase.error)
             PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
           PreviewRow(

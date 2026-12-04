@@ -11,6 +11,8 @@ import '../models/connection_profile.dart';
 
 enum ConnectionPhase { idle, connecting, connected, retrying, error }
 
+typedef ConnectionChannel = ({String instanceId, Uri address, int generation});
+
 class ConnectionController extends ChangeNotifier {
   ConnectionController(this.store, this.connector);
 
@@ -22,9 +24,23 @@ class ConnectionController extends ChangeNotifier {
   HostKeyChallenge? hostKey;
   Uri? uri;
 
+  bool get connectionRequested => _requested;
+  int get connectionIntent => _intent;
+  String? get verifiedHostPin =>
+      phase == ConnectionPhase.connected ? _session?.hostPin : null;
+  ConnectionChannel? get channel => switch ((phase, profile, uri)) {
+    (ConnectionPhase.connected, final profile?, final address?) => (
+      instanceId: profile.instanceId,
+      address: address,
+      generation: _generation,
+    ),
+    _ => null,
+  };
+
   bool _foreground = true;
   bool _requested = false;
   bool _disposed = false;
+  int _intent = 0;
   int _generation = 0;
   int _retries = 0;
   bool _checking = false;
@@ -36,10 +52,14 @@ class ConnectionController extends ChangeNotifier {
   VoidCallback? _cancelSshAttempt;
 
   Future<void> start(ConnectionProfile newProfile) async {
-    await disconnect();
+    if (_disposed) return;
+    _intent++;
     profile = newProfile;
     _requested = true;
-    await _connect();
+    final closing = _resetChannel();
+    final generation = _generation;
+    await closing;
+    if (_current(generation)) await _connect();
   }
 
   Future<void> retry() async {
@@ -207,6 +227,7 @@ class ConnectionController extends ChangeNotifier {
 
   void _listenerLost(LocalTunnel tunnel) {
     _tunnel = null;
+    uri = null;
     unawaited(tunnel.close());
     _failed(ConnectionProblem.localListener);
   }
@@ -249,8 +270,13 @@ class ConnectionController extends ChangeNotifier {
     session?.close();
   }
 
-  Future<void> disconnect() async {
+  Future<void> disconnect() {
+    _intent++;
     _requested = false;
+    return _resetChannel();
+  }
+
+  Future<void> _resetChannel() async {
     _retries = 0;
     _stopAttempt();
     final tunnel = _tunnel;

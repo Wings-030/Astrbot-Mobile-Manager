@@ -163,7 +163,18 @@ class _AccountPage extends StatelessWidget {
         rows: [
           PreviewRow(label: '面板账号', value: session.username ?? '未登录'),
           if (session.authenticated)
-            PreviewRow(label: '退出登录', onTap: session.signOut),
+            PreviewRow(
+              label: '退出登录',
+              onTap: () async {
+                try {
+                  await session.signOut();
+                } on AstrBotApiException catch (error) {
+                  if (context.mounted) {
+                    await dashboardMessage(context, dashboardError(error));
+                  }
+                }
+              },
+            ),
         ],
       ),
     ],

@@ -1,23 +1,42 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
+import 'package:astrbot_mobile_manager/core/api/dashboard_network.dart';
+import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
+import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
+import 'package:astrbot_mobile_manager/models/connection_profile.dart';
+import 'package:astrbot_mobile_manager/services/connection_controller.dart';
+import 'package:astrbot_mobile_manager/services/dashboard_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'test_store.dart';
+
 void main() {
+  const profile = ConnectionProfile(host: 'example.org', username: 'ssh-user');
   late HttpServer dashboard;
+  late ConnectionStore store;
+  late _TestConnection connection;
+  late DashboardNetwork network;
+  late DashboardAuth auth;
   late AstrBotApi api;
 
   setUp(() async {
     dashboard = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    api = AstrBotApi(
-      Uri(scheme: 'http', host: '127.0.0.1', port: dashboard.port),
-    );
+    store = testStore();
+    connection = _TestConnection(store)..attach(profile, dashboard.port);
+    network = DashboardNetwork(connection);
+    auth = DashboardAuth(store, network, profile.instanceId);
+    await auth.restore();
+    api = AstrBotApi(network, auth);
   });
 
   tearDown(() async {
-    api.close();
+    auth.dispose();
+    network.dispose();
+    connection.dispose();
     await dashboard.close(force: true);
   });
 
@@ -97,15 +116,11 @@ void main() {
       });
 
       await expectLater(
-        api.signIn(username: 'panel', password: 'test-only'),
+        auth.signIn('panel', 'test-only'),
         throwsA(_problem(AstrBotApiProblem.verificationRequired)),
       );
-      expect(api.signedIn, isFalse);
-      await api.signIn(
-        username: 'panel',
-        password: 'test-only',
-        code: '123456',
-      );
+      expect(auth.authenticated, isFalse);
+      await auth.signIn('panel', 'test-only', code: '123456');
       final snapshot = await api.fetchOverview();
       expect(snapshot.today.messages, 0);
       expect(snapshot.today.tokens, 920);
@@ -146,12 +161,12 @@ void main() {
       }
     });
     await expectLater(
-      api.signIn(username: 'panel', password: 'test-only'),
+      auth.signIn('panel', 'test-only'),
       throwsA(_problem(AstrBotApiProblem.setupRequired)),
     );
     expect(loginCalls, 0);
     needsSetup = false;
-    await api.signIn(username: 'panel', password: 'test-only');
+    await auth.signIn('panel', 'test-only');
     await expectLater(
       api.fetchOverview(),
       throwsA(_problem(AstrBotApiProblem.unsupported)),
@@ -161,10 +176,15 @@ void main() {
       api.fetchOverview(),
       throwsA(_problem(AstrBotApiProblem.expired)),
     );
-    expect(api.signedIn, isFalse);
-    expect(
-      () => AstrBotApi(Uri.parse('https://astrbot.example/api')),
-      throwsArgumentError,
+    expect(auth.authenticated, isFalse);
+    expect(await store.readDashboardCredential(profile.instanceId), isNull);
+    await expectLater(
+      network.read(
+        connection.channel!,
+        '/../../outside',
+        method: DashboardMethod.get,
+      ),
+      throwsA(_problem(AstrBotApiProblem.unsupported)),
     );
   });
 
@@ -217,7 +237,7 @@ void main() {
           await _reply(request, {}, status: 404);
       }
     });
-    await api.signIn(username: 'panel', password: 'test-only');
+    await auth.signIn('panel', 'test-only');
     await api.request(
       '/providers/enabled',
       method: DashboardMethod.patch,
@@ -236,7 +256,198 @@ void main() {
       {'type': 'end'},
     ]);
   });
+
+  test(
+    'A cold session validates its own token after the SSH port changes',
+    () async {
+      dashboard.listen(_loginFixture);
+      await auth.signIn('panel', 'test-only');
+      await connection.disconnect();
+      expect(auth.authenticated, isTrue);
+      auth.dispose();
+      auth = DashboardAuth(store, network, profile.instanceId);
+      await auth.restore();
+      expect(auth.authenticated, isFalse);
+      expect(auth.hasSavedSession, isTrue);
+
+      final replacement = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(() => replacement.close(force: true));
+      replacement.listen((request) async {
+        expect(request.uri.path, '/api/v1/stats/version');
+        expect(request.headers.value('authorization'), 'Bearer fixture-token');
+        await _reply(request, {'version': '4.30.3'});
+      });
+      final restored = _whenAuthChanges(auth, () => auth.authenticated);
+      connection.attach(profile, replacement.port);
+      await restored;
+      expect(auth.username, 'panel');
+      await auth.signOut();
+      expect(await store.readDashboardCredential(profile.instanceId), isNull);
+    },
+  );
+
+  test(
+    'A new host fingerprint discards a saved token before any request',
+    () async {
+      dashboard.listen(_loginFixture);
+      await auth.signIn('panel', 'test-only');
+      final replacement = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(() => replacement.close(force: true));
+      replacement.listen(
+        (request) => fail('No token may reach the new host key'),
+      );
+      connection.attach(profile, replacement.port, pin: 'different-key');
+      expect(auth.authenticated, isFalse);
+      expect(await store.readDashboardCredential(profile.instanceId), isNull);
+    },
+  );
+
+  test('A generation change only replays explicitly safe reads', () async {
+    final received = List.generate(3, (_) => Completer<void>());
+    dashboard.listen((request) async {
+      final index = switch (request.uri.path) {
+        '/api/v1/stats' => 0,
+        '/api/v1/chat/sessions/new' => 1,
+        '/api/v1/system/restart' => 2,
+        _ => null,
+      };
+      if (index == null) {
+        await _loginFixture(request);
+      } else {
+        received[index].complete();
+      }
+    });
+    await auth.signIn('panel', 'test-only');
+    final read = api.request('/stats');
+    final creation = expectLater(
+      api.request('/chat/sessions/new', retryOnReconnect: false),
+      throwsA(_problem(AstrBotApiProblem.unavailable)),
+    );
+    final mutation = expectLater(
+      api.request('/system/restart', method: DashboardMethod.post),
+      throwsA(_problem(AstrBotApiProblem.unavailable)),
+    );
+    await Future.wait(received.map((request) => request.future));
+
+    final replacement = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => replacement.close(force: true));
+    replacement.listen((request) async {
+      expect(request.headers.value('authorization'), 'Bearer fixture-token');
+      switch (request.uri.path) {
+        case '/api/v1/stats/version':
+          await _reply(request, {'version': '4.30.3'});
+        case '/api/v1/stats':
+          await _reply(request, {'source': 'replacement'});
+        default:
+          fail('Unexpected replay of ${request.uri.path}');
+      }
+    });
+    connection.attach(profile, replacement.port);
+    expect(await read, {'source': 'replacement'});
+    await Future.wait([creation, mutation]);
+  });
+
+  test(
+    'Switching instances cancels reads and keeps credentials isolated',
+    () async {
+      final received = Completer<void>();
+      dashboard.listen((request) async {
+        if (request.uri.path == '/api/v1/stats') {
+          received.complete();
+        } else {
+          await _loginFixture(request);
+        }
+      });
+      await auth.signIn('panel', 'test-only');
+      final read = expectLater(
+        api.request('/stats'),
+        throwsA(_problem(AstrBotApiProblem.unavailable)),
+      );
+      await received.future;
+
+      const other = ConnectionProfile(
+        host: 'example.org',
+        username: 'different-user',
+      );
+      final replacement = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(() => replacement.close(force: true));
+      replacement.listen(
+        (_) => fail('The other instance cannot receive the old request'),
+      );
+      connection.attach(other, replacement.port);
+      await read;
+      expect(await store.readDashboardCredential(other.instanceId), isNull);
+      expect(
+        (await store.readDashboardCredential(profile.instanceId))?.token,
+        'fixture-token',
+      );
+    },
+  );
 }
+
+class _TestConnection extends ConnectionController {
+  _TestConnection(ConnectionStore store) : super(store, SshConnector(store));
+
+  int _generation = 0;
+  String _pin = 'fixture-host-key';
+
+  @override
+  bool get connectionRequested => phase != ConnectionPhase.idle;
+
+  @override
+  String? get verifiedHostPin => channel == null ? null : _pin;
+
+  @override
+  ConnectionChannel? get channel => phase == ConnectionPhase.connected
+      ? (
+          instanceId: profile!.instanceId,
+          address: uri!,
+          generation: _generation,
+        )
+      : null;
+
+  void attach(ConnectionProfile selected, int port, {String? pin}) {
+    profile = selected;
+    uri = Uri(scheme: 'http', host: '127.0.0.1', port: port);
+    phase = ConnectionPhase.connected;
+    _generation++;
+    if (pin != null) _pin = pin;
+    notifyListeners();
+  }
+}
+
+Future<void> _whenAuthChanges(
+  DashboardAuth auth,
+  bool Function() predicate,
+) async {
+  final done = Completer<void>();
+  void check() {
+    if (predicate() && !done.isCompleted) done.complete();
+  }
+
+  auth.addListener(check);
+  try {
+    check();
+    await done.future;
+  } finally {
+    auth.removeListener(check);
+  }
+}
+
+Future<void> _loginFixture(HttpRequest request) => switch (request.uri.path) {
+  '/api/v1/auth/setup-status' => _reply(request, {'setup_required': false}),
+  '/api/v1/auth/login' => _reply(request, {'token': 'fixture-token'}),
+  _ => _reply(request, {}, status: 404),
+};
 
 Matcher _problem(AstrBotApiProblem problem) => isA<AstrBotApiException>()
     .having((error) => error.problem, 'problem', problem);

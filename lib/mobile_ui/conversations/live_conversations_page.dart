@@ -67,7 +67,12 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
     setState(() => _creating = true);
     try {
       final record = _sessionRecord(
-        dashboardObject(await _session.api.request('/chat/sessions/new')),
+        dashboardObject(
+          await _session.api.request(
+            '/chat/sessions/new',
+            retryOnReconnect: false,
+          ),
+        ),
       );
       if (record == null) {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);

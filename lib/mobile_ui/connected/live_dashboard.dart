@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../models/connection_profile.dart';
-import '../../services/connection_controller.dart';
 import '../components/dashboard_shell.dart';
 import '../components/preview_style.dart';
 import '../conversations/live_conversations_page.dart';
@@ -14,18 +12,14 @@ import 'dashboard_session.dart';
 class LiveDashboard extends StatefulWidget {
   const LiveDashboard({
     super.key,
-    required this.connection,
-    required this.profile,
-    required this.origin,
+    required this.session,
     required this.theme,
     required this.onThemeSelected,
     required this.onOpenServer,
     required this.onOpenWebUi,
   });
 
-  final ConnectionController connection;
-  final ConnectionProfile profile;
-  final Uri origin;
+  final DashboardSession session;
   final PreviewTheme theme;
   final ValueChanged<PreviewTheme> onThemeSelected;
   final VoidCallback onOpenServer;
@@ -36,19 +30,9 @@ class LiveDashboard extends StatefulWidget {
 }
 
 class _LiveDashboardState extends State<LiveDashboard> {
-  late final _session = DashboardSession(
-    widget.connection,
-    widget.profile,
-    widget.origin,
-  );
+  DashboardSession get _session => widget.session;
   GlassMode _glassMode = GlassMode.automatic;
   bool _reduceTransparency = false;
-
-  @override
-  void dispose() {
-    _session.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

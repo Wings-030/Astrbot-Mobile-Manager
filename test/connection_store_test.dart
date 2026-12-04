@@ -43,6 +43,32 @@ void main() {
     },
   );
 
+  test(
+    'Previously saved SSH credentials and WebUI port remain readable',
+    () async {
+      final store = testStore();
+      await store.preferences.setString(
+        ConnectionStore.profileKey,
+        '{"profile":{"host":"example.org","username":"alice","sshPort":22,'
+        '"authentication":"password","dashboardHost":"127.0.0.1","dashboardPort":6185},'
+        '"credentialsRef":"b"}',
+      );
+      await store.secureStorage.write(
+        key: 'connection.credentials.b',
+        value: '{"secret":"saved-password","passphrase":null}',
+      );
+      await store.preferences.setString(
+        'webui.origin',
+        r'{"identity":"ssh://example.org:22\nalice\n127.0.0.1\n6185","port":32000}',
+      );
+
+      final restored = (await store.readProfile())!;
+      expect(restored.instanceId, profile.instanceId);
+      expect((await store.readCredentials())?.secret, 'saved-password');
+      expect(await store.preferredPort(restored), 32000);
+    },
+  );
+
   test('Browser port is specific to the complete dashboard identity', () async {
     final store = testStore();
     await store.savePort(profile, 32000);

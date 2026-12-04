@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../core/api/dashboard_network.dart';
+import '../core/api/dashboard_protocol.dart';
+import '../core/storage/connection_store.dart';
+import 'connection_controller.dart';
+
+/// Owns the native bearer session for the selected instance.
+class DashboardAuth extends ChangeNotifier {
+  DashboardAuth(this.store, this.network, this.instanceId) {
+    network.connection.addListener(_connectionChanged);
+  }
+
+  final ConnectionStore store;
+  final DashboardNetwork network;
+  final String instanceId;
+
+  DashboardCredential? _credential;
+  ConnectionChannel? _lastChecked;
+  ConnectionChannel? _checking;
+  bool _reading = false;
+  bool _validated = false;
+  bool _signingIn = false;
+  bool _deletionPending = false;
+  bool _disposed = false;
+  int _operation = 0;
+  AstrBotApiProblem? problem;
+
+  bool get authenticated => _validated && !_disposed;
+  bool get restoring => _reading || (!authenticated && _checking != null);
+  bool get hasSavedSession => _credential != null;
+  bool get deletionPending => _deletionPending;
+  String? get username => authenticated ? _credential?.username : null;
+
+  DashboardAuthorization get authorization {
+    final credential = _credential;
+    if (!authenticated || credential == null) {
+      throw const AstrBotApiException(AstrBotApiProblem.expired);
+    }
+    return _authorizationFor(credential);
+  }
+
+  DashboardAuthorization _authorizationFor(DashboardCredential credential) => (
+    token: credential.token,
+    isCurrent: () =>
+        !_disposed &&
+        identical(_credential, credential) &&
+        (_channel == null ||
+            network.connection.verifiedHostPin == credential.hostPin),
+    expire: () {
+      // Clear synchronously so simultaneous 401s enqueue a single deletion.
+      if (_disposed || !identical(_credential, credential)) return;
+      unawaited(_discard(AstrBotApiProblem.expired));
+    },
+  );
+
+  Future<void> restore() async {
+    if (_disposed ||
+        _reading ||
+        _signingIn ||
+        _deletionPending ||
+        _credential != null) {
+      return;
+    }
+    final operation = _operation;
+    _reading = true;
+    problem = null;
+    notifyListeners();
+    try {
+      final saved = await store.readDashboardCredential(instanceId);
+      if (_current(operation)) _credential = saved;
+    } catch (_) {
+      if (_current(operation)) problem = AstrBotApiProblem.credentialStorage;
+    } finally {
+      if (_current(operation)) {
+        _reading = false;
+        _connectionChanged();
+        notifyListeners();
+      }
+    }
+  }
+
+  ConnectionChannel? get _channel {
+    final channel = network.connection.channel;
+    return channel?.instanceId == instanceId ? channel : null;
+  }
+
+  void _connectionChanged() {
+    final channel = _channel;
+    if (channel != _checking) _checking = null;
+    if (channel != null && channel != _lastChecked) {
+      unawaited(revalidate());
+    }
+  }
+
+  Future<void> revalidate() async {
+    final channel = _channel;
+    final credential = _credential;
+    if (_disposed ||
+        _signingIn ||
+        channel == null ||
+        channel == _checking ||
+        credential == null) {
+      return;
+    }
+    final hostPin = network.connection.verifiedHostPin;
+    if (hostPin != credential.hostPin) {
+      await _discard(null);
+      return;
+    }
+    final operation = _operation;
+    _checking = _lastChecked = channel;
+    problem = null;
+    notifyListeners();
+    try {
+      // This v1 endpoint requires system scope, including for Dashboard JWTs.
+      final data = await network.read(
+        channel,
+        '/stats/version',
+        authorization: _authorizationFor(credential),
+      );
+      if (_current(operation) && _checking == channel) {
+        if (data is! Map<String, dynamic> || data['version'] is! String) {
+          throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+        }
+        _validated = true;
+      }
+    } on AstrBotApiException catch (error) {
+      if (_current(operation) && _checking == channel) problem = error.problem;
+    } finally {
+      if (_current(operation) && _checking == channel) {
+        _checking = null;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> signIn(String name, String password, {String? code}) async {
+    if (_disposed || restoring || _signingIn || authenticated) return;
+    final channel = network.requireChannel(instanceId);
+    final hostPin = network.connection.verifiedHostPin;
+    if (hostPin == null) {
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    }
+    final operation = ++_operation;
+    _signingIn = true;
+    try {
+      final setup = await network.read(channel, '/auth/setup-status');
+      if (!_current(operation)) return;
+      if (setup is! Map<String, dynamic>) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      if (setup['setup_required'] == true ||
+          setup['password_upgrade_required'] == true) {
+        throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
+      }
+
+      final data = await network.read(
+        channel,
+        '/auth/login',
+        method: DashboardMethod.post,
+        body: {'username': name, 'password': password, 'code': ?code},
+      );
+      if (!_current(operation)) return;
+      if (data is! Map<String, dynamic>) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      if (data['password_upgrade_required'] == true) {
+        throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
+      }
+      final token = data['token'];
+      if (token is! String || !DashboardCredential.validToken(token)) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      final account = data['username'];
+      final credential = DashboardCredential(
+        username: account is String && account.trim().isNotEmpty
+            ? account
+            : name,
+        token: token,
+        hostPin: hostPin,
+      );
+      try {
+        await store.saveDashboardCredential(instanceId, credential);
+      } catch (_) {
+        throw const AstrBotApiException(AstrBotApiProblem.credentialStorage);
+      }
+      if (!_current(operation)) return;
+      _credential = credential;
+      _lastChecked = channel;
+      _validated = true;
+      _deletionPending = false;
+      problem = null;
+    } finally {
+      if (_current(operation)) {
+        _signingIn = false;
+        if (authenticated) _connectionChanged();
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> signOut() {
+    if (_disposed) return Future.value();
+    return _delete(_clear(null));
+  }
+
+  Future<void> retryStorage() async {
+    if (_deletionPending) {
+      await _discard(null);
+    } else {
+      await restore();
+    }
+  }
+
+  Future<void> _discard(AstrBotApiProblem? reason) async {
+    try {
+      await _delete(_clear(reason));
+    } on AstrBotApiException {
+      // _delete reports the storage failure to the session.
+    }
+  }
+
+  int _clear(AstrBotApiProblem? reason) {
+    final operation = ++_operation;
+    _credential = null;
+    _validated = _reading = _signingIn = false;
+    _deletionPending = true;
+    _checking = _lastChecked = null;
+    problem = reason;
+    network.invalidateRequests(instanceId);
+    notifyListeners();
+    return operation;
+  }
+
+  Future<void> _delete(int operation) async {
+    try {
+      await store.deleteDashboardCredential(instanceId);
+      if (_current(operation)) {
+        _deletionPending = false;
+        notifyListeners();
+      }
+    } catch (_) {
+      if (_current(operation)) {
+        problem = AstrBotApiProblem.credentialStorage;
+        notifyListeners();
+      }
+      throw const AstrBotApiException(AstrBotApiProblem.credentialStorage);
+    }
+  }
+
+  bool _current(int operation) => !_disposed && _operation == operation;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    network.connection.removeListener(_connectionChanged);
+    super.dispose();
+  }
+}

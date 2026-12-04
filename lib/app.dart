@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'core/api/dashboard_network.dart';
 import 'core/ssh/ssh_connector.dart';
 import 'core/storage/connection_store.dart';
 import 'mobile_ui/components/preview_style.dart';
@@ -13,6 +14,7 @@ import 'screens/connection/connection_status.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/webui/webui_screen.dart';
 import 'services/connection_controller.dart';
+import 'services/dashboard_session.dart';
 
 class AstrBotMobileApp extends StatefulWidget {
   const AstrBotMobileApp({super.key, required this.store});
@@ -89,9 +91,11 @@ class _ManagerHome extends StatefulWidget {
 
 class _ManagerHomeState extends State<_ManagerHome> {
   late final ConnectionController _connection;
+  late final DashboardNetwork _network;
   late final AppLifecycleListener _lifecycle;
   final _refresh = ValueNotifier(0);
   ConnectionProfile? _profile;
+  DashboardSession? _dashboard;
   bool _starting = true;
   bool _startupError = false;
   bool _editing = false;
@@ -107,11 +111,27 @@ class _ManagerHomeState extends State<_ManagerHome> {
       widget.store,
       SshConnector(widget.store),
     );
+    _network = DashboardNetwork(_connection);
     _lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(_connection.setForeground(true)),
+      onResume: () => unawaited(_resume()),
       onHide: () => unawaited(_connection.setForeground(false)),
     );
     unawaited(_restoreConnection());
+  }
+
+  Future<void> _resume() async {
+    await _connection.setForeground(true);
+    if (mounted) await _dashboard?.revalidate();
+  }
+
+  void _selectProfile(ConnectionProfile? profile) {
+    if (_profile?.instanceId != profile?.instanceId) {
+      _dashboard?.dispose();
+      _dashboard = profile == null
+          ? null
+          : DashboardSession(_connection, _network, profile);
+    }
+    _profile = profile;
   }
 
   Future<void> _restoreConnection() async {
@@ -119,7 +139,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
       final saved = await widget.store.readProfile();
       if (!mounted) return;
       setState(() {
-        _profile = saved;
+        _selectProfile(saved);
         _starting = false;
         _startupError = false;
       });
@@ -139,15 +159,14 @@ class _ManagerHomeState extends State<_ManagerHome> {
     SshCredentials credentials,
   ) async {
     final previous = _profile;
-    if (previous != null &&
-        previous.dashboardIdentity != profile.dashboardIdentity) {
+    if (previous != null && previous.instanceId != profile.instanceId) {
       await _disconnect();
       await WebUiScreen.clearWebsiteData();
       await widget.store.forgetPort();
     }
     await widget.store.save(profile, credentials);
     if (!mounted) return;
-    setState(() => _profile = profile);
+    setState(() => _selectProfile(profile));
     unawaited(_connection.start(profile));
   }
 
@@ -208,16 +227,20 @@ class _ManagerHomeState extends State<_ManagerHome> {
     _changing = true;
     try {
       final confirmed = erase
-          ? await _confirm('清除本机连接数据？', '将删除 SSH 配置、凭据、已保存的主机指纹和 WebUI 登录数据。')
+          ? await _confirm(
+              '清除本机连接数据？',
+              '将删除 SSH 配置、凭据、已保存的主机指纹以及原生面板和 WebUI 登录数据。',
+            )
           : await _confirm('重置已保存的主机指纹？', '请先向服务器管理员核对新指纹。下次连接时将再次要求确认。');
       if (!confirmed || !mounted) return;
       await _disconnect();
+      await _dashboard?.signOut();
       await WebUiScreen.clearWebsiteData();
       await widget.store.forgetPort();
       if (erase) {
         await widget.store.deleteProfile();
         await widget.store.secureStorage.deleteAll();
-        if (mounted) setState(() => _profile = null);
+        if (mounted) setState(() => _selectProfile(null));
       } else {
         await widget.store.removePin(profile.sshEndpoint);
       }
@@ -291,6 +314,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _dashboard?.dispose();
+    _network.dispose();
     _connection.dispose();
     _refresh.dispose();
     super.dispose();
@@ -302,8 +327,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
     builder: (context, _) {
       final connected = _connection.phase == ConnectionPhase.connected;
       final origin = _connection.uri;
-      final profile = _profile;
-      if (origin == null || profile == null || _connection.hostKey != null) {
+      final dashboard = _dashboard;
+      if (origin == null || dashboard == null || _connection.hostKey != null) {
         return _connectionPage(connected);
       }
       return IndexedStack(
@@ -313,10 +338,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
           ExcludeFocus(
             excluding: _showWebUi,
             child: LiveDashboard(
-              key: ValueKey((profile.dashboardIdentity, origin)),
-              connection: _connection,
-              profile: profile,
-              origin: origin,
+              key: ValueKey(dashboard.profile.instanceId),
+              session: dashboard,
               theme: PreviewTheme.values.byName(widget.theme.name),
               onThemeSelected: (theme) =>
                   widget.onTheme(ThemeMode.values.byName(theme.name)),

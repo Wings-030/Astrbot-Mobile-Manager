@@ -1,29 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-enum AstrBotApiProblem {
-  unavailable('无法访问 AstrBot，请检查 SSH 和面板连接后重试。'),
-  unsupported('服务器未提供所需的 AstrBot v1 接口，请核对服务端版本。'),
-  invalidResponse('AstrBot 返回了无法识别的数据。'),
-  expired('面板登录已失效，请重新登录。'),
-  denied('面板拒绝了请求，请在 WebUI 检查账号状态与权限。'),
-  setupRequired('请先在 WebUI 完成面板初始化或密码升级。'),
-  verificationRequired('请输入验证器中的动态验证码。'),
-  loginRejected('登录失败，请核对用户名、密码和验证码。'),
-  rejected('AstrBot 未能完成这次请求，请重试。');
+import '../../services/dashboard_auth.dart';
+import 'dashboard_network.dart';
+import 'dashboard_protocol.dart';
 
-  const AstrBotApiProblem(this.message);
-  final String message;
-}
-
-class AstrBotApiException implements Exception {
-  const AstrBotApiException(this.problem);
-  final AstrBotApiProblem problem;
-}
-
-enum DashboardMethod { get, post, patch, put, delete }
+export 'dashboard_protocol.dart';
 
 typedef DashboardPoint = ({DateTime at, int value});
 typedef DashboardUsage = ({int? messages, int? tokens, int? activeSessions});
@@ -53,82 +35,43 @@ class AstrBotOverview {
   final List<DashboardService>? plugins;
 }
 
-/// The origin belongs to the active local SSH forward. A session is scoped to
-/// this client and its bearer token is kept in memory.
+/// Compatibility entry point for the existing native business pages.
 class AstrBotApi {
-  AstrBotApi(this._origin, {this.onSessionExpired}) {
-    if (_origin.scheme != 'http' ||
-        _origin.host != '127.0.0.1' ||
-        !_origin.hasPort ||
-        _origin.userInfo.isNotEmpty) {
-      throw ArgumentError('Expected the IPv4 loopback SSH origin');
-    }
-  }
+  AstrBotApi(this._network, this._auth);
 
-  static const _timeout = Duration(seconds: 12);
-  static const _maxResponseSize = 8 * 1024 * 1024;
-  final Uri _origin;
-  final void Function()? onSessionExpired;
-  late final HttpClient _http = HttpClient()
-    ..connectionTimeout = _timeout
-    ..findProxy = (_) => 'DIRECT';
-  String? _token;
-  bool _closed = false;
-
-  bool get signedIn => _token != null;
+  final DashboardNetwork _network;
+  final DashboardAuth _auth;
 
   Future<Object?> request(
     String path, {
     DashboardMethod method = DashboardMethod.get,
     Map<String, String>? query,
     Map<String, Object?>? body,
-  }) {
-    if (!signedIn) {
-      throw const AstrBotApiException(AstrBotApiProblem.expired);
-    }
-    return _read(path, method: method, query: query, body: body);
-  }
-
-  Future<void> signIn({
-    required String username,
-    required String password,
-    String? code,
-  }) async {
-    final setup = _asObject(await _read('/auth/setup-status'));
-    if (setup['setup_required'] == true ||
-        setup['password_upgrade_required'] == true) {
-      throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
-    }
-    final data = _asObject(
-      await _read(
-        '/auth/login',
-        method: DashboardMethod.post,
-        body: {'username': username, 'password': password, 'code': ?code},
-      ),
-    );
-    if (data['password_upgrade_required'] == true) {
-      throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
-    }
-    final token = data['token'];
-    if (token is! String || token.isEmpty || RegExp(r'\s').hasMatch(token)) {
-      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-    }
-    if (!_closed) _token = token;
-  }
-
-  void clearSession() => _token = null;
-
-  void close() {
-    if (_closed) return;
-    _closed = true;
-    clearSession();
-    _http.close(force: true);
-  }
+    bool retryOnReconnect = true,
+  }) async => _network.read(
+    _network.requireChannel(_auth.instanceId),
+    path,
+    method: method,
+    query: query,
+    body: body,
+    authorization: _auth.authorization,
+    retryOnReconnect: retryOnReconnect,
+  );
 
   Future<AstrBotOverview> fetchOverview() async {
-    if (!signedIn) {
-      throw const AstrBotApiException(AstrBotApiProblem.expired);
+    final channel = _network.requireChannel(_auth.instanceId);
+    final authorization = _auth.authorization;
+    Future<Object?> read(String path, {Map<String, String>? query}) => _network
+        .read(channel, path, query: query, authorization: authorization);
+
+    Future<Object?> optional(String path, {Map<String, String>? query}) async {
+      try {
+        return await read(path, query: query);
+      } on AstrBotApiException {
+        return null;
+      }
     }
+
     final [
       stat,
       start,
@@ -137,13 +80,17 @@ class AstrBotApi {
       providers,
       plugins,
     ] = await Future.wait([
-      _read('/stats', query: {'sections': 'daily_usage,messages'}),
-      _optional('/stats/start-time'),
-      _optional('/stats/provider-tokens', query: {'days': '1'}),
-      _optional('/bots/stats'),
-      _optional('/providers'),
-      _optional('/plugins'),
+      read('/stats', query: {'sections': 'daily_usage,messages'}),
+      optional('/stats/start-time'),
+      optional('/stats/provider-tokens', query: {'days': '1'}),
+      optional('/bots/stats'),
+      optional('/providers'),
+      optional('/plugins'),
     ]);
+    if (!authorization.isCurrent() ||
+        _network.requireChannel(_auth.instanceId) != channel) {
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    }
     final stats = _asObject(stat);
     final daily = _asObject(stats['daily_usage']);
     final today = _usage(daily['today']);
@@ -238,156 +185,40 @@ class AstrBotApi {
   Stream<Map<String, dynamic>> chatStream(
     String path,
     Map<String, Object?> body,
+  ) => _network.stream(
+    _network.requireChannel(_auth.instanceId),
+    path,
+    method: DashboardMethod.post,
+    authorization: _auth.authorization,
+    body: body,
+    decode: _decodeChat,
+  );
+
+  Stream<Map<String, dynamic>> _decodeChat(
+    Stream<List<int>> bytes,
+    int status,
+    String? mime,
   ) async* {
-    final token = _token;
-    if (token == null) {
-      throw const AstrBotApiException(AstrBotApiProblem.expired);
+    if (mime != 'text/event-stream') {
+      await DashboardNetwork.readEnvelope(bytes, status);
+      throw const AstrBotApiException(AstrBotApiProblem.rejected);
     }
-    try {
-      final response = await _response(
-        path,
-        method: DashboardMethod.post,
-        body: body,
-        token: token,
-        accept: 'text/event-stream',
-      );
-      if (response.headers.contentType?.mimeType != 'text/event-stream') {
-        await _readResponse(response);
-        throw const AstrBotApiException(AstrBotApiProblem.rejected);
-      }
-      final lines = response
-          .timeout(const Duration(seconds: 45))
-          .transform(utf8.decoder)
-          .transform(const LineSplitter());
-      final frame = StringBuffer();
-      await for (final line in lines) {
-        if (line.isEmpty && frame.isNotEmpty) {
-          yield _asObject(jsonDecode(frame.toString()));
-          frame.clear();
-        } else if (line.startsWith('data:')) {
-          if (frame.isNotEmpty) frame.writeln();
-          final data = line.substring(5);
-          frame.write(data.startsWith(' ') ? data.substring(1) : data);
-          if (frame.length > _maxResponseSize) {
-            throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-          }
+    final lines = bytes.transform(utf8.decoder).transform(const LineSplitter());
+    final frame = StringBuffer();
+    await for (final line in lines) {
+      if (line.isEmpty && frame.isNotEmpty) {
+        yield _asObject(jsonDecode(frame.toString()));
+        frame.clear();
+      } else if (line.startsWith('data:')) {
+        if (frame.isNotEmpty) frame.writeln();
+        final data = line.substring(5);
+        frame.write(data.startsWith(' ') ? data.substring(1) : data);
+        if (frame.length > DashboardNetwork.maxResponseSize) {
+          throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
         }
       }
-      if (frame.isNotEmpty) yield _asObject(jsonDecode(frame.toString()));
-    } on FormatException {
-      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-    } on IOException {
-      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
-    } on TimeoutException {
-      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
     }
-  }
-
-  Future<Object?> _optional(String path, {Map<String, String>? query}) async {
-    try {
-      return await _read(path, query: query);
-    } on AstrBotApiException {
-      return null;
-    }
-  }
-
-  Future<Object?> _read(
-    String path, {
-    DashboardMethod method = DashboardMethod.get,
-    Map<String, String>? query,
-    Map<String, Object?>? body,
-  }) async {
-    try {
-      final response = await _response(
-        path,
-        method: method,
-        query: query,
-        body: body,
-        token: _token,
-      );
-      final envelope = await _readResponse(response);
-      if (envelope['status'] == 'ok' && response.statusCode < 300) {
-        return envelope['data'];
-      }
-      if (path == '/auth/login') {
-        final problem =
-            _objectOrEmpty(envelope['data'])['totp_required'] == true
-            ? AstrBotApiProblem.verificationRequired
-            : AstrBotApiProblem.loginRejected;
-        throw AstrBotApiException(problem);
-      }
-      throw const AstrBotApiException(AstrBotApiProblem.rejected);
-    } on FormatException {
-      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-    } on IOException {
-      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
-    } on TimeoutException {
-      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
-    }
-  }
-
-  Future<HttpClientResponse> _response(
-    String path, {
-    required DashboardMethod method,
-    required String? token,
-    Map<String, String>? query,
-    Map<String, Object?>? body,
-    String accept = 'application/json',
-  }) async {
-    if (_closed) {
-      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
-    }
-    final uri = _origin.replace(path: '/api/v1$path', queryParameters: query);
-    final request = await _http
-        .openUrl(method.name.toUpperCase(), uri)
-        .timeout(_timeout);
-    request.followRedirects = false;
-    request.headers.set(HttpHeaders.acceptHeader, accept);
-    if (token != null) {
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    }
-    if (body != null) {
-      request.headers.contentType = ContentType.json;
-      request.add(utf8.encode(jsonEncode(body)));
-    }
-    final response = await request.close().timeout(_timeout);
-    final status = response.statusCode;
-    final error = switch (status) {
-      404 || 405 => AstrBotApiProblem.unsupported,
-      403 => AstrBotApiProblem.denied,
-      401 when path != '/auth/login' => AstrBotApiProblem.expired,
-      >= 300 && < 400 => AstrBotApiProblem.unsupported,
-      >= 500 => AstrBotApiProblem.unavailable,
-      _ when response.headers.contentType?.mimeType == 'text/html' =>
-        AstrBotApiProblem.unsupported,
-      _ => null,
-    };
-    if (error != null) {
-      await response
-          .listen(null, onError: (Object _, StackTrace _) {})
-          .cancel();
-      if (error == AstrBotApiProblem.expired &&
-          token != null &&
-          token == _token) {
-        clearSession();
-        onSessionExpired?.call();
-      }
-      throw AstrBotApiException(error);
-    }
-    return response;
-  }
-
-  Future<Map<String, dynamic>> _readResponse(
-    HttpClientResponse response,
-  ) async {
-    final bytes = <int>[];
-    await for (final part in response.timeout(_timeout)) {
-      if (bytes.length + part.length > _maxResponseSize) {
-        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-      }
-      bytes.addAll(part);
-    }
-    return _asObject(jsonDecode(utf8.decode(bytes)));
+    if (frame.isNotEmpty) yield _asObject(jsonDecode(frame.toString()));
   }
 }
 
