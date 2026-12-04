@@ -6,15 +6,17 @@
 
 ## 开工前
 
-每个批次从当前工作区和同一份覆盖清单继续，先检查前一批次落地的共享实现。主要入口在 [概览](../../lib/mobile_ui/overview)、[会话](../../lib/mobile_ui/conversations)、[管理](../../lib/mobile_ui/management) 和 [设置](../../lib/mobile_ui/settings)。
+每个批次从当前工作区和 Phase 2 的机器可读覆盖清单继续，先检查前一批次落地的共享实现。主要入口在 [概览](../../lib/mobile_ui/overview)、[会话](../../lib/mobile_ui/conversations)、[管理](../../lib/mobile_ui/management) 和 [设置](../../lib/mobile_ui/settings)。
 
 ## 本次实施
+
+各批次对照固定上游的服务端返回和官方 WebUI 的类型与消费逻辑，补齐 `SuccessEnvelope.data` 等实际需要的业务响应类型、解析和映射。在 Phase 3 的共享模型基础上复用同一业务资源的模型，动态配置继续使用 Map 并保留未知字段。简单操作由 Repository 直接调用 SDK 并完成必要映射，按主方案第 7.1 节依据实际职责拆分共享逻辑。
 
 <a id="phase-4a"></a>
 
 ### Phase 4A · 概览与系统状态
 
-迁移运行状态、系统和进程资源、使用统计与适用诊断。修复历史日志字段解析并接入实时日志 SSE，实现查看、筛选和订阅生命周期。对应 [Issue #3](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/3) 和 [Issue #5](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) 的业务接入。
+迁移运行状态、系统和进程资源、使用统计与适用诊断。按上游日志记录和日志服务已核对的 `time`、`level`、`data` 修复历史日志解析，复用 Phase 2 的 SSE 传输接入实时日志，实现查看、筛选和订阅生命周期。对应 [Issue #3](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/3) 和 [Issue #5](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) 的业务接入。
 
 <a id="phase-4b"></a>
 
@@ -36,6 +38,6 @@
 
 ## 交接
 
-每个批次更新同一份覆盖清单，记录代码接入和验证状态。四个批次全部完成、正式模式使用共享页面、所有适用业务有真实操作路径、过渡实现完成迁移后，Phase 4 才算完成。
+每个批次更新同一份覆盖清单，关联业务域、批次、Repository、UI 入口和有依据的验证状态。代码接入时按主方案第 5.2 节区分版本不支持、已确认的 Legacy 路径与实际接口缺失。四个批次全部完成、正式模式使用共享页面、所有适用业务有真实操作路径、过渡实现完成迁移后，Phase 4 才算完成。
 
 汇报实际改动、关联 Issue、已核对及待人工验收的内容。新对话只执行维护者指定的 Phase 或批次。
