@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/ssh/ssh_connector.dart';
 import 'core/storage/connection_store.dart';
-import 'mobile_ui/overview/live_overview_page.dart';
+import 'mobile_ui/components/preview_style.dart';
+import 'mobile_ui/connected/live_dashboard.dart';
 import 'models/connection_profile.dart';
 import 'screens/connection/connection_screen.dart';
 import 'screens/connection/connection_status.dart';
@@ -97,6 +97,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
   bool _editing = false;
   bool _settingsOpen = false;
   bool _changing = false;
+  bool _showWebUi = false;
+  bool _webUiOpened = false;
 
   @override
   void initState() {
@@ -139,7 +141,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
     final previous = _profile;
     if (previous != null &&
         previous.dashboardIdentity != profile.dashboardIdentity) {
-      await _connection.disconnect();
+      await _disconnect();
       await WebUiScreen.clearWebsiteData();
       await widget.store.forgetPort();
     }
@@ -209,7 +211,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
           ? await _confirm('清除本机连接数据？', '将删除 SSH 配置、凭据、已保存的主机指纹和 WebUI 登录数据。')
           : await _confirm('重置已保存的主机指纹？', '请先向服务器管理员核对新指纹。下次连接时将再次要求确认。');
       if (!confirmed || !mounted) return;
-      await _connection.disconnect();
+      await _disconnect();
       await WebUiScreen.clearWebsiteData();
       await widget.store.forgetPort();
       if (erase) {
@@ -248,7 +250,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   },
             onDisconnect: () {
               Navigator.of(settingsContext).pop();
-              unawaited(_connection.disconnect());
+              unawaited(_disconnect());
             },
             onForgetKey: !hasProfile
                 ? null
@@ -270,26 +272,20 @@ class _ManagerHomeState extends State<_ManagerHome> {
     }
   }
 
-  void _openLiveOverview() {
-    final profile = _profile;
-    final origin = _connection.uri;
-    if (profile == null ||
-        origin == null ||
-        _connection.phase != ConnectionPhase.connected) {
-      return;
-    }
-    unawaited(
-      Navigator.of(context).push<void>(
-        CupertinoPageRoute(
-          title: '实时概览',
-          builder: (_) => LiveOverviewPage(
-            connection: _connection,
-            profile: profile,
-            origin: origin,
-          ),
-        ),
-      ),
-    );
+  Future<void> _disconnect() {
+    setState(() {
+      _showWebUi = false;
+      _webUiOpened = false;
+    });
+    return _connection.disconnect();
+  }
+
+  void _switchToWebUi(bool show) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _showWebUi = show;
+      if (show) _webUiOpened = true;
+    });
   }
 
   @override
@@ -305,36 +301,69 @@ class _ManagerHomeState extends State<_ManagerHome> {
     listenable: _connection,
     builder: (context, _) {
       final connected = _connection.phase == ConnectionPhase.connected;
-      return Scaffold(
-        appBar: AppBar(
-          toolbarHeight: connected ? 48 : null,
-          title: const Text('Astrbot'),
-          actions: [
-            if (connected)
-              IconButton(
-                tooltip: '实时概览',
-                onPressed: _openLiveOverview,
-                icon: const Icon(Icons.dashboard_outlined),
-              ),
-            if (connected)
-              IconButton(
-                tooltip: '刷新 WebUI',
-                onPressed: () => _refresh.value++,
-                icon: const Icon(Icons.refresh),
-              ),
-            IconButton(
-              tooltip: connected ? 'SSH 已连接 · 设置' : '设置',
-              onPressed: _settings,
-              icon: Icon(connected ? Icons.link : Icons.settings_outlined),
+      final origin = _connection.uri;
+      final profile = _profile;
+      if (origin == null || profile == null || _connection.hostKey != null) {
+        return _connectionPage(connected);
+      }
+      return IndexedStack(
+        index: _showWebUi ? 1 : 0,
+        sizing: StackFit.expand,
+        children: [
+          ExcludeFocus(
+            excluding: _showWebUi,
+            child: LiveDashboard(
+              key: ValueKey((profile.dashboardIdentity, origin)),
+              connection: _connection,
+              profile: profile,
+              origin: origin,
+              theme: PreviewTheme.values.byName(widget.theme.name),
+              onThemeSelected: (theme) =>
+                  widget.onTheme(ThemeMode.values.byName(theme.name)),
+              onOpenServer: _settings,
+              onOpenWebUi: () => _switchToWebUi(true),
             ),
-          ],
-        ),
-        body: _body(connected),
+          ),
+          if (_webUiOpened)
+            ExcludeFocus(
+              excluding: !_showWebUi,
+              child: _connectionPage(connected, showWebUi: true),
+            )
+          else
+            const SizedBox.shrink(),
+        ],
       );
     },
   );
 
-  Widget _body(bool connected) {
+  Widget _connectionPage(bool connected, {bool showWebUi = false}) => Scaffold(
+    appBar: AppBar(
+      toolbarHeight: connected ? 48 : null,
+      title: Text(showWebUi ? 'AstrBot WebUI' : 'Astrbot'),
+      actions: [
+        if (showWebUi)
+          IconButton(
+            tooltip: '返回实时概览',
+            onPressed: () => _switchToWebUi(false),
+            icon: const Icon(Icons.dashboard_outlined),
+          ),
+        if (showWebUi && connected)
+          IconButton(
+            tooltip: '刷新 WebUI',
+            onPressed: () => _refresh.value++,
+            icon: const Icon(Icons.refresh),
+          ),
+        IconButton(
+          tooltip: connected ? 'SSH 已连接 · 设置' : '设置',
+          onPressed: _settings,
+          icon: Icon(connected ? Icons.link : Icons.settings_outlined),
+        ),
+      ],
+    ),
+    body: _body(connected, showWebUi: showWebUi),
+  );
+
+  Widget _body(bool connected, {required bool showWebUi}) {
     if (_starting) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -351,7 +380,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (origin != null)
+        if (showWebUi && origin != null)
           SafeArea(
             top: false,
             child: ExcludeSemantics(

@@ -4,206 +4,228 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/astrbot_api.dart';
-import '../../models/connection_profile.dart';
 import '../../services/connection_controller.dart';
 import '../components/preview_page.dart';
-import '../components/preview_style.dart';
+import '../components/preview_tabs.dart';
+import '../connected/dashboard_session.dart';
+import '../connected/dashboard_feedback.dart';
+import '../management/live_management_page.dart';
+import '../management/service_list_page.dart';
 import 'activity_metric.dart';
 import 'activity_summary.dart';
+import 'live_activity_trend_page.dart';
+import 'overview_page.dart';
 
 class LiveOverviewPage extends StatefulWidget {
   const LiveOverviewPage({
     super.key,
-    required this.connection,
-    required this.profile,
-    required this.origin,
+    required this.session,
+    required this.onOpenWebUi,
   });
 
-  final ConnectionController connection;
-  final ConnectionProfile profile;
-  final Uri origin;
+  final DashboardSession session;
+  final VoidCallback onOpenWebUi;
 
   @override
   State<LiveOverviewPage> createState() => _LiveOverviewPageState();
 }
 
 class _LiveOverviewPageState extends State<LiveOverviewPage> {
-  late final _api = AstrBotApi(widget.origin);
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
-  AstrBotOverview? _overview;
-  _ServiceGroup? _expanded;
-  String? _message;
+  String? _loginMessage;
   bool _verificationRequired = false;
-  bool _busy = false;
-  late bool _wasOnline;
+  bool _signingIn = false;
 
-  bool get _sameServer =>
-      widget.connection.profile?.dashboardIdentity ==
-      widget.profile.dashboardIdentity;
-
-  bool get _online =>
-      _sameServer &&
-      widget.connection.uri == widget.origin &&
-      widget.connection.phase == ConnectionPhase.connected;
-
-  @override
-  void initState() {
-    super.initState();
-    _wasOnline = _online;
-    widget.connection.addListener(_connectionChanged);
-  }
-
-  void _connectionChanged() {
-    final reconnection = _online && !_wasOnline;
-    _wasOnline = _online;
-    setState(() {
-      if (!_sameServer || widget.connection.uri != widget.origin) {
-        _api.clearSession();
-        _overview = null;
-        _message = null;
-      }
-    });
-    if (reconnection && _api.signedIn) unawaited(_fetch());
-  }
+  DashboardSession get _session => widget.session;
 
   @override
   void dispose() {
-    widget.connection.removeListener(_connectionChanged);
-    _api.close();
     _username.dispose();
     _password.dispose();
     _code.dispose();
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _signIn() async {
     final username = _username.text.trim();
     final password = _password.text;
     final code = _code.text.trim();
+    if (_signingIn || !_session.online) return;
     if (username.isEmpty || password.isEmpty) {
-      setState(() => _message = '请输入 AstrBot 面板的用户名和密码。');
+      setState(() => _loginMessage = '请输入 AstrBot 面板的用户名和密码。');
       return;
     }
     if (_verificationRequired && !RegExp(r'^\d{6}$').hasMatch(code)) {
-      setState(() => _message = '请输入 6 位动态验证码。');
+      setState(() => _loginMessage = '请输入 6 位动态验证码。');
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    unawaited(
-      _fetch(
-        authorize: () => _api.signIn(
-          username: username,
-          password: password,
-          code: _verificationRequired ? code : null,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _fetch({Future<void> Function()? authorize}) async {
-    if (_busy || !_online) return;
     setState(() {
-      _busy = true;
-      _message = null;
+      _signingIn = true;
+      _loginMessage = null;
     });
     try {
-      if (authorize != null) {
-        await authorize();
-        if (!mounted) return;
-        _password.clear();
-        _code.clear();
-        _verificationRequired = false;
-      }
-      if (!_online) {
-        if (!_sameServer || widget.connection.uri != widget.origin) {
-          _api.clearSession();
-        }
-        return;
-      }
-      final overview = await _api.fetchOverview();
-      if (mounted && _online) _overview = overview;
+      await _session.signIn(
+        username,
+        password,
+        code: _verificationRequired ? code : null,
+      );
     } on AstrBotApiException catch (error) {
-      if (!mounted || !_online) return;
-      _message = error.problem.message;
+      if (!mounted) return;
+      _loginMessage = error.problem.message;
       if (error.problem == AstrBotApiProblem.verificationRequired) {
         _verificationRequired = true;
       }
-      if (error.problem == AstrBotApiProblem.expired) {
-        _api.clearSession();
-        _overview = null;
-      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _signingIn = false);
     }
   }
 
-  void _signOut() {
-    setState(() {
-      _api.clearSession();
-      _overview = null;
-      _expanded = null;
-      _message = null;
-    });
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final online = _online;
-    final data = _overview;
-    return PreviewChrome(
-      bottomInset: MediaQuery.paddingOf(context).bottom,
-      theme: PreviewTheme.system,
-      glassMode: GlassMode.solid,
-      reduceTransparency: false,
-      systemReduceTransparency: false,
-      highContrast: MediaQuery.highContrastOf(context),
-      child: PreviewPage(
-        title: '实时概览',
-        trailing: _api.signedIn
-            ? CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: online && !_busy ? _fetch : null,
-                child: const Icon(
-                  CupertinoIcons.refresh,
-                  semanticLabel: '刷新实时数据',
-                ),
-              )
-            : null,
-        sections: [
-          if (!online)
-            PreviewStatusCard(
-              status: 'SSH 连接中断',
-              detail: data == null ? '请返回连接页检查连接。' : '当前显示上次读取的数据。',
-              color: CupertinoColors.systemRed,
-            ),
-          if (online && !_api.signedIn) _loginForm(),
-          if (_busy) const Center(child: CupertinoActivityIndicator()),
-          if (_message case final String message when online)
-            Semantics(liveRegion: true, child: Text(message)),
-          if (online && _api.signedIn && data == null && !_busy)
-            PreviewSection(
-              rows: [PreviewRow(label: '重新读取', onTap: _fetch)],
-            ),
-          if (data != null) ..._dashboard(context, data, online),
-          if (_api.signedIn && !_busy)
-            PreviewSection(
-              rows: [PreviewRow(label: '退出实时概览登录', onTap: _signOut)],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _session,
+    builder: (context, _) {
+      if (!_session.authenticated) return _loginPage();
+      final data = _session.overview;
+      final stale = !_session.online || _session.overviewProblem != null;
+      final platformError =
+          data?.platforms?.any((item) => item.status == '异常') ?? false;
+      final startedAt = data?.startedAt;
+      final uptime = startedAt == null
+          ? null
+          : data!.fetchedAt.difference(startedAt);
+      return OverviewLayout(
+        onOpenSettings: () => PreviewTabs.select(context, 3),
+        activityTitle: stale ? '最近活动' : '今日活动',
+        servicesTitle: stale ? '最后已知服务状态' : '服务状态',
+        statusCard: PreviewStatusCard(
+          status: !_session.online
+              ? '连接中断'
+              : stale
+              ? '读取失败'
+              : data == null
+              ? '正在读取服务器数据'
+              : platformError
+              ? '部分服务异常'
+              : 'AstrBot 正常运行',
+          color: !_session.online
+              ? CupertinoColors.systemRed
+              : stale || platformError
+              ? CupertinoColors.systemOrange
+              : CupertinoColors.systemGreen,
+          detail: [
+            _session.profile.host,
+            if (uptime != null)
+              uptime.inDays == 0
+                  ? '已运行 ${uptime.inHours} 小时'
+                  : '已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时',
+            if (stale && data != null)
+              '更新于 ${activityTime(data.fetchedAt, date: false)}',
+          ].join(' · '),
+        ),
+        messages: _summary(context, data, ActivityMetric.messages),
+        tokens: _summary(context, data, ActivityMetric.tokens),
+        serviceRows: [
+          for (final category in ServiceCategory.values)
+            OverviewServiceRow(
+              category: category,
+              value: liveServiceSummary(data, category),
+              onTap: _session.online
+                  ? () => openLiveResource(
+                      context,
+                      _session,
+                      LiveResource.service(category),
+                    )
+                  : null,
             ),
         ],
-      ),
+        extraSections: [
+          if (_session.loadingOverview)
+            const Center(child: CupertinoActivityIndicator()),
+          if (_session.overviewProblem case final problem?)
+            DashboardFailure(
+              AstrBotApiException(problem),
+              onRetry: _session.refreshOverview,
+            ),
+          PreviewSection(
+            rows: [
+              if (data != null)
+                PreviewRow(
+                  label: '今日活跃会话',
+                  value: data.today.activeSessions?.toString() ?? '暂无数据',
+                ),
+              if (_session.online)
+                PreviewRow(
+                  label: '刷新概览',
+                  onTap: _session.loadingOverview
+                      ? null
+                      : _session.refreshOverview,
+                ),
+              if (_session.connection.phase == ConnectionPhase.error)
+                PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+
+  ActivitySummary _summary(
+    BuildContext context,
+    AstrBotOverview? data,
+    ActivityMetric metric,
+  ) {
+    final messages = metric == ActivityMetric.messages;
+    return ActivitySummary(
+      metric: metric,
+      total: messages ? data?.today.messages : data?.today.tokens,
+      series: (messages ? data?.messageSeries : data?.tokenSeries) ?? const [],
+      onTap: _session.online
+          ? () => pushPreviewPage(
+              context,
+              title: metric.trendTitle,
+              builder: (_) =>
+                  LiveActivityTrendPage(session: _session, metric: metric),
+            )
+          : null,
     );
   }
 
-  Widget _loginForm() => PreviewSection(
-    title: '登录 AstrBot 面板',
-    rows: [
-      _field('面板用户名', _username, inputAction: TextInputAction.next),
-      _field('面板密码', _password, secret: true),
-      if (_verificationRequired)
-        _field('动态验证码', _code, keyboardType: TextInputType.number),
-      PreviewRow(label: '登录并读取实时数据', onTap: _busy ? null : _submit),
+  Widget _loginPage() => PreviewPage(
+    title: '概览',
+    sections: [
+      if (_session.online)
+        PreviewSection(
+          title: '登录 AstrBot 面板',
+          rows: [
+            _field('面板用户名', _username, inputAction: TextInputAction.next),
+            _field('面板密码', _password, secret: true),
+            if (_verificationRequired) _field('动态验证码', _code, number: true),
+            PreviewRow(label: '登录', onTap: _signingIn ? null : _signIn),
+          ],
+        )
+      else
+        PreviewStatusCard(
+          status: 'SSH 连接中断',
+          color: CupertinoColors.systemRed,
+          detail: _session.profile.host,
+        ),
+      if (_signingIn) const Center(child: CupertinoActivityIndicator()),
+      if ((_loginMessage ?? _session.overviewProblem?.message)
+          case final String message)
+        PreviewSection(rows: [PreviewRow(label: message)]),
+      PreviewSection(
+        rows: [
+          if (_session.connection.phase == ConnectionPhase.error)
+            PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
+          PreviewRow(
+            label: '打开 WebUI',
+            onTap: _session.online ? widget.onOpenWebUi : null,
+          ),
+        ],
+      ),
     ],
   );
 
@@ -211,7 +233,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
     String label,
     TextEditingController controller, {
     bool secret = false,
-    TextInputType? keyboardType,
+    bool number = false,
     TextInputAction inputAction = TextInputAction.done,
   }) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -220,147 +242,18 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
       child: CupertinoTextField(
         controller: controller,
         placeholder: label,
-        enabled: !_busy,
+        enabled: !_signingIn,
         obscureText: secret,
         autocorrect: false,
-        enableSuggestions: !secret && keyboardType == null,
-        enableIMEPersonalizedLearning: !secret && keyboardType == null,
-        keyboardType: keyboardType,
+        enableSuggestions: !secret && !number,
+        enableIMEPersonalizedLearning: !secret && !number,
+        keyboardType: number ? TextInputType.number : null,
         textInputAction: inputAction,
-        onSubmitted: inputAction == TextInputAction.done && !_busy
-            ? (_) => _submit()
+        onSubmitted: inputAction == TextInputAction.done
+            ? (_) => _signIn()
             : null,
         padding: const EdgeInsets.all(12),
       ),
     ),
   );
-
-  Iterable<Widget> _dashboard(
-    BuildContext context,
-    AstrBotOverview data,
-    bool online,
-  ) sync* {
-    final lastUpdated = data.fetchedAt.toLocal();
-    final clock =
-        '${lastUpdated.month}/${lastUpdated.day} '
-        '${lastUpdated.hour.toString().padLeft(2, '0')}:${lastUpdated.minute.toString().padLeft(2, '0')}';
-    final uptime = data.startedAt == null
-        ? null
-        : data.fetchedAt.difference(data.startedAt!);
-    final platformError =
-        data.platforms?.any((item) => item.status == '异常') ?? false;
-    final healthy = online && _message == null;
-    yield PreviewStatusCard(
-      status: healthy ? (platformError ? '部分消息平台异常' : '面板 API 可访问') : '上次同步',
-      detail: [
-        widget.profile.host,
-        if (uptime != null) '已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时',
-        '更新于 $clock',
-      ].join(' · '),
-      color: healthy && !platformError
-          ? CupertinoColors.systemGreen
-          : CupertinoColors.systemOrange,
-    );
-    yield Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '今日活动 · 服务器时区',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        ActivitySummaries(
-          messages: ActivitySummary(
-            metric: ActivityMetric.messages,
-            total: data.today.messages,
-            series: data.messageSeries,
-            detail: _yesterday(
-              ActivityMetric.messages,
-              data.yesterday.messages,
-            ),
-          ),
-          tokens: ActivitySummary(
-            metric: ActivityMetric.tokens,
-            total: data.today.tokens,
-            series: data.tokenSeries,
-            detail: _yesterday(ActivityMetric.tokens, data.yesterday.tokens),
-          ),
-        ),
-        if (data.messageSeries.isNotEmpty || data.tokenSeries.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            '图表展示近 24 小时的服务端统计。',
-            style: TextStyle(color: PreviewStyle.secondaryText(context)),
-          ),
-        ],
-      ],
-    );
-    yield PreviewSection(
-      rows: [
-        PreviewRow(
-          label: '今日活跃会话',
-          value: data.today.activeSessions?.toString() ?? '暂无数据',
-        ),
-      ],
-    );
-    yield PreviewSection(
-      title: '服务状态',
-      rows: [
-        for (final group in _ServiceGroup.values) ..._serviceRows(group, data),
-      ],
-    );
-  }
-
-  String? _yesterday(ActivityMetric metric, int? value) =>
-      value == null ? null : '昨日 ${metric.exact(value)}';
-
-  Iterable<Widget> _serviceRows(
-    _ServiceGroup group,
-    AstrBotOverview data,
-  ) sync* {
-    final services = switch (group) {
-      _ServiceGroup.platforms => data.platforms,
-      _ServiceGroup.providers => data.providers,
-      _ServiceGroup.plugins => data.plugins,
-    };
-    yield PreviewRow(
-      label: group.label,
-      value: services == null
-          ? '暂无法读取'
-          : '${services.where((item) => item.status == group.active).length} 个${group.active}',
-      selected: services == null ? null : group == _expanded,
-      trailing: services == null
-          ? null
-          : Icon(
-              group == _expanded
-                  ? CupertinoIcons.chevron_up
-                  : CupertinoIcons.chevron_down,
-              size: 16,
-            ),
-      onTap: services == null
-          ? null
-          : () => setState(() => _expanded = _expanded == group ? null : group),
-    );
-    if (services == null || group != _expanded) return;
-    if (services.isEmpty) {
-      yield const PreviewRow(label: '暂无记录');
-    }
-    for (final service in services) {
-      yield PreviewRow(
-        label: service.name,
-        detail: service.detail,
-        value: service.status,
-      );
-    }
-  }
-}
-
-enum _ServiceGroup {
-  platforms('消息平台', '运行中'),
-  providers('模型提供商', '已启用'),
-  plugins('插件', '已启用');
-
-  const _ServiceGroup(this.label, this.active);
-  final String label;
-  final String active;
 }

@@ -161,12 +161,80 @@ void main() {
       api.fetchOverview(),
       throwsA(_problem(AstrBotApiProblem.expired)),
     );
-    api.clearSession();
     expect(api.signedIn, isFalse);
     expect(
       () => AstrBotApi(Uri.parse('https://astrbot.example/api')),
       throwsArgumentError,
     );
+  });
+
+  test('Authenticated writes and chat streaming use the v1 API', () async {
+    var settingsChanged = false;
+    dashboard.listen((request) async {
+      switch (request.uri.path) {
+        case '/api/v1/auth/setup-status':
+          await _reply(request, {'setup_required': false});
+        case '/api/v1/auth/login':
+          await _reply(request, {'token': 'fixture-token'});
+        case '/api/v1/providers/enabled':
+          expect(request.method, 'PATCH');
+          expect(
+            request.headers.value('authorization'),
+            'Bearer fixture-token',
+          );
+          expect(jsonDecode(await utf8.decoder.bind(request).join()), {
+            'provider_id': 'model/vendor?variant',
+            'enabled': false,
+          });
+          settingsChanged = true;
+          await _reply(request, {});
+        case '/api/v1/chat':
+          expect(request.method, 'POST');
+          expect(
+            request.headers.value('authorization'),
+            'Bearer fixture-token',
+          );
+          expect(request.headers.value('accept'), 'text/event-stream');
+          expect(jsonDecode(await utf8.decoder.bind(request).join()), {
+            'session_id': 'session-1',
+            'message': [
+              {'type': 'plain', 'text': '你好'},
+            ],
+            'enable_streaming': true,
+          });
+          request.response.headers.contentType = ContentType(
+            'text',
+            'event-stream',
+            charset: 'utf-8',
+          );
+          request.response.write(
+            ': heartbeat\r\n\r\ndata: {"type":"plain",\r\ndata: "data":"答复"}\r\n\r\n',
+          );
+          await request.response.flush();
+          request.response.write('data: {"type":"end"}\n\n');
+          await request.response.close();
+        default:
+          await _reply(request, {}, status: 404);
+      }
+    });
+    await api.signIn(username: 'panel', password: 'test-only');
+    await api.request(
+      '/providers/enabled',
+      method: DashboardMethod.patch,
+      body: {'provider_id': 'model/vendor?variant', 'enabled': false},
+    );
+    expect(settingsChanged, isTrue);
+    final events = await api.chatStream('/chat', {
+      'session_id': 'session-1',
+      'message': [
+        {'type': 'plain', 'text': '你好'},
+      ],
+      'enable_streaming': true,
+    }).toList();
+    expect(events, [
+      {'type': 'plain', 'data': '答复'},
+      {'type': 'end'},
+    ]);
   });
 }
 

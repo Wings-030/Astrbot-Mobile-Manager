@@ -2,9 +2,8 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
+import 'components/dashboard_shell.dart';
 import 'components/preview_page.dart';
 import 'components/preview_style.dart';
 import 'components/preview_tabs.dart';
@@ -31,38 +30,9 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
   PreviewTheme _theme = PreviewTheme.system;
   GlassMode _glassMode = GlassMode.automatic;
   bool _reduceTransparency = false;
-  bool _systemReduceTransparency = false;
-  StreamSubscription<Object?>? _transparencyEvents;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-      // Keep the first frame opaque until UIKit sends the current preference.
-      _systemReduceTransparency = true;
-      _transparencyEvents =
-          const EventChannel(
-            'app.astrbotmobile/preview_transparency',
-          ).receiveBroadcastStream().listen(
-            (event) {
-              if (event is bool &&
-                  mounted &&
-                  event != _systemReduceTransparency) {
-                setState(() => _systemReduceTransparency = event);
-              }
-            },
-            onError: (Object error) {
-              if (error is! MissingPluginException) {
-                FlutterError.reportError(FlutterErrorDetails(exception: error));
-              }
-            },
-          );
-    }
-  }
 
   @override
   void dispose() {
-    unawaited(_transparencyEvents?.cancel());
     _demo.dispose();
     super.dispose();
   }
@@ -102,63 +72,54 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoApp(
-    title: 'Astrbot',
-    debugShowCheckedModeBanner: false,
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN')],
-    localizationsDelegates: GlobalCupertinoLocalizations.delegates,
-    theme: CupertinoThemeData(brightness: _theme.brightness),
-    home: PreviewTabs(
-      theme: _theme,
-      glassMode: _glassMode,
-      reduceTransparency: _reduceTransparency,
-      systemReduceTransparency: _systemReduceTransparency,
-      tabs: [
-        (
-          label: '概览',
-          icon: CupertinoIcons.chart_bar,
-          builder: _sample(
-            (context, data) => OverviewPage(
-              data: data,
-              onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
-              onOpenTrend: (metric) => _openTrend(context, metric),
-              onOpenService: (category) => _openService(context, category),
-            ),
+  Widget build(BuildContext context) => DashboardShell(
+    theme: _theme,
+    glassMode: _glassMode,
+    reduceTransparency: _reduceTransparency,
+    tabs: [
+      (
+        label: '概览',
+        icon: CupertinoIcons.chart_bar,
+        builder: _sample(
+          (context, data) => OverviewPage(
+            data: data,
+            onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
+            onOpenTrend: (metric) => _openTrend(context, metric),
+            onOpenService: (category) => _openService(context, category),
           ),
         ),
-        (
-          label: '会话',
-          icon: CupertinoIcons.chat_bubble_2,
-          builder: (_) => ConversationsPage(store: _demo.chat),
-        ),
-        (
-          label: '管理',
-          icon: CupertinoIcons.square_grid_2x2,
-          builder: _sample(
-            (context, data) => ManagementPage(
-              data: data,
-              store: _demo,
-              onOpenService: (category) => _openService(context, category),
-            ),
+      ),
+      (
+        label: '会话',
+        icon: CupertinoIcons.chat_bubble_2,
+        builder: (_) => ConversationsPage(store: _demo.chat),
+      ),
+      (
+        label: '管理',
+        icon: CupertinoIcons.square_grid_2x2,
+        builder: _sample(
+          (context, data) => ManagementPage(
+            data: data,
+            store: _demo,
+            onOpenService: (category) => _openService(context, category),
           ),
         ),
-        (
-          label: '设置',
-          icon: CupertinoIcons.gear,
-          builder: _sample(
-            (_, data) => PreviewSettingsPage(
-              scenario: data.scenario,
-              demo: _demo,
-              onScenarioSelected: _demo.selectScenario,
-              onThemeSelected: (theme) => setState(() => _theme = theme),
-              onGlassSelected: (mode) => setState(() => _glassMode = mode),
-              onReduceTransparencyChanged: (value) =>
-                  setState(() => _reduceTransparency = value),
-            ),
+      ),
+      (
+        label: '设置',
+        icon: CupertinoIcons.gear,
+        builder: _sample(
+          (_, data) => PreviewSettingsPage(
+            scenario: data.scenario,
+            demo: _demo,
+            onScenarioSelected: _demo.selectScenario,
+            onThemeSelected: (theme) => setState(() => _theme = theme),
+            onGlassSelected: (mode) => setState(() => _glassMode = mode),
+            onReduceTransparencyChanged: (value) =>
+                setState(() => _reduceTransparency = value),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }

@@ -36,66 +36,26 @@ class OverviewPage extends StatelessWidget {
       series: buckets.map(metric.value).toList(),
       onTap: () => onOpenTrend(metric),
     );
-    return PreviewPage(
-      title: '概览',
-      trailing: Semantics(
-        label: '打开设置',
-        child: CupertinoButton(
-          key: const ValueKey('overview-settings'),
-          onPressed: onOpenSettings,
-          padding: EdgeInsets.zero,
-          minimumSize: Size.square(PreviewStyle.targetSize),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-            ),
-            child: SizedBox.square(
-              dimension: 34,
-              child: Icon(
-                CupertinoIcons.gear,
-                size: 18,
-                color: CupertinoColors.label.resolveFrom(context),
-              ),
-            ),
-          ),
-        ),
+    return OverviewLayout(
+      onOpenSettings: onOpenSettings,
+      activityTitle: data.connected ? '今日活动' : '最近活动',
+      servicesTitle: data.connected ? '服务状态' : '最后已知服务状态',
+      statusCard: PreviewStatusCard(
+        status: status,
+        color: color,
+        detail: _instanceDetail(),
       ),
-      sections: [
-        PreviewStatusCard(
-          status: status,
-          color: color,
-          detail: _instanceDetail(),
-        ),
-        _OverviewSection(
-          title: data.connected ? '今日活动' : '最近活动',
-          child: ActivitySummaries(
-            messages: summary(ActivityMetric.messages),
-            tokens: summary(ActivityMetric.tokens),
+      messages: summary(ActivityMetric.messages),
+      tokens: summary(ActivityMetric.tokens),
+      serviceRows: [
+        for (final category in ServiceCategory.values)
+          OverviewServiceRow(
+            category: category,
+            value: category == ServiceCategory.plugins && data.hasSnapshot
+                ? '${data.enabledPlugins} 个'
+                : category.summary(data),
+            onTap: () => onOpenService(category),
           ),
-        ),
-        _OverviewSection(
-          title: data.connected ? '服务状态' : '最后已知服务状态',
-          child: PreviewSection(
-            rows: [
-              for (final category in ServiceCategory.values)
-                PreviewRow(
-                  label: category == ServiceCategory.plugins
-                      ? '已启用插件'
-                      : category.title,
-                  value: category == ServiceCategory.plugins && data.hasSnapshot
-                      ? '${data.enabledPlugins} 个'
-                      : category.summary(data),
-                  valueStyle: TextStyle(
-                    fontSize: 14,
-                    color: PreviewStyle.secondaryText(context),
-                  ),
-                  leading: ServiceIcon(category: category),
-                  onTap: () => onOpenService(category),
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -112,6 +72,94 @@ class OverviewPage extends StatelessWidget {
     final currentDay = activityTime(data.now, date: true);
     return '香港服务器 · 最后更新 ${updatedDay == currentDay ? clock : '$updatedDay $clock'}';
   }
+}
+
+class OverviewLayout extends StatelessWidget {
+  const OverviewLayout({
+    super.key,
+    required this.onOpenSettings,
+    required this.statusCard,
+    required this.messages,
+    required this.tokens,
+    required this.serviceRows,
+    this.activityTitle = '今日活动',
+    this.servicesTitle = '服务状态',
+    this.extraSections = const [],
+  });
+
+  final VoidCallback onOpenSettings;
+  final Widget statusCard;
+  final ActivitySummary messages;
+  final ActivitySummary tokens;
+  final List<Widget> serviceRows;
+  final String activityTitle;
+  final String servicesTitle;
+  final List<Widget> extraSections;
+
+  @override
+  Widget build(BuildContext context) => PreviewPage(
+    title: '概览',
+    trailing: Semantics(
+      label: '打开设置',
+      child: CupertinoButton(
+        key: const ValueKey('overview-settings'),
+        onPressed: onOpenSettings,
+        padding: EdgeInsets.zero,
+        minimumSize: Size.square(PreviewStyle.targetSize),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+          ),
+          child: SizedBox.square(
+            dimension: 34,
+            child: Icon(
+              CupertinoIcons.gear,
+              size: 18,
+              color: CupertinoColors.label.resolveFrom(context),
+            ),
+          ),
+        ),
+      ),
+    ),
+    sections: [
+      statusCard,
+      _OverviewSection(
+        title: activityTitle,
+        child: ActivitySummaries(messages: messages, tokens: tokens),
+      ),
+      _OverviewSection(
+        title: servicesTitle,
+        child: PreviewSection(rows: serviceRows),
+      ),
+      ...extraSections,
+    ],
+  );
+}
+
+class OverviewServiceRow extends StatelessWidget {
+  const OverviewServiceRow({
+    super.key,
+    required this.category,
+    required this.value,
+    required this.onTap,
+  });
+
+  final ServiceCategory category;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => PreviewRow(
+    label: category == ServiceCategory.plugins ? '已启用插件' : category.title,
+    value: value,
+    valueStyle: TextStyle(
+      fontSize: 14,
+      color: PreviewStyle.secondaryText(context),
+    ),
+    leading: ServiceIcon(category: category),
+    onTap: onTap,
+  );
 }
 
 class _OverviewSection extends StatelessWidget {

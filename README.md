@@ -27,14 +27,14 @@ The phone connects over the SSH service you already have. Keep the WebUI port pr
 1. Enter the SSH host, port and username. Choose password authentication or import an OpenSSH or supported PEM private key and enter its passphrase when prompted.
 2. Enter the WebUI destination host and port. Tap **保存并连接** (Save and connect).
 3. Compare the shown SHA256 host-key fingerprint with the fingerprint from a trusted server console or administrator. On the SSH server, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` shows the Ed25519 fingerprint. Use the corresponding public-key file for the algorithm displayed by the app.
-4. Sign in to AstrBot in the WebUI. The toolbar refreshes the page and opens the settings for editing, disconnecting and choosing a theme. The app supports one saved connection.
+4. Sign in to AstrBot in the native Overview. Use the Overview, Conversations, Management and Settings tabs. Choose **打开 WebUI** (Open WebUI) in Settings for the server dashboard. The app supports one saved connection.
 5. If a host key changes, verify the replacement independently. In **设置** (Settings), choose **重置主机指纹** (Reset host fingerprint), reconnect, and confirm the verified fingerprint.
 
-### Live overview
+### Native interface
 
-Once SSH connects, tap the dashboard icon to open **实时概览** (Live overview). Sign in with your AstrBot dashboard account and enter the six-digit authenticator code when prompted. Complete first-run setup or password upgrades in the WebUI.
+Once SSH connects, the app opens **概览** (Overview). Sign in with your AstrBot dashboard account and enter the six-digit authenticator code when prompted. Complete first-run setup or password upgrades in the WebUI.
 
-The overview reads the AstrBot v1 API through the SSH tunnel. It shows the server's daily message, token, and active session totals and the status of platforms, providers, and plugins. Use the WebUI for chat and management actions. The overview keeps its session token in memory until you close the page or sign out.
+The native tabs use the AstrBot v1 API through the SSH tunnel. Overview shows server activity and status. Conversations supports text messaging, streaming replies and cancellation, along with project and history browsing. Management can list resources and toggle supported services, and Settings can start backups and restart the server. Use the WebUI for attachments, live voice, dynamic plugin pages and advanced configuration. The connection keeps the dashboard token in memory until you disconnect or sign out.
 
 ## Tunnel and session
 
@@ -55,7 +55,7 @@ The dashboard destination uses HTTP over SSH. The phone-to-SSH-server leg is enc
 
 For a manual build, open **Actions → Mobile build and release → Run workflow**, select a branch, and download both packages under **Artifacts** after the run completes.
 
-To package a single platform for live API testing, run **Android Test Preview Build** or **iOS Test Preview Build** in Actions. The preview APK or unsigned IPA includes **实时概览** (Live overview).
+To package a single platform for live API testing, run **Android Test Preview Build** or **iOS Test Preview Build** in Actions. The APK or unsigned IPA opens the native tabs after the SSH connection is established.
 
 For the offline UI demo, run **Actions → UI Preview Build → Run workflow** and select Android, iOS, or both. For a local run, use `flutter run -t lib/main_preview.dart`. It starts with bundled sample data.
 

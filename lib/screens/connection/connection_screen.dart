@@ -183,7 +183,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '通过 SSH 打开服务器上的 AstrBot WebUI。',
+                  '通过 SSH 连接 AstrBot，连接成功后进入实时概览。',
                   style: TextStyle(color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 28),
