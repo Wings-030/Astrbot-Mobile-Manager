@@ -103,7 +103,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
 
   @override
   Widget build(BuildContext context) => CupertinoApp(
-    title: 'AstrBot Mobile 预览',
+    title: 'Astrbot',
     debugShowCheckedModeBanner: false,
     locale: const Locale('zh', 'CN'),
     supportedLocales: const [Locale('zh', 'CN')],

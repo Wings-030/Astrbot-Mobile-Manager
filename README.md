@@ -30,6 +30,12 @@ The phone connects over the SSH service you already have. Keep the WebUI port pr
 4. Sign in to AstrBot in the WebUI. The toolbar refreshes the page and opens the settings for editing, disconnecting and choosing a theme. The app supports one saved connection.
 5. If a host key changes, verify the replacement independently. In **设置** (Settings), choose **重置主机指纹** (Reset host fingerprint), reconnect, and confirm the verified fingerprint.
 
+### Live overview
+
+Once SSH connects, tap the dashboard icon to open **实时概览** (Live overview). Sign in with your AstrBot dashboard account and enter the six-digit authenticator code when prompted. Complete first-run setup or password upgrades in the WebUI.
+
+The overview reads the AstrBot v1 API through the SSH tunnel. It shows the server's daily message, token, and active session totals and the status of platforms, providers, and plugins. Use the WebUI for chat and management actions. The overview keeps its session token in memory until you close the page or sign out.
+
 ## Tunnel and session
 
 ```text

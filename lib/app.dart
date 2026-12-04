@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/ssh/ssh_connector.dart';
 import 'core/storage/connection_store.dart';
+import 'mobile_ui/overview/live_overview_page.dart';
 import 'models/connection_profile.dart';
 import 'screens/connection/connection_screen.dart';
 import 'screens/connection/connection_status.dart';
@@ -62,7 +64,7 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'AstrBot Mobile Manager',
+    title: 'Astrbot',
     theme: _themeData(Brightness.light),
     darkTheme: _themeData(Brightness.dark),
     themeMode: _theme,
@@ -268,6 +270,28 @@ class _ManagerHomeState extends State<_ManagerHome> {
     }
   }
 
+  void _openLiveOverview() {
+    final profile = _profile;
+    final origin = _connection.uri;
+    if (profile == null ||
+        origin == null ||
+        _connection.phase != ConnectionPhase.connected) {
+      return;
+    }
+    unawaited(
+      Navigator.of(context).push<void>(
+        CupertinoPageRoute(
+          title: '实时概览',
+          builder: (_) => LiveOverviewPage(
+            connection: _connection,
+            profile: profile,
+            origin: origin,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _lifecycle.dispose();
@@ -284,8 +308,14 @@ class _ManagerHomeState extends State<_ManagerHome> {
       return Scaffold(
         appBar: AppBar(
           toolbarHeight: connected ? 48 : null,
-          title: const Text('AstrBot Mobile Manager'),
+          title: const Text('Astrbot'),
           actions: [
+            if (connected)
+              IconButton(
+                tooltip: '实时概览',
+                onPressed: _openLiveOverview,
+                icon: const Icon(Icons.dashboard_outlined),
+              ),
             if (connected)
               IconButton(
                 tooltip: '刷新 WebUI',

@@ -11,7 +11,7 @@ import '../management/managed_form.dart';
 import 'settings_form.dart';
 
 const demoNotice =
-    '欢迎试用 AstrBot Mobile。设置中的连接、账号和维护操作使用本地样例。'
+    '欢迎试用 Astrbot。设置中的连接、账号和维护操作使用本地样例。'
     '可以先完成样例登录，再体验双重验证、备份和更新。';
 
 Future<void> showDemoNotice(

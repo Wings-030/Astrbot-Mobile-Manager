@@ -236,7 +236,7 @@ Future<void> openDemoDiagnostics(
                 context,
                 '诊断摘要',
                 [
-                  'AstrBot Mobile 离线预览',
+                  'Astrbot 离线预览',
                   '核心 ${demo.settings.coreVersion} · 面板 ${demo.settings.dashboardVersion}',
                   '样例状态 ${demo.settings.connection.label}',
                   '启动时间 ${_systemTime(demo.snapshot.startedAt)}',
@@ -262,7 +262,7 @@ Future<void> openDemoAbout(BuildContext context, DemoSettingsStore store) =>
           sections: [
             PreviewSection(
               rows: [
-                const PreviewRow(label: 'AstrBot Mobile', value: '0.1.0'),
+                const PreviewRow(label: 'Astrbot', value: '0.1.0'),
                 PreviewRow(label: '核心版本', value: store.coreVersion),
                 PreviewRow(label: '面板版本', value: store.dashboardVersion),
                 PreviewRow(

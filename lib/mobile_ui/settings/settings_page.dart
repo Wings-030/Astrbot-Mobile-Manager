@@ -195,7 +195,7 @@ class PreviewSettingsPage extends StatelessWidget {
           title: '关于',
           rows: [
             PreviewRow(
-              label: '关于 AstrBot Mobile',
+              label: '关于 Astrbot',
               onTap: () => openDemoAbout(context, settings),
             ),
           ],

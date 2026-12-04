@@ -102,7 +102,7 @@ class AboutScreen extends StatelessWidget {
       child: ListView(
         children: [
           const ListTile(
-            title: Text('AstrBot Mobile Manager'),
+            title: Text('Astrbot'),
             subtitle: Text('v0.1.0 · 非官方社区客户端\nAGPL-3.0-or-later'),
           ),
           for (final link in _links.entries)
@@ -124,7 +124,7 @@ class AboutScreen extends StatelessWidget {
             title: const Text('第三方软件许可'),
             onTap: () => showLicensePage(
               context: context,
-              applicationName: 'AstrBot Mobile Manager',
+              applicationName: 'Astrbot',
             ),
           ),
         ],
