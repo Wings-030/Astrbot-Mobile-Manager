@@ -2,15 +2,15 @@
 
 在现有 Flutter 项目内开发一套 iOS、Android 共用的 Cupertino 界面。用户打开概览，就能看到 AstrBot 是否正常运行、今天处理了多少消息、哪些服务需要关注。页面参照所附设计图和 Apple 健康 App，以大标题、活动摘要和服务分组组织内容。会话、管理、设置承担完整 WebUI 的其余操作。
 
-![概览页概念图，展示运行状态卡、消息与 Token 图表、服务列表和悬浮底部导航栏](screenshots/mobile-overview-concept.png)
+![概览页概念图，展示运行状态卡、消息与 Token 图表、服务列表和悬浮底部导航栏](../screenshots/mobile-overview-concept.png)
 
-本方案交付可离线运行的交互版本。页面从同一份模拟数据读取状态，编辑、启停、发送和恢复等操作只更新本次演示。正式版沿用现有 SSH、隧道和凭据存储，并通过相同的四标签外壳提供使用真实 API 的[原生界面](../README_zh.md#原生界面)。
+本方案交付可离线运行的交互版本。页面从同一份模拟数据读取状态，编辑、启停、发送和恢复等操作只更新本次演示。正式版沿用现有 SSH、隧道和凭据存储，并通过相同的四标签外壳提供使用真实 API 的[原生界面](../../README_zh.md#原生界面)。
 
 ## 一、工程入口与功能范围
 
-[现有启动入口](../lib/main.dart) 会创建连接存储，[应用首页](../lib/app.dart) 会恢复已保存的服务器并尝试连接。为此，新增 `lib/main_preview.dart` 作为独立 UI 的启动入口，执行 `flutter run -t lib/main_preview.dart` 即可进入概览。新入口直接创建 Cupertino 应用和内存数据，无需服务器、凭据或 WebView。模拟操作可跨标签生效，重启预览后恢复样例。
+[现有启动入口](../../lib/main.dart) 会创建连接存储，[应用首页](../../lib/app.dart) 会恢复已保存的服务器并尝试连接。为此，新增 `lib/main_preview.dart` 作为独立 UI 的启动入口，执行 `flutter run -t lib/main_preview.dart` 即可进入概览。新入口直接创建 Cupertino 应用和内存数据，无需服务器、凭据或 WebView。模拟操作可跨标签生效，重启预览后恢复样例。
 
-沿用项目的 Flutter 3.50.1、iOS 15+ 和 Android API 24+ 基线。新页面使用 `package:cupertino_ui/cupertino_ui.dart`。该包当前以间接依赖锁定在 1.1.7，实施时声明为直接依赖，并为两端打包 `cupertino_icons` 字体资源。现有页面继续使用其已声明的 `material_ui`。[项目依赖](../pubspec.yaml) · [Flutter 官方迁移说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
+沿用项目的 Flutter 3.50.1、iOS 15+ 和 Android API 24+ 基线。新页面使用 `package:cupertino_ui/cupertino_ui.dart`。该包当前以间接依赖锁定在 1.1.7，实施时声明为直接依赖，并为两端打包 `cupertino_icons` 字体资源。现有页面继续使用其已声明的 `material_ui`。[项目依赖](../../pubspec.yaml) · [Flutter 官方迁移说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
 
 ### 四个标签如何承接 WebUI
 

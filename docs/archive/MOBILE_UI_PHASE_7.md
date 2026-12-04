@@ -14,7 +14,7 @@
 | 消息和 Token 趋势 | Android 概览显示 1,284 条、82.6K Token，消息日累计 1,284 条、周累计 8,474 条。部件测试验证港区时段、选点和 Token 精确累计。 |
 | 服务计数与跳转 | Android 可打开服务列表，跨标签保留导航位置。部件测试验证插件启用后计数从 12 更新为 13。 |
 
-相关测试见 [overview_preview_test.dart](../test/overview_preview_test.dart) 和 [mobile_preview_test.dart](../test/mobile_preview_test.dart)。
+相关测试见 [overview_preview_test.dart](../../test/overview_preview_test.dart) 和 [mobile_preview_test.dart](../../test/mobile_preview_test.dart)。
 
 ### 会话
 
@@ -33,7 +33,7 @@
 | 消息插件卡片 | 部件测试打开卡片、执行操作并验证结果。 |
 | 聊天工作台 | 部件测试从样例工作台回填草稿。管理页也可选择会话打开工作台。 |
 
-相关测试见 [preview_chat_test.dart](../test/preview_chat_test.dart) 和 [preview_management_test.dart](../test/preview_management_test.dart)。
+相关测试见 [preview_chat_test.dart](../../test/preview_chat_test.dart) 和 [preview_management_test.dart](../../test/preview_management_test.dart)。
 
 ### 管理
 
@@ -71,7 +71,7 @@
 | 日志浏览、筛选和导出 | 部件测试验证日志查询和返回保留条件。页面按筛选结果生成导出文本。 |
 | Trace 和采集设置 | 部件测试从错误日志进入 Trace 并展开调用。数据测试验证关闭采集后未新增 Trace。 |
 
-相关测试见 [preview_management_test.dart](../test/preview_management_test.dart)。
+相关测试见 [preview_management_test.dart](../../test/preview_management_test.dart)。
 
 ### 设置
 
@@ -91,7 +91,7 @@
 | 更新与安装 Python 依赖 | 部件测试验证核心更新失败、重试并更新版本。页面也提供面板更新和样例依赖安装。 |
 | 重启和升级恢复 | 部件测试用样例令牌恢复。普通重启有独立确认和连接状态反馈。 |
 
-相关测试见 [preview_settings_test.dart](../test/preview_settings_test.dart) 和 [mobile_preview_test.dart](../test/mobile_preview_test.dart)。
+相关测试见 [preview_settings_test.dart](../../test/preview_settings_test.dart) 和 [mobile_preview_test.dart](../../test/mobile_preview_test.dart)。
 
 ### 路由别名和动态入口
 
