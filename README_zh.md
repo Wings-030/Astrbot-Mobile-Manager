@@ -55,6 +55,10 @@ WebView → 127.0.0.1:<手机本地端口> → SSH 本地端口转发 → AstrBo
 
 手动构建时，打开 **Actions → Mobile build and release → Run workflow**，选定分支，运行完成后从 **Artifacts** 下载两个安装包。
 
+只打包一个平台来试真实 API 时，在 **Actions** 运行 **Android Test Preview Build** 或 **iOS Test Preview Build**。对应产物为测试 APK 或未签名 IPA，安装后可在 SSH 连通时打开「实时概览」。
+
+离线界面演示使用 **Actions → UI Preview Build → Run workflow**，可选 Android、iOS 或双端，也可以本地执行 `flutter run -t lib/main_preview.dart`。预览启动即显示内置样例。
+
 推送 `v0.2.0` 这类版本标签后，双端均通过静态分析、测试和构建，工作流会创建该标签对应的 GitHub Release 并上传两个安装包。也可以用 `gh workflow run mobile-release.yml --ref v0.2.0` 为已有版本标签手动触发。
 
 ## 开发与构建

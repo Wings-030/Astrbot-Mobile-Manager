@@ -55,6 +55,10 @@ The dashboard destination uses HTTP over SSH. The phone-to-SSH-server leg is enc
 
 For a manual build, open **Actions → Mobile build and release → Run workflow**, select a branch, and download both packages under **Artifacts** after the run completes.
 
+To package a single platform for live API testing, run **Android Test Preview Build** or **iOS Test Preview Build** in Actions. The preview APK or unsigned IPA includes **实时概览** (Live overview).
+
+For the offline UI demo, run **Actions → UI Preview Build → Run workflow** and select Android, iOS, or both. For a local run, use `flutter run -t lib/main_preview.dart`. It starts with bundled sample data.
+
 Push a version tag such as `v0.2.0` to publish both packages in the tag's GitHub Release after both platforms pass analysis, tests, and builds. To dispatch the workflow manually for an existing version tag, run `gh workflow run mobile-release.yml --ref v0.2.0`.
 
 ## Build and test
