@@ -142,7 +142,7 @@ class LiveSettingsPage extends StatelessWidget {
           ),
           PreviewSection(
             title: '关于',
-            rows: [PreviewRow(label: 'Astrbot', value: '0.1.0')],
+            rows: [PreviewRow(label: 'Astrbot', value: '0.2.0')],
           ),
         ],
       );

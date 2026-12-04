@@ -103,7 +103,7 @@ class AboutScreen extends StatelessWidget {
         children: [
           const ListTile(
             title: Text('Astrbot'),
-            subtitle: Text('v0.1.0 · 非官方社区客户端\nAGPL-3.0-or-later'),
+            subtitle: Text('v0.2.0 · 非官方社区客户端\nAGPL-3.0-or-later'),
           ),
           for (final link in _links.entries)
             ListTile(
