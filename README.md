@@ -41,7 +41,7 @@ Appearance follows the system or switches between light and dark, with reduced t
 
 ### WebUI compatibility entry
 
-The original WebUI stays available inside the same shell for attachments, live voice, dynamic plugin pages, and advanced configuration the native tabs do not cover yet. Both share the one SSH tunnel and are cleared together on disconnect.
+The original WebUI stays available inside the same shell for attachments, live voice, dynamic plugin pages, and advanced configuration the native tabs do not cover yet. Both use the same SSH tunnel. The embedded WebUI manages its own sign-in.
 
 ## Server requirements
 
@@ -57,7 +57,7 @@ The original WebUI stays available inside the same shell for attachments, live v
 4. Once connected you land in **概览** (Overview). Sign in with your dashboard account and enter the six-digit authenticator code when prompted. The app supports one saved connection.
 5. If a host key changes, verify the replacement independently. In **设置** (Settings), choose **重置主机指纹** (Reset host fingerprint), reconnect, and confirm the verified fingerprint.
 
-The dashboard token stays in memory for the current connection and is cleared when you disconnect, sign out, or close the app.
+Builds that include Phase 1 store the native dashboard token in encrypted storage. The app resumes a valid sign-in for the same instance after reconnecting or restarting. Use **设置 → 账号 → 退出登录** (Settings → Account → Sign out) to remove that instance’s saved native sign-in. [Phase 1 implementation](docs/architecture/PHASE_1.md) · [Privacy notice](PRIVACY.md)
 
 ## Tunnel and session
 
@@ -67,7 +67,7 @@ App → 127.0.0.1:<device port> → SSH local forwarding → AstrBot HTTP API / 
 
 An OS-assigned device port is used on the first connection. The listener is IPv4 loopback only. Each accepted connection gets a separate SSH direct-tcpip channel. HTTP, SSE and WebView traffic share the one SSH connection.
 
-Automatic reconnection keeps the local port. A manual disconnect or restart also tries to rebind the previous port. A different port or a changed destination can require signing in again. When foregrounded, the app checks the SSH session and reconnects as needed. OS suspension can interrupt an in-flight streaming reply.
+The app reuses the local port when available. The native sign-in follows the AstrBot instance across local port changes. A different instance uses its own saved credentials. On return to the foreground, the app checks the SSH and dashboard sessions and reconnects as needed. OS suspension can interrupt an in-flight streaming reply.
 
 The phone-to-SSH-server leg is encrypted. If AstrBot runs on another host, the connection from the SSH server to that destination follows that network's HTTP security.
 
@@ -101,9 +101,7 @@ flutter build ios --release --no-codesign
 python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-unsigned.ipa
 ```
 
-### Verification
-
-On Windows, `flutter analyze` and `flutter test` pass, including the SSH fixture plus API request and SSE stream parsing cases. The four screenshots come from an iOS device and cover the four main pages. Attachments, live voice and dynamic plugin pages still depend on the WebUI. The alpha does not cover every AstrBot API endpoint; unsupported actions go through the WebUI.
+### SSH integration tests
 
 `flutter test` skips the SSH fixture by default. To include it, install Paramiko 5.1.0 and set `ASTRBOT_SSH_TEST=1` before running the tests.
 

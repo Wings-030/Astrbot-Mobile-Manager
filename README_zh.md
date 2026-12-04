@@ -41,7 +41,7 @@ AstrBot Mobile Manager 是一个独立的非官方社区客户端，通过 SSH �
 
 ### WebUI 兼容入口
 
-原有 WebUI 作为兼容入口保留在同一个外壳里，遇到附件上传、实时语音、插件动态页面或尚未适配的高级配置时可以切过去继续用。两边共用同一条 SSH 隧道，断开连接时一并清理。
+原有 WebUI 作为兼容入口保留在同一个外壳里，遇到附件上传、实时语音、插件动态页面或尚未适配的高级配置时可以切过去继续用。两边共用同一条 SSH 隧道，WebUI 通过系统 WebView 管理自己的登录状态。
 
 ## 服务器要求
 
@@ -57,7 +57,7 @@ AstrBot Mobile Manager 是一个独立的非官方社区客户端，通过 SSH �
 4. 连接成功后进入 **概览** 并登录 AstrBot 面板账号，服务端启用双重验证时输入 6 位动态验证码。App 支持一份连接配置。
 5. 发现主机指纹变化时，先通过可信渠道确认新指纹。确认是服务器更换了密钥，再进入 **设置 → 重置主机指纹**，重新连接并确认。
 
-面板令牌只保存在当前连接的内存中，断开连接、退出账号或关闭 App 时清除。
+包含 Phase 1 的构建会将原生面板令牌保存在加密存储中。重连或重启 App 后，同一实例可以恢复仍有效的登录。通过 **设置 → 账号 → 退出登录** 可以清除该实例的原生登录凭据。[Phase 1 实施说明](docs/architecture/PHASE_1.md) · [隐私说明](PRIVACY.md)
 
 ## 隧道与会话
 
@@ -67,7 +67,7 @@ App → 127.0.0.1:<手机本地端口> → SSH 本地端口转发 → AstrBot HT
 
 首次连接由操作系统分配可用端口。App 仅监听 IPv4 回环地址，每个本地 TCP 连接使用独立的 SSH direct-tcpip 通道。HTTP、SSE 和 WebView 请求共用同一条 SSH 连接。
 
-自动重连时保留本地监听端口。手动断开或重启后也会优先复用之前的端口。如果端口被占用或更换了目标服务器，可能需要重新登录。App 回到前台时检查 SSH 会话，必要时恢复连接。系统挂起 App 时，正在进行的流式回复可能中断。
+App 优先复用可用的本地端口。本地端口变化时，原生登录仍跟随同一 AstrBot 实例。切换实例后使用该实例自己的登录凭据。App 回到前台时检查 SSH 和面板会话，必要时恢复连接。系统挂起 App 时，正在进行的流式回复可能中断。
 
 手机与 SSH 服务器之间的通信经过 SSH 加密。若 AstrBot 部署在另一台主机，SSH 服务器到该主机的最后一段遵循该网络的 HTTP 安全条件。
 
@@ -101,9 +101,7 @@ flutter build ios --release --no-codesign
 python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-unsigned.ipa
 ```
 
-### 验证状态
-
-Windows 上的 `flutter analyze` 与 `flutter test` 通过，包含 SSH 夹具与 API 请求、SSE 流解析的用例。四张截图来自 iOS 真机，覆盖四个主页面。附件上传、实时语音、插件动态页面仍依赖 WebUI。Alpha 版本尚未覆盖 AstrBot API 的全部端点，未适配的操作用 WebUI 完成。
+### SSH 集成测试
 
 默认 `flutter test` 跳过 SSH 集成测试。如需运行，先安装 Paramiko 5.1.0，并将环境变量 `ASTRBOT_SSH_TEST` 设为 `1`。
 

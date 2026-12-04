@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager · 架构重构与实施方案
 
-> 状态：待实施的技术设计与开发计划  
+> 状态：Phase 1 已完成代码实现，后续阶段按方案推进  
 > 日期：2026-12-04  
 > 项目：[Wings-030/Astrbot-Mobile-Manager](https://github.com/Wings-030/Astrbot-Mobile-Manager)  
 > 客户端参考基线：`b52a3ad6f3cb1dc63c22e5f7f0560bdbb4e8570a`  
@@ -212,13 +212,13 @@ Phase 1 只实施 SSH 通道及通用抽象；Phase 6 才正式接入直连模�
 
 认证状态与 SSH 连接、实际 Base URL、页面组件生命周期分离。使用 `flutter_secure_storage` 按稳定服务器 ID 和账号身份存储仍有效的 Dashboard Token、必要的认证元数据和 SSH 凭据；不为绕过 TOTP 或会话过期而明文存储 Dashboard 密码。SSH 凭据继续沿用现有安全存储策略。
 
-此前源码审查显示，`DashboardSession` 随 `LiveDashboard` 创建和销毁，而 `LiveDashboard` 的组件身份与访问地址有关，`AstrBotApi` 的 Token 仅在内存保存。这是 Issue #1 的主要根因。新架构应由独立会话服务持有认证，不因重建页面或本地端口变化直接清除 Token。
+Phase 1 由应用持有 `DashboardSession`，并由 `DashboardAuth` 持久化原生面板凭据。页面重建和本地转发端口变化时继续使用同一实例的凭据。冷启动后通过受保护的 `GET /api/v1/stats/version` 恢复有效会话。[Phase 1 实施记录](architecture/PHASE_1.md#原生登录与-webui)
 
 启动时读取对应实例的会话和非敏感缓存，连接可用后依据上游实际机制验证 Token。若服务端没有刷新令牌，则不自行发明刷新协议。过期、撤销、账号变化或 TOTP 要求重新认证时，进入明确的认证失效状态，提示用户完成登录；离线只读缓存仅在当前本地访问策略允许时显示。
 
 网络中断、连接超时、服务器暂时不可达不是认证失败，不应直接删除 Token。只有明确的认证失效、用户退出、删除实例或应当撤销会话的身份变化才清理对应凭据。HTTP 403 可能表示权限不足，不能一律等同于 Token 过期。
 
-对并发 401 采用单飞锁或 `QueuedInterceptor` 统一处理。绑定 Token generation，迟到的旧 Token 响应不得清除刚获得的新 Token。登录/TOTP 请求跳过普通认证拦截逻辑，避免等待自身造成死锁。认证恢复后只允许安全请求按策略重试，高风险操作不自动重放。
+每次认证请求绑定发起时的凭据。当前凭据收到第一个 401 时立即清除内存会话，并串行删除安全存储中的记录。其余旧响应失去对当前会话的修改权限。登录和 TOTP 请求走无 Bearer Token 的请求路径。通道恢复后，只有允许重试的安全读取可以重试。
 
 WebUI 兼容入口的浏览器 Cookie、LocalStorage 等会话机制按上游实际行为单独管理；不假定原生 SDK 的 Token 可以直接注入 WebUI，不将凭据泄露给不受信任页面。
 
@@ -522,7 +522,7 @@ API 覆盖清单、生成器配置或代码生成脚本可以作为必要工程�
 
 | 阶段 | 实施文档 |
 | --- | --- |
-| Phase 1 | [连接、认证与统一网络层](architecture/PHASE_1.md) |
+| Phase 1 | [连接、认证与统一网络层](architecture/PHASE_1.md)（代码已实现） |
 | Phase 2 | [完整 API SDK 与传输协议](architecture/PHASE_2.md) |
 | Phase 3 | [本地数据库、Repository 与同步基础](architecture/PHASE_3.md) |
 | Phase 4 | [全量真实业务接入与 UI 迁移](architecture/PHASE_4.md)（[4A](architecture/PHASE_4.md#phase-4a)、[4B](architecture/PHASE_4.md#phase-4b)、[4C](architecture/PHASE_4.md#phase-4c)、[4D](architecture/PHASE_4.md#phase-4d)） |
@@ -530,7 +530,7 @@ API 覆盖清单、生成器配置或代码生成脚本可以作为必要工程�
 | Phase 6 | [多连接方式与连接 UI 统一](architecture/PHASE_6.md) |
 | Phase 7 | [架构收尾与版本准备](architecture/PHASE_7.md) |
 
-新对话可直接发送「按 docs/architecture/PHASE_1.md 实施 Phase 1」。Phase 4 可指定单个批次，例如「按 docs/architecture/PHASE_4.md 实施 4A」。
+新对话可指定要实施的阶段及文档路径。Phase 4 可指定单个批次，例如「按 docs/architecture/PHASE_4.md 实施 4A」。
 
 <a id="phase-1"></a>
 
@@ -538,11 +538,11 @@ API 覆盖清单、生成器配置或代码生成脚本可以作为必要工程�
 
 **目标**：解除 SSH 通道、AstrBot 认证及 UI 生命周期之间的耦合，解决 Issue #1，建立可支撑完整 API SDK 的网络基础。
 
-**实施范围**：先阅读最新 main 中 SSH、连接配置、安全存储、应用生命周期、`DashboardSession`、`AstrBotApi` 和 WebUI 入口。抽象 Connection Manager，复用现有 SSH 本地转发及安全校验；实现稳定实例身份、通道 generation、自动重连和连接状态。建立 Auth Manager，依据上游实际登录、Token、TOTP 和失效机制恢复会话。引入 Dio 统一动态地址、认证注入、错误处理、连接池重置、取消及有限重试。允许使用临时兼容适配迁移当前调用路径，保证旧功能不被直接删除。
+连接层分别提供稳定实例 ID、当前回环地址和通道代次，沿用原有 SSH 转发、指纹校验和重连逻辑。原生面板的 Token 由应用级认证服务保存与恢复。现有业务请求和聊天流通过兼容层共用 Dio，通道换代时取消旧请求，并按策略有限重试读取。
 
-**范围边界**：实际连接方式仍只有现有 SSH；不提前建设 HTTPS、局域网、虚拟组网，不重做 UI，不在本阶段新增大量业务功能。只设计后续流式接口和 SDK 所需的通用网络边界。
+Phase 1 使用 SSH 通道，提供后续 SDK 和流式接口所需的网络边界。直连与连接界面统一归 Phase 6。
 
-**交付状态**：应用级连接及认证服务不依赖页面存活，本地端口变化不直接导致有效会话丢失，所有当前业务请求具备迁移至统一 Dio 网络层的入口，WebUI 兼容能力保留。
+源码入口与会话、重试规则见 [Phase 1 实施记录](architecture/PHASE_1.md)。
 
 <a id="phase-2"></a>
 
@@ -678,6 +678,6 @@ API 覆盖清单、生成器配置或代码生成脚本可以作为必要工程�
 
 实施顺序：Phase 1 连接与认证 → Phase 2 完整 SDK → Phase 3 数据层 → Phase 4 全量真实业务接入 → Phase 5 实时与同步 → Phase 6 多连接及连接 UI → Phase 7 收尾与发布准备。
 
-当前从 Phase 1 开始。Phase 2–4 必须作为同一重构周期内连续推进的完整 API 与业务迁移工程，不将局部功能覆盖视为最终成果。
+[Phase 1](architecture/PHASE_1.md) 已完成代码实现。Phase 2–4 作为同一重构周期内连续推进的完整 API 与业务迁移工程。
 
-本文件基于此前《AstrBot Mobile Manager：连接、API 与本地数据同步架构方案（修订版）》及已有仓库源码审查、Issue、归档操作和后续讨论重新编写。全量接入、阶段重新编号、延后直连、独立认证及无自动测试清单属于本次明确调整；更细的请求 generation、账号隔离、结果未知处理、消息关联和配置草稿限制属于新增设计建议。所有目录、字段、依赖组合及阶段交付状态均为设计目标，尚未实施或验证。本文件不代表已经完成 SDK 生成、代码修改、真实服务端联调或性能测试。
+本文件基于此前《AstrBot Mobile Manager：连接、API 与本地数据同步架构方案（修订版）》及已有仓库源码审查、Issue、归档操作和后续讨论重新编写。全量接入、阶段重新编号、延后直连、独立认证及无自动测试清单属于本次明确调整；更细的请求 generation、账号隔离、结果未知处理、消息关联和配置草稿限制属于新增设计建议。已实现阶段的源码入口和运行规则记录在对应阶段文档中，后续章节描述重构目标。

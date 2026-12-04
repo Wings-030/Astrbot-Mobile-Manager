@@ -22,6 +22,7 @@ The exact versions and hashes of the Dart packages are recorded in [pubspec.lock
 | Cupertino UI | BSD-3-Clause | [cupertino_ui](https://pub.dev/packages/cupertino_ui/versions/1.1.7/license) |
 | Cupertino Icons | MIT | [cupertino_icons](https://pub.dev/packages/cupertino_icons/versions/1.0.9/license) |
 | dartssh2 | MIT | [dartssh2](https://pub.dev/packages/dartssh2/versions/4.2.0/license) |
+| Dio | MIT | [dio](https://pub.dev/packages/dio/versions/5.11.1/license) |
 | flutter_secure_storage | BSD-3-Clause | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage/versions/11.2.0/license) |
 | file_selector | BSD-3-Clause | [file_selector](https://pub.dev/packages/file_selector/versions/1.1.0/license) |
 | shared_preferences | BSD-3-Clause | [shared_preferences](https://pub.dev/packages/shared_preferences/versions/2.5.6/license) |
