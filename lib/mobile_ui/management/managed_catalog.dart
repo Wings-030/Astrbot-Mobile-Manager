@@ -57,7 +57,8 @@ String? managedSummary(DemoManagementStore store, ManagedItem entry) =>
       ManagedKind.persona =>
         store.item(entry.field<int>('folder') ?? 0)?.name ?? '未分组',
       ManagedKind.agent => entry.field<String>('runtime'),
-      ManagedKind.knowledge => '${store.documents(entry.id).length} 份文档',
+      ManagedKind.knowledge ||
+      ManagedKind.alkaidCollection => '${store.documents(entry.id).length} 份文档',
       ManagedKind.job => entry.field<String>('schedule'),
       ManagedKind.plugin =>
         'v1.${entry.version - 1} · ${entry.origin ?? '样例插件'}',
@@ -275,7 +276,11 @@ class ManagedDetailPage extends StatelessWidget {
             rows: [
               ..._readFields(managedFields(entry.kind), entry.values),
               PreviewRow(
-                label: entry.kind == ManagedKind.skill ? '编辑 SKILL.md' : '编辑配置',
+                label: switch (entry.kind) {
+                  ManagedKind.skill => '编辑 SKILL.md',
+                  ManagedKind.alkaidCollection => '编辑集合名称',
+                  _ => '编辑配置',
+                },
                 onTap: store.connected
                     ? () => editManagedItem(
                         context,
@@ -288,7 +293,8 @@ class ManagedDetailPage extends StatelessWidget {
             ],
           ),
           ...switch (entry.kind) {
-            ManagedKind.knowledge => knowledgeSections(context, store, entry),
+            ManagedKind.knowledge || ManagedKind.alkaidCollection =>
+              knowledgeSections(context, store, entry),
             ManagedKind.plugin => pluginSections(context, store, entry),
             _ => [
               if (_hasActions(entry.kind))
@@ -528,6 +534,7 @@ class ManagedDetailPage extends StatelessWidget {
     final detail = switch (entry.kind) {
       ManagedKind.profile => '关联的会话映射和覆盖规则也会移除。',
       ManagedKind.knowledge => '库中的样例文档和导入任务也会移除。',
+      ManagedKind.alkaidCollection => '集合中的样例文档和导入任务也会移除。',
       ManagedKind.folder => '该文件夹中的人格会移到未分组。',
       _ => '将移除「${entry.name}」及其样例配置。',
     };

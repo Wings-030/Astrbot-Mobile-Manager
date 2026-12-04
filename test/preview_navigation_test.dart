@@ -156,6 +156,38 @@ void main() {
   });
 
   testWidgets(
+    'Landscape chat with large text and keyboard keeps send reachable',
+    (tester) async {
+      await _launch(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(800, 320);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, right: 24);
+      tester.view.padding = tester.view.viewPadding;
+      await tester.pumpAndSettle();
+      await _tab(tester, '会话');
+      final session = find.widgetWithText(PreviewRow, '每周资讯整理');
+      await tester.dragUntilVisible(
+        session.hitTestable(),
+        find.byType(CustomScrollView),
+        const Offset(0, -120),
+      );
+      await _open(tester, '每周资讯整理');
+      final input = find.byKey(const ValueKey('chat-draft'));
+      await tester.enterText(input, '第一行\n第二行\n第三行\n第四行');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 176);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(input.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('chat-send')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.byKey(_bar), findsNothing);
+    },
+  );
+
+  testWidgets(
     'Cupertino edge swipe pops the active detail and system transparency updates',
     (tester) async {
       final messenger = tester.binding.defaultBinaryMessenger;

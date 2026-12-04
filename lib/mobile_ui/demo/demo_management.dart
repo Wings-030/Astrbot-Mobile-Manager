@@ -721,8 +721,10 @@ class DemoManagementStore extends ChangeNotifier {
   }
 
   void startImport(int base, List<KnowledgeSample> samples, {String? url}) {
+    final kind = item(base)?.kind;
     if (!connected ||
-        item(base)?.kind != ManagedKind.knowledge ||
+        (kind != ManagedKind.knowledge &&
+            kind != ManagedKind.alkaidCollection) ||
         samples.isEmpty) {
       return;
     }
@@ -747,7 +749,8 @@ class DemoManagementStore extends ChangeNotifier {
         for (final sample in task.samples) {
           _addDocument(task.base, sample, url: task.url);
         }
-        _record('知识库', '${item(task.base)!.name} · 已完成样例导入');
+        final destination = item(task.base)!;
+        _record(destination.kind.title, '${destination.name} · 已完成样例导入');
       }
       notifyListeners();
     });

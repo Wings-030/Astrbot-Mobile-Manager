@@ -206,6 +206,10 @@ class _ChatPageState extends State<ChatPage> {
       final chrome = PreviewChrome.of(context);
       final surface = CupertinoColors.systemBackground.resolveFrom(context);
       final messages = session.messages;
+      final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+      final compactComposer =
+          keyboardInset > 0 &&
+          MediaQuery.sizeOf(context).height - keyboardInset < 240;
       return CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
         navigationBar: CupertinoNavigationBar(
@@ -226,48 +230,51 @@ class _ChatPageState extends State<ChatPage> {
           bottom: false,
           child: Column(
             children: [
-              ColoredBox(
-                color: surface,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            minimumSize: Size.square(PreviewStyle.targetSize),
-                            onPressed: _selectModel,
-                            child: Text(
-                              _store.effectiveModel(session),
-                              maxLines: 2,
+              if (!compactComposer)
+                ColoredBox(
+                  color: surface,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: CupertinoButton(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              minimumSize: Size.square(PreviewStyle.targetSize),
+                              onPressed: _selectModel,
+                              child: Text(
+                                _store.effectiveModel(session),
+                                maxLines: 2,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (_store.branches(_id).isNotEmpty)
+                        if (_store.branches(_id).isNotEmpty)
+                          ChatIconButton(
+                            label: '消息分支',
+                            icon: CupertinoIcons.arrow_branch,
+                            onPressed: _openBranches,
+                          ),
                         ChatIconButton(
-                          label: '消息分支',
-                          icon: CupertinoIcons.arrow_branch,
-                          onPressed: _openBranches,
+                          label: '聊天工作台',
+                          icon: CupertinoIcons.square_grid_2x2,
+                          onPressed: () =>
+                              openChatWorkbench(context, _store, _id),
                         ),
-                      ChatIconButton(
-                        label: '聊天工作台',
-                        icon: CupertinoIcons.square_grid_2x2,
-                        onPressed: () =>
-                            openChatWorkbench(context, _store, _id),
-                      ),
-                      ChatIconButton(
-                        label: '实时对话',
-                        icon: CupertinoIcons.waveform,
-                        onPressed: () => openDemoVoice(context, _store, _id),
-                      ),
-                    ],
+                        ChatIconButton(
+                          label: '实时对话',
+                          icon: CupertinoIcons.waveform,
+                          onPressed: () => openDemoVoice(context, _store, _id),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (session.nextReply != DemoReplyMode.normal)
+              if (!compactComposer && session.nextReply != DemoReplyMode.normal)
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: Text('下次回复 · ${session.nextReply.label}'),
@@ -320,8 +327,9 @@ class _ChatPageState extends State<ChatPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _replyBanner(session.replyStatus),
-                      if (session.attachment != null) _attachment(session),
+                      if (!compactComposer) _replyBanner(session.replyStatus),
+                      if (!compactComposer && session.attachment != null)
+                        _attachment(session),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -333,16 +341,27 @@ class _ChatPageState extends State<ChatPage> {
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 4),
-                              child: Semantics(
-                                label: '消息草稿',
-                                child: CupertinoTextField(
-                                  key: const ValueKey('chat-draft'),
-                                  controller: _draft,
-                                  placeholder: '输入消息',
-                                  minLines: 1,
-                                  maxLines: 4,
-                                  onChanged: (value) =>
-                                      _store.updateDraft(_id, value),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: compactComposer
+                                      ? PreviewStyle.targetSize + 4
+                                      : double.infinity,
+                                ),
+                                child: Semantics(
+                                  label: '消息草稿',
+                                  child: CupertinoTextField(
+                                    key: const ValueKey('chat-draft'),
+                                    controller: _draft,
+                                    placeholder: '输入消息',
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: compactComposer ? 4 : 7,
+                                    ),
+                                    minLines: 1,
+                                    maxLines: 4,
+                                    onChanged: (value) =>
+                                        _store.updateDraft(_id, value),
+                                  ),
                                 ),
                               ),
                             ),

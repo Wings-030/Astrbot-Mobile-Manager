@@ -13,6 +13,7 @@ enum ManagedKind {
   folder('人格文件夹', '文件夹'),
   agent('子代理', '子代理'),
   knowledge('知识库', '知识库'),
+  alkaidCollection('Alkaid 知识库样例', '集合'),
   job('计划任务', '任务'),
   plugin('已安装插件', '插件'),
   marketSource('市场源', '市场源'),
@@ -417,7 +418,7 @@ List<ManagedField> managedFields(ManagedKind kind) => [
         initial: '<article>{{text}}</article>',
       ),
     ],
-    ManagedKind.folder => const [],
+    ManagedKind.folder || ManagedKind.alkaidCollection => const [],
   },
 ];
 

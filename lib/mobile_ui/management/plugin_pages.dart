@@ -381,9 +381,12 @@ Future<void> openPluginViews(
                   onTap: () => _openStandalone(context, store, defaultView.id),
                 ),
               PreviewRow(
-                label: '知识库文档',
-                onTap: () =>
-                    openManagedCatalog(context, store, ManagedKind.knowledge),
+                label: ManagedKind.alkaidCollection.title,
+                onTap: () => openManagedCatalog(
+                  context,
+                  store,
+                  ManagedKind.alkaidCollection,
+                ),
               ),
             ],
           ),

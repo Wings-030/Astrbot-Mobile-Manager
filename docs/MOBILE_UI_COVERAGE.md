@@ -2,7 +2,7 @@
 
 上游固定在 [AstrBot f37e158](https://github.com/AstrBotDevs/AstrBot/tree/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce)。按用户操作合并 [OpenAPI](https://github.com/AstrBotDevs/AstrBot/blob/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce/openspec/openapi-v1.yaml) 的 249 个路径、334 项操作，对照 [WebUI 路由](https://github.com/AstrBotDevs/AstrBot/blob/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce/dashboard/src/router/MainRoutes.ts) 和 [客户端封装](https://github.com/AstrBotDevs/AstrBot/blob/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce/dashboard/src/api/v1.ts)。主表里的 HTTP 路径都相对于 `/api/v1`。WebSocket 握手按规范里的 GET 计入，具体传输方式在对应行说明。
 
-每项 HTTP 操作只在一个主流程列出，共用页面或调用在对应行交叉引用。Phase 2 验证四标签导航和材质，Phase 3–6 实现表内流程，Phase 7 逐项回归。这里的验收场景是后续执行用例。
+每项 HTTP 操作只在一个主流程列出，共用页面或调用在对应行交叉引用。Phase 2 验证四标签导航和材质，Phase 3–6 实现表内流程。各验收场景的执行结果见 [Phase 7 回归记录](MOBILE_UI_PHASE_7.md)。
 
 ## 概览 · Phase 3
 
@@ -117,7 +117,7 @@
 | 消息卡片操作和恢复交互状态 | 会话 → 消息 → 插件卡片 | /chat/views/{view_id}、actions、interaction ID；宿主桥接聊天动作及结果流 | 用内置卡片更新字段并追加两段反馈 | 打开 → 执行 → 再打开，保留样例结果 | 4 |
 | 常驻或从消息／工具打开工作台 | 会话 → 工作台；消息中的工具结果 | /chat/workbench/views；插件 ID 与 view name，支持回填、发送及视图本地偏好 | 打开内置视图，回填草稿、返回聊天 | 关闭视图后能看到草稿；切换后恢复视图样例偏好 | 4 |
 | 启动侧栏生成的插件页面 | 管理 → 扩展 → 插件视图 | 插件声明的视图；令牌资产；Bridge 主题、上下文、API 请求、上传、下载及 SSE | 提供内置视图、静态资源和脚本化 SSE | 选择视图后能加载资源、执行动作、返回和切换主题 | 5 |
-| 使用旧 Alkaid 知识库 | 管理 → 扩展 → 插件视图 → Alkaid 样例 | /alkaid/knowledge-base；/plugins/extensions/alkaid/kb 下的 collections、create_collection、collection/add_file、collection/search、collection/delete | 内置插件页模拟集合和文档，保留旧路由对应入口 | 创建集合 → 导入样例文档 → 查询 → 删除集合 | 5 |
+| 使用旧 Alkaid 知识库 | 管理 → 扩展 → 插件视图 → Alkaid 知识库样例 | /alkaid/knowledge-base；/plugins/extensions/alkaid/kb 下的 collections、create_collection、collection/add_file、collection/search、collection/delete | 内置插件页使用独立的样例集合和文档，复用知识库的导入与检索组件 | 创建集合 → 导入样例文档 → 查询 → 删除集合 | 5、7 |
 | 断线恢复、消息分段和工具调用 | 会话 → 聊天与分支 → 回复 | 流式 HTTP／统一 WS；消息增量、工具调用、终止、续接游标 | 模拟时钟推进脚本，收集同一 run 的事件 | 部分回复后停止；重试并打开工具结果；续接无重复 | 4 |
 | 文本输入、草稿、文件操作和搜索 | 会话 → 聊天／工作区／历史 | 客户端草稿和筛选；文件预览、取消下载／上传；移动端不需要独立聊天窗口 | 切页保留草稿，以内置文件模拟上传进度和预览 | 键盘出现时发送按钮可用，切标签回来内容一致 | 4 |
 | 实时查看日志和 Trace | 管理 → 运行记录 | SSE 历史接力、实时事件、Trace 到达与详情查询 | 用同一批内置事件驱动日志和 Trace | 一次事件同时出现在筛选日志和关联 Trace，详情展开正确 | 5 |

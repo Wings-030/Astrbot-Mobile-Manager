@@ -51,6 +51,35 @@ Finder _switch(String text) => find.descendant(
 );
 
 void main() {
+  testWidgets(
+    'Alkaid collections can import, search and delete independently',
+    (tester) async {
+      await _launch(tester);
+      await _tap(tester, _row('插件视图'));
+      await _tap(tester, _row('Alkaid 知识库样例'));
+      expect(_row('项目资料库'), findsNothing);
+
+      await _tap(tester, _row('新建集合'));
+      await tester.enterText(_field('name'), '演示集合');
+      await _tap(tester, find.text('保存'));
+      await _tap(tester, _row('导入文档'));
+      await _tap(tester, _choice('选择样例文件'));
+      await _tap(tester, _choice('会议纪要.txt'));
+      await tester.pump(DemoManagementStore.importInterval * 4);
+      await tester.pumpAndSettle();
+      expect(_row('会议纪要.txt'), findsOneWidget);
+
+      await _tap(tester, _row('检索'));
+      await tester.enterText(find.byType(CupertinoSearchTextField), '周报将在');
+      await tester.pumpAndSettle();
+      expect(_row('会议纪要.txt'), findsOneWidget);
+      await _back(tester);
+      await _tap(tester, _row('删除集合'));
+      await _tap(tester, find.widgetWithText(CupertinoDialogAction, '删除'));
+      expect(_row('暂无集合'), findsOneWidget);
+    },
+  );
+
   test('Management changes update overview, activity replay and session dependencies', () {
     final store = DemoStore();
     addTearDown(store.dispose);
