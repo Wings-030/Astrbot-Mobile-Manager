@@ -31,6 +31,13 @@
 
 迁移聊天、流式回复、停止生成、历史、会话分组、项目及工作区、文件和附件。接入上游支持且适用于移动端的实时多媒体、统一聊天及 IM 能力。处理分页、上传下载、消息状态及基本的去重和恢复。
 
+#### 4B 实施记录 · 2026-12-05
+
+- 原生 WebChat 通过 [会话 Repository](../../lib/data/conversations/live_chat_repository.dart) 和 [聊天控制器](../../lib/data/conversations/live_chat_controller.dart) 支持历史分页、流式回复、停止主会话生成、编辑后继续生成、重试和引用分支。发送结果未知时保留待确认内容，可核对服务器或放回输入框。已有生成从服务端 `active_runs` 和 `run_snapshot` 恢复，已结束的生成以历史记录为准。Demo 和 Live 共用消息列表、气泡和交互控件，Demo 样例与 Live 数据仍由各自的数据源提供。上游停止接口只接受主会话 ID，分支可停止本机接收。 [上游聊天服务](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/astrbot/dashboard/services/chat_service.py)
+- 历史会话支持搜索、按平台筛选、分页、重命名、文本编辑、单项和批量删除、JSONL 导出。项目支持新建、修改工作区、归档会话及浏览和下载工作区文件。会话分组支持成员操作和会话覆盖规则。附件支持直接上传、分片上传与状态检查、取消、下载、图片预览、语音播放和音频文件转写。视频使用原生文件下载。实时通信页通过 Dashboard WebSocket 接入手动麦克风录音与语音回复、统一文本聊天，并可向已知平台会话发送经确认的消息。 [官方会话 API](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/api/v1.ts) · [实时语音服务](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/astrbot/dashboard/services/live_chat_service.py)
+- [Drift v2](../../drift_schemas/drift_schema_v2.json) 支持从 v1 加入加密会话页缓存，按实例和账户隔离。缓存覆盖最近会话列表及有界的聊天历史页，读取期为七天。密钥使用平台安全存储，快照按 AES-GCM 加密。退出时删除密钥和实例缓存，重连所需草稿与未确认消息保留在会话内存中。附件正文、文件访问令牌和实时语音不写入该缓存。
+- [覆盖清单](api/coverage.json) 的 67 项 4B 规范操作中，60 项具有正式原生业务入口。5 项插件自定义 HTML 和脚本接口走官方 WebUI，一项为 Developer API Key 专用 WebSocket，一项为附件内容别名。源码和覆盖清单已静态核对，Drift 代码及 Schema 已生成。Flutter 分析、测试执行、构建、真实 AstrBot 联调和双端麦克风体验待人工验收。
+
 <a id="phase-4c"></a>
 
 ### Phase 4C · 核心管理功能

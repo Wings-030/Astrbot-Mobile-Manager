@@ -59,7 +59,10 @@ class _LiveDashboardState extends State<LiveDashboard> {
         (
           label: '会话',
           icon: CupertinoIcons.chat_bubble_2,
-          builder: (_) => LiveConversationsPage(session: _session),
+          builder: (_) => LiveConversationsPage(
+            session: _session,
+            onOpenWebUi: widget.onOpenWebUi,
+          ),
         ),
         (
           label: '管理',

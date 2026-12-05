@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
@@ -36,7 +37,19 @@ class ResourceSnapshots extends Table {
   };
 }
 
-@DriftDatabase(tables: [ResourceSnapshots])
+class ChatCachePages extends Table {
+  TextColumn get instanceId => text()();
+  TextColumn get accountId => text()();
+  TextColumn get subject => text()();
+  IntColumn get page => integer()();
+  BlobColumn get payload => blob()();
+  IntColumn get syncedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {instanceId, accountId, subject, page};
+}
+
+@DriftDatabase(tables: [ResourceSnapshots, ChatCachePages])
 class DashboardDatabase extends _$DashboardDatabase {
   DashboardDatabase(super.executor);
 
@@ -51,11 +64,84 @@ class DashboardDatabase extends _$DashboardDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (migrator) => migrator.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) => migrator.createAll(),
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(chatCachePages);
+    },
+  );
+
+  Future<ChatCachePage?> readChatPage(
+    AccountScope scope,
+    String subject,
+    int page,
+  ) =>
+      (select(chatCachePages)..where(
+            (row) =>
+                row.instanceId.equals(scope.instanceId) &
+                row.accountId.equals(scope.accountId) &
+                row.subject.equals(subject) &
+                row.page.equals(page) &
+                row.syncedAtMs.isBiggerOrEqualValue(_chatCutoff),
+          ))
+          .getSingleOrNull();
+
+  Future<void> saveChatPage(
+    AccountScope scope,
+    String subject,
+    int page,
+    Uint8List payload,
+    bool Function() isCurrent,
+  ) async {
+    try {
+      await transaction(() async {
+        if (!isCurrent()) return;
+        await into(chatCachePages).insertOnConflictUpdate(
+          ChatCachePagesCompanion.insert(
+            instanceId: scope.instanceId,
+            accountId: scope.accountId,
+            subject: subject,
+            page: page,
+            payload: payload,
+            syncedAtMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+        await customUpdate(
+          '''
+          DELETE FROM chat_cache_pages WHERE synced_at_ms < ? OR rowid IN (
+            SELECT rowid FROM chat_cache_pages WHERE instance_id = ? AND account_id = ?
+            ORDER BY synced_at_ms DESC, rowid DESC LIMIT -1 OFFSET 64
+          )
+        ''',
+          variables: [
+            Variable(_chatCutoff),
+            Variable(scope.instanceId),
+            Variable(scope.accountId),
+          ],
+          updates: {chatCachePages},
+        );
+        if (!isCurrent()) throw const _InvalidatedSnapshot();
+      });
+    } on _InvalidatedSnapshot {
+      // Discard the transaction if the credential or channel changed during the write.
+    }
+  }
+
+  Future<void> clearChatSubject(AccountScope scope, String subject) async {
+    await (delete(chatCachePages)..where(
+          (row) =>
+              row.instanceId.equals(scope.instanceId) &
+              row.accountId.equals(scope.accountId) &
+              row.subject.equals(subject),
+        ))
+        .go();
+  }
+
+  static int get _chatCutoff =>
+      DateTime.now().subtract(const Duration(days: 7)).millisecondsSinceEpoch;
 
   Expression<bool> _forAccount(ResourceSnapshots table, AccountScope scope) =>
       table.instanceId.equals(scope.instanceId) &
@@ -117,17 +203,26 @@ class DashboardDatabase extends _$DashboardDatabase {
     }
   }
 
-  Future<void> clearAccount(AccountScope scope) async {
+  Future<void> clearAccount(AccountScope scope) => transaction(() async {
     await (delete(
       resourceSnapshots,
     )..where((table) => _forAccount(table, scope))).go();
-  }
+    await (delete(chatCachePages)..where(
+          (row) =>
+              row.instanceId.equals(scope.instanceId) &
+              row.accountId.equals(scope.accountId),
+        ))
+        .go();
+  });
 
-  Future<void> clearInstance(String instanceId) async {
+  Future<void> clearInstance(String instanceId) => transaction(() async {
     await (delete(
       resourceSnapshots,
-    )..where((table) => table.instanceId.equals(instanceId))).go();
-  }
+    )..where((row) => row.instanceId.equals(instanceId))).go();
+    await (delete(
+      chatCachePages,
+    )..where((row) => row.instanceId.equals(instanceId))).go();
+  });
 }
 
 class _InvalidatedSnapshot implements Exception {

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +35,8 @@ class ConnectionStore {
 
   String _dashboardKey(String instanceId) =>
       'dashboard.session.${base64Url.encode(utf8.encode(instanceId))}';
+
+  String _chatKey(String instanceId) => '${_dashboardKey(instanceId)}.chat-key';
 
   // Order reads, writes and deletes even when a session is replaced while an
   // operation is pending. Each instance has one active dashboard account.
@@ -89,9 +93,32 @@ class ConnectionStore {
   );
 
   Future<void> deleteDashboardCredential(String instanceId) =>
-      _withDashboardStorage(
-        () => secureStorage.delete(key: _dashboardKey(instanceId)),
-      );
+      _withDashboardStorage(() async {
+        await secureStorage.delete(key: _dashboardKey(instanceId));
+        await secureStorage.delete(key: _chatKey(instanceId));
+      });
+
+  Future<Uint8List?> chatCacheKey(
+    String instanceId,
+    bool Function() current, {
+    required bool create,
+  }) => _withDashboardStorage(() async {
+    if (!current()) return null;
+    final key = _chatKey(instanceId);
+    final stored = await secureStorage.read(key: key);
+    if (!current()) return null;
+    if (stored != null) {
+      final bytes = base64Decode(stored);
+      return bytes.length == 32 ? bytes : null;
+    }
+    if (!create) return null;
+    final random = Random.secure();
+    final bytes = Uint8List.fromList(
+      List.generate(32, (_) => random.nextInt(256)),
+    );
+    await secureStorage.write(key: key, value: base64Encode(bytes));
+    return current() ? bytes : null;
+  });
 
   Future<ConnectionProfile?> readProfile() async {
     final raw = await preferences.getString(profileKey);

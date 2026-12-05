@@ -28,6 +28,9 @@ The exact versions and hashes of the Dart packages are recorded in [pubspec.lock
 | dartssh2 | MIT | [dartssh2](https://pub.dev/packages/dartssh2/versions/4.2.0/license) |
 | Dio | MIT | [dio](https://pub.dev/packages/dio/versions/5.11.1/license) |
 | crypto | BSD-3-Clause | [Dart crypto](https://pub.dev/packages/crypto/versions/3.0.8/license) |
+| Pointy Castle | MIT | [pointycastle](https://pub.dev/packages/pointycastle/versions/4.0.0/license) |
+| Record | BSD-3-Clause | [record](https://pub.dev/packages/record/versions/7.2.0/license) |
+| Audioplayers | MIT | [audioplayers](https://pub.dev/packages/audioplayers/versions/6.8.1/license) |
 | flutter_secure_storage | BSD-3-Clause | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage/versions/11.2.0/license) |
 | file_selector | BSD-3-Clause | [file_selector](https://pub.dev/packages/file_selector/versions/1.1.0/license) |
 | shared_preferences | BSD-3-Clause | [shared_preferences](https://pub.dev/packages/shared_preferences/versions/2.5.6/license) |

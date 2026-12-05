@@ -55,8 +55,9 @@ Future<T?> chatOptions<T extends Object>(
 Future<bool> confirmChatDelete(
   BuildContext context,
   String title,
-  String message,
-) async =>
+  String message, {
+  String confirmLabel = '删除',
+}) async =>
     await showCupertinoDialog<bool>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
@@ -70,7 +71,7 @@ Future<bool> confirmChatDelete(
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            child: Text(confirmLabel),
           ),
         ],
       ),

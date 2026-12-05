@@ -48,6 +48,20 @@ class AstrBotApi {
 
   AstrBotSdk get sdk => _auth.sdk;
 
+  AstrBotSdk get verifiedSdk {
+    if (!_auth.verifiedOnChannel) {
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    }
+    final channel = _network.requireChannel(_auth.instanceId);
+    final authorization = _auth.authorization;
+    return AstrBotSdk(
+      _network,
+      _auth.instanceId,
+      channel: channel,
+      authorization: () => authorization,
+    );
+  }
+
   Future<GetVersionData> readVersion() => _auth.readVersion();
 
   Future<AstrBotOverview> fetchOverview() async {

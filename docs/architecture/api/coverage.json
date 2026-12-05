@@ -457,15 +457,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:75"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/chat/projects/{project_id}": {
@@ -525,15 +529,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:69"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/chat/sessions/{session_id}": {
@@ -588,9 +596,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:244"
+        "lib/data/conversations/live_chat_repository.dart:88"
       ],
       "limitations": null,
       "verification": {
@@ -660,15 +668,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:86"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/config-profiles/{config_id}": {
@@ -859,15 +871,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:210"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/cron/jobs/{job_id}": {
@@ -990,15 +1006,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:135"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/knowledge-bases/{kb_id}": {
@@ -2460,15 +2480,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:280"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/skills/by-name": {
@@ -5276,7 +5300,7 @@
         "aliasOf": "GET /api/v1/stats/start-time"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:83"
+        "lib/core/api/astrbot_api.dart:97"
       ],
       "applicability": {
         "status": "alias",
@@ -5350,7 +5374,7 @@
         "aliasOf": "GET /api/v1/stats/version"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:51",
+        "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
         "lib/mobile_ui/settings/live_settings_page.dart:203"
@@ -6532,7 +6556,7 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:85"
+        "lib/core/api/astrbot_api.dart:99"
       ],
       "limitations": null,
       "verification": {
@@ -6788,15 +6812,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:338"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/projects": {
@@ -6847,9 +6875,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:196"
+        "lib/data/conversations/chat_records_repository.dart:40"
       ],
       "limitations": null,
       "verification": {
@@ -6858,7 +6886,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart"
+        "lib/mobile_ui/conversations/live_chat_records.dart"
       ],
       "contractCorrection": null
     },
@@ -6919,15 +6947,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:43"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/projects/{project_id}/sessions": {
@@ -6987,9 +7019,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:52"
+        "lib/data/conversations/live_chat_repository.dart:37"
       ],
       "limitations": null,
       "verification": {
@@ -7076,9 +7108,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_records.dart:104"
+        "lib/data/conversations/chat_records_repository.dart:114"
       ],
       "limitations": null,
       "verification": {
@@ -7173,15 +7205,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:160"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/projects/{project_id}/workspace/files": {
@@ -7259,9 +7295,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_records.dart:87"
+        "lib/data/conversations/chat_records_repository.dart:91"
       ],
       "limitations": null,
       "verification": {
@@ -7331,15 +7367,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
-      "limitations": "chat.py: resume_chat_run replays by run_id.",
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:309"
+      ],
+      "limitations": "从当前活跃生成的 run_snapshot 恢复并接收后续事件。已结束的生成通过历史消息确认。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": "chat.py: resume_chat_run replays by run_id."
     },
     "GET /api/v1/chat/sessions": {
@@ -7404,9 +7444,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:51"
+        "lib/data/conversations/live_chat_repository.dart:36"
       ],
       "limitations": null,
       "verification": {
@@ -7476,9 +7516,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:69"
+        "lib/data/conversations/live_chat_repository.dart:56"
       ],
       "limitations": null,
       "verification": {
@@ -7562,9 +7602,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:72"
+        "lib/data/conversations/live_chat_repository.dart:126"
       ],
       "limitations": null,
       "verification": {
@@ -7634,15 +7674,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:125"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/views/{view_id}": {
@@ -7713,20 +7757,22 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。"
       },
       "domain": "Chat",
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/views/{view_id}/actions/{interaction_id}": {
@@ -7806,20 +7852,22 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。"
       },
       "domain": "Chat",
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/workbench/views": {
@@ -7865,20 +7913,22 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。"
       },
       "domain": "Chat",
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversations_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/workbench/views/{plugin_name}/{view_name}": {
@@ -7944,20 +7994,22 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。"
       },
       "domain": "Chat",
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": "chat.py serves plugin view content and may return HTML.",
+      "limitations": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversations_page.dart"
+      ],
       "contractCorrection": "chat.py serves plugin view content and may return HTML."
     },
     "GET /api/v1/chat/ws": {
@@ -8027,7 +8079,7 @@
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": "open_api.py and open_api_service.py require a Developer API Key, supplied in X-API-Key by the SDK.",
+      "limitations": "Developer API Key 客户端入口，原生面板使用 Dashboard Bearer 或 Dashboard WebSocket 对应通道。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -8628,9 +8680,9 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:292"
+        "lib/data/conversations/chat_records_repository.dart:131"
       ],
       "limitations": null,
       "verification": {
@@ -8639,7 +8691,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart"
+        "lib/mobile_ui/conversations/live_chat_records.dart"
       ],
       "contractCorrection": null
     },
@@ -8691,15 +8743,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:159"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/conversations/{conversation_id}": {
@@ -8764,9 +8820,9 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_records.dart:27"
+        "lib/data/conversations/chat_records_repository.dart:171"
       ],
       "limitations": null,
       "verification": {
@@ -8986,15 +9042,20 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:149"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart",
+        "lib/mobile_ui/conversations/chat_media.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/files/tokens/{file_token}": {
@@ -9058,15 +9119,20 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
-      "limitations": "files.py: token is validated by get_token_file.",
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:151"
+      ],
+      "limitations": "仅识别当前实例附件的站内 Token 路径。Token 不写入聊天缓存。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart",
+        "lib/mobile_ui/conversations/chat_media.dart"
+      ],
       "contractCorrection": "files.py: token is validated by get_token_file."
     },
     "GET /api/v1/files/{attachment_id}": {
@@ -9123,7 +9189,7 @@
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": "files.py registers both paths on get_file and returns bytes.",
+      "limitations": "服务端别名，移动端使用 /files/{attachment_id}/content。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -9192,15 +9258,20 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:147"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart",
+        "lib/mobile_ui/conversations/chat_media.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/im/bots": {
@@ -9251,15 +9322,19 @@
       },
       "domain": "IM",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_communication_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_communication_repository.dart:21"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_communication_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases": {
@@ -9805,15 +9880,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
-      "limitations": "live_chat.py reads Dashboard JWT from token query parameter.",
+      "repository": "lib/data/conversations/chat_communication_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_communication_repository.dart:11"
+      ],
+      "limitations": "16 kHz 单声道 PCM16，麦克风手动开始和结束。原生播放服务端返回的可解码音频段。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_communication_page.dart"
+      ],
       "contractCorrection": "live_chat.py reads Dashboard JWT from token query parameter."
     },
     "GET /api/v1/logs/export": {
@@ -10596,7 +10675,7 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:87",
+        "lib/core/api/astrbot_api.dart:101",
         "lib/mobile_ui/management/live_management_page.dart:25",
         "lib/mobile_ui/management/live_management_page.dart:39"
       ],
@@ -13047,8 +13126,8 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:86",
-        "lib/mobile_ui/conversations/live_chat_page.dart:200",
+        "lib/core/api/astrbot_api.dart:100",
+        "lib/data/conversations/live_chat_repository.dart:328",
         "lib/mobile_ui/management/live_management_page.dart:21"
       ],
       "limitations": null,
@@ -13320,15 +13399,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:246"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/sessions/active-umos": {
@@ -13388,15 +13471,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:256"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/sessions/overrides": {
@@ -13467,15 +13554,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:309"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/sessions/rules": {
@@ -13540,15 +13631,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:289"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/sessions/senders": {
@@ -13633,15 +13728,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:304"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills": {
@@ -14506,9 +14605,9 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:81",
-        "lib/core/api/astrbot_api.dart:88",
-        "lib/core/api/astrbot_api.dart:165"
+        "lib/core/api/astrbot_api.dart:95",
+        "lib/core/api/astrbot_api.dart:102",
+        "lib/core/api/astrbot_api.dart:179"
       ],
       "limitations": "活动统计与 system、process 资源采样分开获取。离线保留对应时点的数字样本，无法采样的磁盘容量显示为空。",
       "verification": {
@@ -14649,8 +14748,8 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:84",
-        "lib/core/api/astrbot_api.dart:163"
+        "lib/core/api/astrbot_api.dart:98",
+        "lib/core/api/astrbot_api.dart:177"
       ],
       "limitations": null,
       "verification": {
@@ -14710,7 +14809,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:83"
+        "lib/core/api/astrbot_api.dart:97"
       ],
       "limitations": null,
       "verification": {
@@ -14859,7 +14958,7 @@
       "batch": "4A",
       "repository": null,
       "native": [
-        "lib/core/api/astrbot_api.dart:51",
+        "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
         "lib/mobile_ui/settings/live_settings_page.dart:203"
@@ -15703,15 +15802,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
-      "limitations": "live_chat.py reads Dashboard JWT from token query parameter and allows the client to select the chat type.",
+      "repository": "lib/data/conversations/chat_communication_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_communication_repository.dart:16"
+      ],
+      "limitations": "原生统一聊天入口使用站内 WebChat 会话和带请求 ID 的文本流，语音由专用实时语音入口承载。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_communication_page.dart"
+      ],
       "contractCorrection": "live_chat.py reads Dashboard JWT from token query parameter and allows the client to select the chat type."
     },
     "GET /api/v1/updates/check": {
@@ -16371,9 +16474,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:215"
+        "lib/data/conversations/chat_records_repository.dart:64"
       ],
       "limitations": null,
       "verification": {
@@ -16382,7 +16485,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart"
+        "lib/mobile_ui/conversations/live_chat_records.dart"
       ],
       "contractCorrection": null
     },
@@ -16447,9 +16550,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:234"
+        "lib/data/conversations/live_chat_repository.dart:72"
       ],
       "limitations": null,
       "verification": {
@@ -16531,15 +16634,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:212"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "PATCH /api/v1/commands/{command_id}": {
@@ -16767,15 +16874,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:201"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "PATCH /api/v1/cron/jobs/{job_id}": {
@@ -23801,10 +23912,10 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:195",
-        "lib/mobile_ui/conversations/live_chat_page.dart:135"
+        "lib/core/api/astrbot_api.dart:209",
+        "lib/data/conversations/live_chat_repository.dart:262"
       ],
       "limitations": "open_api.py: _build_streaming_chat_response sends SSE or a JSON error.",
       "verification": {
@@ -23874,9 +23985,9 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:213"
+        "lib/data/conversations/chat_records_repository.dart:62"
       ],
       "limitations": null,
       "verification": {
@@ -23885,7 +23996,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart"
+        "lib/mobile_ui/conversations/live_chat_records.dart"
       ],
       "contractCorrection": null
     },
@@ -23949,9 +24060,10 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart:78"
+        "lib/data/conversations/chat_records_repository.dart:77",
+        "lib/data/conversations/live_chat_repository.dart:60"
       ],
       "limitations": null,
       "verification": {
@@ -23960,7 +24072,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_conversations_page.dart"
+        "lib/mobile_ui/conversations/live_chat_page.dart"
       ],
       "contractCorrection": null
     },
@@ -24021,15 +24133,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:101"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversations_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/chat/sessions/{session_id}/messages/{message_id}/regenerate": {
@@ -24101,15 +24217,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:285"
+      ],
       "limitations": "chat.py: regenerate_chat_message delegates to _send_chat.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": "chat.py: regenerate_chat_message delegates to _send_chat."
     },
     "POST /api/v1/chat/sessions/{session_id}/stop": {
@@ -24164,11 +24284,11 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
+      "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:184"
+        "lib/data/conversations/live_chat_repository.dart:320"
       ],
-      "limitations": null,
+      "limitations": "官方停止接口只接受主 WebChat 会话 ID。分支 SSE 支持停止本机接收及重新打开分支读取进度。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -24236,15 +24356,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:194"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/chat/threads/{thread_id}/messages": {
@@ -24313,15 +24437,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/live_chat_repository.dart",
+      "native": [
+        "lib/data/conversations/live_chat_repository.dart:253"
+      ],
       "limitations": "chat.py: send_chat_thread_message delegates to _send_chat.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": "chat.py: send_chat_thread_message delegates to _send_chat."
     },
     "POST /api/v1/chat/transcriptions": {
@@ -24431,15 +24559,19 @@
       },
       "domain": "Chat",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:121"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/chat/views/{view_id}/actions": {
@@ -24519,20 +24651,22 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。"
       },
       "domain": "Chat",
       "batch": "4B",
       "repository": null,
       "native": [],
-      "limitations": "chat.py: new action streams SSE, previous interaction returns JSON.",
+      "limitations": "插件提供任意 HTML 和交互脚本，沿用官方 WebUI 的插件工作台及交互卡片渲染入口。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": "chat.py: new action streams SSE, previous interaction returns JSON."
     },
     "POST /api/v1/config-profiles": {
@@ -24662,15 +24796,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:219"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/conversations/export": {
@@ -24730,15 +24868,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:236"
+      ],
       "limitations": "conversations.py returns an attachment with its requested export format.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": "conversations.py returns an attachment with its requested export format."
     },
     "POST /api/v1/cron/jobs": {
@@ -25006,15 +25148,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:33"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/files/upload/abort": {
@@ -25074,15 +25220,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:100"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/files/upload/chunk": {
@@ -25142,15 +25292,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:67"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/files/upload/complete": {
@@ -25210,15 +25364,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:91"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/files/upload/init": {
@@ -25278,15 +25436,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:42"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/files/upload/status": {
@@ -25346,15 +25508,19 @@
       },
       "domain": "Files",
       "batch": "4B",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/conversations/chat_files_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_files_repository.dart:84"
+      ],
+      "limitations": "上传分片回执丢失时核对 received_chunks，已接收的分片继续上传，未确认的上传可取消及重新发起。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/im/message": {
@@ -25452,15 +25618,19 @@
       },
       "domain": "IM",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_communication_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_communication_repository.dart:29"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_communication_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/knowledge-bases": {
@@ -28250,15 +28420,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:266"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/sessions/rules": {
@@ -28318,15 +28492,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:316"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/sessions/rules/delete": {
@@ -28386,15 +28564,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:328"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills": {
@@ -30246,15 +30428,19 @@
       },
       "domain": "Conversations",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:189"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_chat_records.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/knowledge-bases/{kb_id}": {
@@ -31481,15 +31667,19 @@
       },
       "domain": "Sessions",
       "batch": "4B",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/conversations/chat_records_repository.dart",
+      "native": [
+        "lib/data/conversations/chat_records_repository.dart:271"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/conversations/live_conversation_groups.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/skills/file": {
@@ -34392,9 +34582,9 @@
     "specPaths": 250,
     "specOperations": 335,
     "sdkOperations": 335,
-    "nativeSpecOperations": 59,
-    "repositoryOperations": 9,
-    "uiRecordedOperations": 59,
+    "nativeSpecOperations": 103,
+    "repositoryOperations": 69,
+    "uiRecordedOperations": 108,
     "verifiedSpecOperations": 0,
     "legacyRoutes": 223,
     "otherRoutes": 4,

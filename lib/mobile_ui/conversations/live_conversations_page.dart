@@ -1,25 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:async';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../core/api/astrbot_api.dart';
+import '../../core/api/dashboard_protocol.dart';
+import '../../data/conversations/chat_models.dart';
 import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import 'chat_controls.dart';
 import 'live_chat_page.dart';
 import 'live_chat_records.dart';
-
-LiveChatSession? _sessionRecord(Map<String, dynamic> record) {
-  final id = dashboardLabel(record['session_id']);
-  if (id == null) return null;
-  return (
-    id: id,
-    title: dashboardLabel(record['display_name']) ?? '新会话',
-    platform: dashboardLabel(record['platform_id']),
-  );
-}
+import 'live_conversation_groups.dart';
+import 'live_communication_page.dart';
 
 class LiveConversationsPage extends StatefulWidget {
   const LiveConversationsPage({
@@ -27,333 +18,244 @@ class LiveConversationsPage extends StatefulWidget {
     required this.session,
     this.projectId,
     this.projectTitle,
+    this.onOpenWebUi,
   });
 
   final DashboardSession session;
   final String? projectId;
   final String? projectTitle;
+  final VoidCallback? onOpenWebUi;
 
   @override
   State<LiveConversationsPage> createState() => _LiveConversationsPageState();
 }
 
 class _LiveConversationsPageState extends State<LiveConversationsPage> {
-  Future<List<LiveChatSession>>? _items;
-  String _query = '';
-  bool _creating = false;
+  Future<List<ChatSessionSummary>>? _items;
+  String _search = '';
+  bool _busy = false;
+  final _selected = <String>{};
+  bool _selecting = false;
+  Object? _channel;
 
   DashboardSession get _session => widget.session;
 
-  Future<List<LiveChatSession>> _fetch() async {
-    final project = widget.projectId;
-    final sdk = _session.api.sdk;
-    final response = await (project == null
-        ? sdk.listChatSessions(platformId: 'webchat')
-        : sdk.listChatProjectSessions(projectId: project));
-    return [
-      for (final row in dashboardRecords(
-        response is Map ? response['items'] ?? response['sessions'] : response,
-      ))
-        ?_sessionRecord(row),
-    ];
+  @override
+  void initState() {
+    super.initState();
+    _session.addListener(_onConnection);
+    _channel = _session.verifiedChannel;
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_onConnection);
+    super.dispose();
+  }
+
+  void _onConnection() {
+    final channel = _session.verifiedChannel;
+    if (channel == _channel) return;
+    _channel = channel;
+    if (channel != null) _reload();
+  }
+
+  Future<List<ChatSessionSummary>> _fetch() async {
+    if (_session.verifiedChannel == null && widget.projectId == null) {
+      return await _session.chat.cachedSessions() ?? const [];
+    }
+    try {
+      return await _session.chat.sessions(projectId: widget.projectId);
+    } on AstrBotApiException catch (error) {
+      if (error.problem == AstrBotApiProblem.unavailable &&
+          widget.projectId == null) {
+        final cached = await _session.chat.cachedSessions();
+        if (cached != null) return cached;
+      }
+      rethrow;
+    }
   }
 
   void _reload() => setState(() => _items = _fetch());
 
-  Future<void> _create() async {
-    if (_creating || !_session.online) return;
-    setState(() => _creating = true);
+  Future<void> _create() => _operate(() async {
+    final entry = await _session.chat.createSession(
+      projectId: widget.projectId,
+    );
+    if (mounted) await _open(entry);
+  });
+
+  Future<void> _deleteSelected() => _operate(() async {
+    if (_selected.isEmpty) return;
+    final confirmed = await confirmChatDelete(
+      context,
+      '删除选中会话？',
+      '将删除 ${_selected.length} 项会话及其消息。',
+    );
+    if (!confirmed || !mounted) return;
+    final failed = await _session.chat.deleteSessions(_selected.toList());
+    if (mounted && failed > 0)
+      await dashboardMessage(context, '$failed 项会话未删除，请查看刷新后的列表。');
+    if (mounted)
+      setState(() {
+        _selected.clear();
+        _selecting = false;
+        _items = _fetch();
+      });
+  });
+
+  Future<void> _operate(Future<void> Function() action) async {
+    if (_busy || _session.verifiedChannel == null) return;
+    setState(() => _busy = true);
     try {
-      final record = _sessionRecord(
-        dashboardObject(
-          await _session.api.sdk.createChatSession(
-            options: const ApiCallOptions(retryOnReconnect: false),
-          ),
-        ),
-      );
-      if (record == null) {
-        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-      }
-      if (widget.projectId case final project?) {
-        await _session.api.sdk.addChatProjectSession(
-          projectId: project,
-          sessionId: record.id,
-        );
-      }
-      if (mounted) await _open(record);
+      await action();
     } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, dashboardError(error));
+      if (mounted) await dashboardMessage(context, error.problem.message);
     } finally {
-      if (mounted) setState(() => _creating = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_session.verifiedChannel != null) _reload();
+      }
     }
   }
 
-  Future<void> _open(LiveChatSession entry) async {
+  Future<void> _open(ChatSessionSummary entry) async {
     await pushPreviewPage(
       context,
       title: entry.title,
-      builder: (_) => LiveChatPage(session: _session, entry: entry),
+      builder: (_) => LiveChatPage(
+        session: _session,
+        entry: entry,
+        onOpenWebUi: widget.onOpenWebUi,
+      ),
     );
-    if (mounted && _session.authenticated) _reload();
+    if (mounted && _session.verifiedChannel != null) _reload();
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _session,
-    builder: (context, _) => _buildPage(context),
-  );
-
-  Widget _buildPage(BuildContext context) {
-    if (!_session.authenticated) {
-      return const DashboardSignInPrompt(title: '会话');
-    }
-    final title = widget.projectTitle ?? '会话';
-    return PreviewPage(
-      title: title,
-      trailing: ChatIconButton(
-        label: '新建会话',
-        icon: CupertinoIcons.square_pencil,
-        onPressed: _creating || !_session.online ? null : _create,
-      ),
-      sections: [
-        CupertinoSearchTextField(
-          placeholder: '搜索会话',
-          onChanged: (value) =>
-              setState(() => _query = value.trim().toLowerCase()),
+    builder: (context, _) {
+      if (!_session.authenticated)
+        return const DashboardSignInPrompt(title: '会话');
+      final online = _session.verifiedChannel != null;
+      final title = widget.projectTitle ?? '会话';
+      return PreviewPage(
+        title: title,
+        trailing: ChatIconButton(
+          label: '新建会话',
+          icon: CupertinoIcons.square_pencil,
+          onPressed: _busy || !online ? null : _create,
         ),
-        if (widget.projectId == null)
-          PreviewSection(
-            rows: [
-              PreviewRow(
-                label: '项目',
-                onTap: () => pushPreviewPage(
-                  context,
-                  title: '项目',
-                  builder: (_) => _LiveProjectsPage(_session),
-                ),
-              ),
-              PreviewRow(
-                label: '历史会话',
-                onTap: () => pushPreviewPage(
-                  context,
-                  title: '历史会话',
-                  builder: (_) => _LiveHistoryPage(_session),
-                ),
-              ),
-            ],
+        sections: [
+          CupertinoSearchTextField(
+            placeholder: '搜索会话',
+            onChanged: (value) =>
+                setState(() => _search = value.trim().toLowerCase()),
           ),
-        if (widget.projectId case final project?)
-          PreviewSection(
-            rows: [
-              PreviewRow(
-                label: '工作区文件',
-                onTap: () => openLiveWorkspace(context, _session, project),
-              ),
-            ],
-          ),
-        DashboardData(
-          future: _items ??= _fetch(),
-          onRetry: _reload,
-          builder: (context, entries) {
-            final matches = entries
-                .where((entry) => entry.title.toLowerCase().contains(_query))
-                .toList();
-            return PreviewSection(
-              title: '最近会话',
+          if (!online)
+            const PreviewSection(rows: [PreviewRow(label: '面板连接中断')]),
+          if (widget.projectId == null)
+            PreviewSection(
               rows: [
-                if (matches.isEmpty)
-                  PreviewRow(label: entries.isEmpty ? '暂无会话' : '没有匹配的会话'),
-                for (final entry in matches)
-                  PreviewRow(
-                    label: entry.title,
-                    detail: entry.platform,
-                    onTap: () => _open(entry),
-                  ),
-                PreviewRow(label: '刷新列表', onTap: _reload),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _LiveProjectsPage extends StatefulWidget {
-  const _LiveProjectsPage(this.session);
-
-  final DashboardSession session;
-
-  @override
-  State<_LiveProjectsPage> createState() => _LiveProjectsPageState();
-}
-
-class _LiveProjectsPageState extends State<_LiveProjectsPage> {
-  late Future<List<Map<String, dynamic>>> _projects = _fetch();
-  bool _busy = false;
-
-  Future<List<Map<String, dynamic>>> _fetch() async =>
-      dashboardRecords(await widget.session.api.sdk.listChatProjects());
-
-  void _reload() => setState(() => _projects = _fetch());
-
-  Future<void> _edit({String? id, String? title}) async {
-    if (_busy) return;
-    final input = await chatText(
-      context,
-      id == null ? '新建项目' : '重命名项目',
-      initial: title ?? '',
-    );
-    if (input == null || !mounted || _busy) return;
-    setState(() => _busy = true);
-    try {
-      final sdk = widget.session.api.sdk;
-      final body = ChatProjectRequest(title: input);
-      if (id == null) {
-        await sdk.createChatProject(body: body);
-      } else {
-        await sdk.updateChatProject(projectId: id, body: body);
-      }
-      if (mounted) _reload();
-    } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, dashboardError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _open(String id, String title) async {
-    final action = await chatOptions(context, title, {
-      'open': '打开项目',
-      'rename': '重命名',
-    });
-    if (!mounted) return;
-    switch (action) {
-      case 'open':
-        await pushPreviewPage(
-          context,
-          title: title,
-          builder: (_) => LiveConversationsPage(
-            session: widget.session,
-            projectId: id,
-            projectTitle: title,
-          ),
-        );
-      case 'rename':
-        await _edit(id: id, title: title);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '项目',
-    trailing: ChatIconButton(
-      label: '新建项目',
-      icon: CupertinoIcons.add,
-      onPressed: _busy ? null : _edit,
-    ),
-    sections: [
-      DashboardData(
-        future: _projects,
-        onRetry: _reload,
-        builder: (context, projects) => PreviewSection(
-          rows: [
-            if (projects.isEmpty) const PreviewRow(label: '暂无项目'),
-            for (final project in projects)
-              if (dashboardLabel(project['project_id']) case final id?)
                 PreviewRow(
-                  label: dashboardLabel(project['title']) ?? '未命名项目',
-                  onTap: () =>
-                      _open(id, dashboardLabel(project['title']) ?? '未命名项目'),
+                  label: '项目',
+                  onTap: online
+                      ? () => openLiveProjects(
+                          context,
+                          _session,
+                          onOpenWebUi: widget.onOpenWebUi,
+                        )
+                      : null,
                 ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-class _LiveHistoryPage extends StatefulWidget {
-  const _LiveHistoryPage(this.session);
-
-  final DashboardSession session;
-
-  @override
-  State<_LiveHistoryPage> createState() => _LiveHistoryPageState();
-}
-
-class _LiveHistoryPageState extends State<_LiveHistoryPage> {
-  late Future<List<Map<String, dynamic>>> _history = _fetch();
-  String _query = '';
-  int _page = 1;
-
-  Future<List<Map<String, dynamic>>> _fetch() async {
-    final response = dashboardObject(
-      await widget.session.api.sdk.listConversations(
-        page: _page,
-        pageSize: 25,
-        search: _query,
-        includeHistory: false,
-      ),
-    );
-    return dashboardRecords(
-      response['items'] ?? response['conversations'] ?? response['data'],
-    );
-  }
-
-  void _reload() => setState(() => _history = _fetch());
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '历史会话',
-    sections: [
-      CupertinoSearchTextField(
-        placeholder: '搜索标题或消息',
-        onSubmitted: (value) {
-          _query = value.trim();
-          _page = 1;
-          _reload();
-        },
-      ),
-      DashboardData(
-        future: _history,
-        onRetry: _reload,
-        builder: (context, entries) => PreviewSection(
-          rows: [
-            if (entries.isEmpty) const PreviewRow(label: '暂无记录'),
-            for (final entry in entries)
-              PreviewRow(
-                label:
-                    dashboardLabel(entry['title']) ??
-                    dashboardLabel(entry['display_name']) ??
-                    '未命名会话',
-                detail:
-                    dashboardLabel(entry['nickname']) ??
-                    dashboardLabel(entry['user_id']),
-                value:
-                    dashboardLabel(entry['platform_id']) ??
-                    dashboardLabel(entry['platform']),
-                onTap: () => openLiveHistory(context, widget.session, entry),
-              ),
-            if (_page > 1)
-              PreviewRow(
-                label: '上一页',
-                onTap: () {
-                  _page--;
-                  _reload();
-                },
-              ),
-            if (entries.length == 25)
-              PreviewRow(
-                label: '下一页',
-                onTap: () {
-                  _page++;
-                  _reload();
-                },
-              ),
-          ],
-        ),
-      ),
-    ],
+                PreviewRow(
+                  label: '历史会话',
+                  onTap: online
+                      ? () => openLiveHistoryList(context, _session)
+                      : null,
+                ),
+                PreviewRow(
+                  label: '会话分组',
+                  onTap: online
+                      ? () => openLiveConversationGroups(context, _session)
+                      : null,
+                ),
+                PreviewRow(
+                  label: '平台消息与实时通信',
+                  onTap: online
+                      ? () => openLiveCommunication(context, _session)
+                      : null,
+                ),
+                if (widget.onOpenWebUi != null)
+                  PreviewRow(
+                    label: '插件工作台（WebUI）',
+                    onTap: online ? widget.onOpenWebUi : null,
+                  ),
+              ],
+            ),
+          if (widget.projectId case final project?)
+            PreviewSection(
+              rows: [
+                PreviewRow(
+                  label: '工作区文件',
+                  onTap: online
+                      ? () => openLiveWorkspace(context, _session, project)
+                      : null,
+                ),
+              ],
+            ),
+          if (_items != null || online || widget.projectId == null)
+            DashboardData(
+              future: _items ??= _fetch(),
+              onRetry: _reload,
+              builder: (context, entries) {
+                final matches = entries
+                    .where(
+                      (entry) => entry.title.toLowerCase().contains(_search),
+                    )
+                    .toList();
+                return PreviewSection(
+                  title: '最近会话',
+                  rows: [
+                    if (entries.isNotEmpty && online)
+                      PreviewRow(
+                        label: _selecting ? '结束选择' : '批量选择',
+                        onTap: _busy
+                            ? null
+                            : () => setState(() {
+                                _selecting = !_selecting;
+                                _selected.clear();
+                              }),
+                      ),
+                    if (matches.isEmpty)
+                      PreviewRow(label: entries.isEmpty ? '暂无会话' : '没有匹配的会话'),
+                    for (final entry in matches)
+                      PreviewRow(
+                        label: entry.title,
+                        detail: entry.platform,
+                        selected: _selecting
+                            ? _selected.contains(entry.id)
+                            : null,
+                        onTap: _selecting
+                            ? () => setState(() {
+                                if (!_selected.add(entry.id))
+                                  _selected.remove(entry.id);
+                              })
+                            : () => _open(entry),
+                      ),
+                    if (_selecting && _selected.isNotEmpty)
+                      PreviewRow(
+                        label: '删除选中会话',
+                        value: '${_selected.length}',
+                        onTap: _busy || !online ? null : _deleteSelected,
+                      ),
+                    if (online) PreviewRow(label: '刷新列表', onTap: _reload),
+                  ],
+                );
+              },
+            ),
+        ],
+      );
+    },
   );
 }

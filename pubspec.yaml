@@ -11,6 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audioplayers: ^6.8.1
   crypto: ^3.0.8
   cupertino_icons: ^1.0.9
   cupertino_ui: ^1.1.7
@@ -26,6 +27,8 @@ dependencies:
   webview_flutter_wkwebview: ^3.27.2
   drift: 2.35.3
   path_provider: 2.1.6
+  pointycastle: ^4.0.0
+  record: ^7.2.0
 
 dev_dependencies:
   flutter_test:

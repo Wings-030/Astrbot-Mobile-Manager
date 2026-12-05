@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -7,6 +6,7 @@ import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../demo/demo_chat.dart';
 import 'chat_controls.dart';
+import 'chat_timeline.dart';
 import 'chat_extras.dart';
 
 Future<void> openChatSession(
@@ -280,40 +280,31 @@ class _ChatPageState extends State<ChatPage> {
                   child: Text('下次回复 · ${session.nextReply.label}'),
                 ),
               Expanded(
-                child: messages.isEmpty
-                    ? const Center(child: Text('发送一条消息开始会话'))
-                    : ListView.builder(
-                        controller: _scroll,
-                        reverse: true,
-                        padding: const EdgeInsets.all(16),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        itemCount: messages.length,
-                        itemBuilder: (context, index) {
-                          final message = messages[messages.length - 1 - index];
-                          return _MessageBubble(
-                            key: ValueKey(message.id),
-                            message: message,
-                            replyStatus: message.id == session.replyMessageId
-                                ? session.replyStatus
-                                : null,
-                            onOptions:
-                                session.parentId != null &&
-                                    session.hasActiveReply &&
-                                    message.attachment == null
-                                ? null
-                                : () => _messageOptions(session, message),
-                            onTool: () =>
-                                openChatTool(context, _store, _id, message.id),
-                            onPlugin: () => openChatPlugin(
-                              context,
-                              _store,
-                              _id,
-                              message.id,
-                            ),
-                          );
-                        },
-                      ),
+                child: ChatTimeline(
+                  controller: _scroll,
+                  messageCount: messages.length,
+                  empty: const Text('发送一条消息开始会话'),
+                  messageBuilder: (context, index) {
+                    final message = messages[index];
+                    return _MessageBubble(
+                      key: ValueKey(message.id),
+                      message: message,
+                      replyStatus: message.id == session.replyMessageId
+                          ? session.replyStatus
+                          : null,
+                      onOptions:
+                          session.parentId != null &&
+                              session.hasActiveReply &&
+                              message.attachment == null
+                          ? null
+                          : () => _messageOptions(session, message),
+                      onTool: () =>
+                          openChatTool(context, _store, _id, message.id),
+                      onPlugin: () =>
+                          openChatPlugin(context, _store, _id, message.id),
+                    );
+                  },
+                ),
               ),
               ColoredBox(
                 color: surface,
@@ -468,87 +459,39 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback onPlugin;
 
   @override
-  Widget build(BuildContext context) {
-    final accent = CupertinoTheme.of(context).primaryColor;
-    return Align(
-      alignment: message.fromUser
-          ? Alignment.centerRight
-          : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: math.min(580, MediaQuery.sizeOf(context).width * .86),
+  Widget build(BuildContext context) => ChatBubbleFrame(
+    fromUser: message.fromUser,
+    onOptions: onOptions,
+    showOptions: true,
+    children: [
+      if (message.text.isNotEmpty)
+        Text(message.text)
+      else if (message.attachment == null)
+        Text(switch ((message.fromUser, replyStatus)) {
+          (true, _) => '附件已移除',
+          (_, DemoReplyStatus.streaming) => '等待回复…',
+          (_, DemoReplyStatus.interrupted) => '等待重连续接',
+          _ => '暂无回复',
+        }),
+      if (message.attachment case final attachment?)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () =>
+              openChatDocument(context, attachment.name, attachment.content),
+          child: Text(attachment.name),
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: DecoratedBox(
-            decoration: message.fromUser
-                ? BoxDecoration(
-                    color: accent.withValues(alpha: .13),
-                    borderRadius: BorderRadius.circular(PreviewStyle.rowRadius),
-                  )
-                : PreviewStyle.cardDecoration(context),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 8, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          message.fromUser ? '我' : 'AstrBot',
-                          style: TextStyle(
-                            color: PreviewStyle.secondaryText(context),
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      ChatIconButton(
-                        label: '消息操作',
-                        icon: CupertinoIcons.ellipsis,
-                        onPressed: onOptions,
-                      ),
-                    ],
-                  ),
-                  if (message.text.isNotEmpty)
-                    Text(message.text)
-                  else if (message.attachment == null)
-                    Text(switch ((message.fromUser, replyStatus)) {
-                      (true, _) => '附件已移除',
-                      (_, DemoReplyStatus.streaming) => '等待回复…',
-                      (_, DemoReplyStatus.interrupted) => '等待重连续接',
-                      _ => '暂无回复',
-                    }),
-                  if (message.attachment != null)
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => openChatDocument(
-                        context,
-                        message.attachment!.name,
-                        message.attachment!.content,
-                      ),
-                      child: Text(message.attachment!.name),
-                    ),
-                  if (message.hasTool)
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: onTool,
-                      child: const Text('工具结果'),
-                    ),
-                  if (message.hasPlugin)
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: onPlugin,
-                      child: const Text('检查清单 · 插件卡片'),
-                    ),
-                ],
-              ),
-            ),
-          ),
+      if (message.hasTool)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: onTool,
+          child: const Text('工具结果'),
         ),
-      ),
-    );
-  }
+      if (message.hasPlugin)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: onPlugin,
+          child: const Text('检查清单 · 插件卡片'),
+        ),
+    ],
+  );
 }

@@ -6,6 +6,11 @@ import 'package:flutter/foundation.dart';
 import '../core/api/astrbot_api.dart';
 import '../core/api/dashboard_network.dart';
 import '../data/conversations/chat_drafts.dart';
+import '../data/conversations/chat_communication_repository.dart';
+import '../data/conversations/chat_files_repository.dart';
+import '../data/conversations/chat_private_cache.dart';
+import '../data/conversations/chat_records_repository.dart';
+import '../data/conversations/live_chat_repository.dart';
 import '../data/local/dashboard_database.dart';
 import '../data/overview/live_overview_repository.dart';
 import '../data/overview/overview_repository.dart';
@@ -21,6 +26,11 @@ class DashboardSession extends ChangeNotifier {
     this._database,
   ) : _auth = DashboardAuth(connection.store, network, profile.instanceId) {
     _api = AstrBotApi(network, _auth);
+    _chatCache = ChatPrivateCache(_database, connection.store);
+    chat = LiveChatRepository(() => api.verifiedSdk, _chatCache);
+    chatRecords = ChatRecordsRepository(() => api.verifiedSdk);
+    chatFiles = ChatFilesRepository(() => api.verifiedSdk);
+    chatCommunication = ChatCommunicationRepository(() => api.verifiedSdk);
     _overview = LiveOverviewRepository(_database, () => api.fetchOverview());
     _overview.addListener(notifyListeners);
     _auth.addListener(_changed);
@@ -34,6 +44,11 @@ class DashboardSession extends ChangeNotifier {
   final DashboardDatabase _database;
   late final AstrBotApi _api;
   late final LiveOverviewRepository _overview;
+  late final LiveChatRepository chat;
+  late final ChatPrivateCache _chatCache;
+  late final ChatRecordsRepository chatRecords;
+  late final ChatFilesRepository chatFiles;
+  late final ChatCommunicationRepository chatCommunication;
   final _drafts = ChatDrafts();
   AccountScope? _scope;
   bool _wasAuthenticated = false;
@@ -97,9 +112,11 @@ class DashboardSession extends ChangeNotifier {
         : accountScope(profile.instanceId, identity.username, identity.hostPin);
     if (_scope != scope || (_wasAuthenticated && !authenticated)) {
       _drafts.clear();
+      chat.clearPending();
       _selectedTab = 0;
     }
     _scope = scope;
+    _chatCache.bind(authenticated ? scope : null, verifiedChannel);
     _wasAuthenticated = authenticated;
     _overview.bind(
       scope,
@@ -148,6 +165,8 @@ class DashboardSession extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _drafts.clear();
+    chat.clearPending();
+    _chatCache.bind(null, null);
     connection.removeListener(_changed);
     _auth.removeListener(_changed);
     _auth.dispose();
