@@ -17,6 +17,8 @@ class PreviewTabs extends StatefulWidget {
     required this.glassMode,
     required this.reduceTransparency,
     required this.systemReduceTransparency,
+    this.initialTab = 0,
+    this.onTabSelected,
   });
 
   final List<PreviewTab> tabs;
@@ -24,6 +26,8 @@ class PreviewTabs extends StatefulWidget {
   final GlassMode glassMode;
   final bool reduceTransparency;
   final bool systemReduceTransparency;
+  final int initialTab;
+  final ValueChanged<int>? onTabSelected;
 
   static void select(BuildContext context, int index) =>
       context.findAncestorStateOfType<_PreviewTabsState>()!._select(index);
@@ -41,7 +45,7 @@ class _PreviewTabsState extends State<PreviewTabs> {
     widget.tabs.length,
     (_) => CupertinoApp.createCupertinoHeroController(),
   );
-  int _current = 0;
+  late int _current = widget.initialTab;
 
   void _select(int index) {
     if (index == _current) {
@@ -54,6 +58,7 @@ class _PreviewTabsState extends State<PreviewTabs> {
     FocusManager.instance.primaryFocus?.unfocus();
     PreviewStyle.selectionFeedback();
     setState(() => _current = index);
+    widget.onTabSelected?.call(index);
   }
 
   Widget _navigator(int index) {

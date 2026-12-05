@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/api/dashboard_network.dart';
 import 'core/ssh/ssh_connector.dart';
 import 'core/storage/connection_store.dart';
+import 'data/local/dashboard_database.dart';
 import 'mobile_ui/components/preview_style.dart';
 import 'mobile_ui/connected/live_dashboard.dart';
 import 'models/connection_profile.dart';
@@ -92,6 +93,7 @@ class _ManagerHome extends StatefulWidget {
 class _ManagerHomeState extends State<_ManagerHome> {
   late final ConnectionController _connection;
   late final DashboardNetwork _network;
+  final _database = DashboardDatabase.live();
   late final AppLifecycleListener _lifecycle;
   final _refresh = ValueNotifier(0);
   ConnectionProfile? _profile;
@@ -129,7 +131,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
       _dashboard?.dispose();
       _dashboard = profile == null
           ? null
-          : DashboardSession(_connection, _network, profile);
+          : DashboardSession(_connection, _network, profile, _database);
     }
     _profile = profile;
   }
@@ -161,6 +163,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
     final previous = _profile;
     if (previous != null && previous.instanceId != profile.instanceId) {
       await _disconnect();
+      await _dashboard?.signOut();
       await WebUiScreen.clearWebsiteData();
       await widget.store.forgetPort();
     }
@@ -229,7 +232,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
       final confirmed = erase
           ? await _confirm(
               '清除本机连接数据？',
-              '将删除 SSH 配置、凭据、已保存的主机指纹以及原生面板和 WebUI 登录数据。',
+              '将删除 SSH 配置、凭据、已保存的主机指纹、面板缓存以及原生面板和 WebUI 登录数据。',
             )
           : await _confirm('重置已保存的主机指纹？', '请先向服务器管理员核对新指纹。下次连接时将再次要求确认。');
       if (!confirmed || !mounted) return;
@@ -303,6 +306,20 @@ class _ManagerHomeState extends State<_ManagerHome> {
     return _connection.disconnect();
   }
 
+  void _openConnection() {
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => ListenableBuilder(
+            listenable: _connection,
+            builder: (_, _) =>
+                _connectionPage(_connection.phase == ConnectionPhase.connected),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _switchToWebUi(bool show) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
@@ -315,6 +332,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
   void dispose() {
     _lifecycle.dispose();
     _dashboard?.dispose();
+    unawaited(_database.close());
     _network.dispose();
     _connection.dispose();
     _refresh.dispose();
@@ -323,12 +341,19 @@ class _ManagerHomeState extends State<_ManagerHome> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _connection,
+    listenable: Listenable.merge([_connection, _dashboard]),
     builder: (context, _) {
       final connected = _connection.phase == ConnectionPhase.connected;
       final origin = _connection.uri;
       final dashboard = _dashboard;
-      if (origin == null || dashboard == null || _connection.hostKey != null) {
+      final showCachedDashboard =
+          _connection.phase != ConnectionPhase.idle &&
+          (dashboard?.overview != null ||
+              dashboard?.overviewRepository.state.cacheFailed == true ||
+              dashboard?.authenticated == true);
+      if ((origin == null && !showCachedDashboard) ||
+          dashboard == null ||
+          _connection.hostKey != null) {
         return _connectionPage(connected);
       }
       return IndexedStack(
@@ -345,6 +370,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   widget.onTheme(ThemeMode.values.byName(theme.name)),
               onOpenServer: _settings,
               onOpenWebUi: () => _switchToWebUi(true),
+              onOpenConnection: _openConnection,
             ),
           ),
           if (_webUiOpened)
@@ -420,7 +446,9 @@ class _ManagerHomeState extends State<_ManagerHome> {
             ),
           ),
         if (!connected)
-          ConnectionStatus(controller: _connection, onEdit: _edit),
+          ConnectionStatus(controller: _connection, onEdit: _edit)
+        else if (!showWebUi)
+          const Center(child: Text('SSH 已连接')),
       ],
     );
   }

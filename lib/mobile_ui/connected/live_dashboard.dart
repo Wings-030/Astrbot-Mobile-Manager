@@ -17,6 +17,7 @@ class LiveDashboard extends StatefulWidget {
     required this.onThemeSelected,
     required this.onOpenServer,
     required this.onOpenWebUi,
+    required this.onOpenConnection,
   });
 
   final DashboardSession session;
@@ -24,6 +25,7 @@ class LiveDashboard extends StatefulWidget {
   final ValueChanged<PreviewTheme> onThemeSelected;
   final VoidCallback onOpenServer;
   final VoidCallback onOpenWebUi;
+  final VoidCallback onOpenConnection;
 
   @override
   State<LiveDashboard> createState() => _LiveDashboardState();
@@ -39,6 +41,8 @@ class _LiveDashboardState extends State<LiveDashboard> {
     listenable: _session,
     builder: (context, _) => DashboardShell(
       navigationKey: ValueKey(_session.authenticated),
+      initialTab: _session.selectedTab,
+      onTabSelected: _session.selectTab,
       theme: widget.theme,
       glassMode: _glassMode,
       reduceTransparency: _reduceTransparency,
@@ -49,6 +53,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
           builder: (_) => LiveOverviewPage(
             session: _session,
             onOpenWebUi: widget.onOpenWebUi,
+            onOpenConnection: widget.onOpenConnection,
           ),
         ),
         (

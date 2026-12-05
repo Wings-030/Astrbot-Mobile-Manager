@@ -45,13 +45,19 @@ class _LiveChatPageState extends State<LiveChatPage> {
   @override
   void initState() {
     super.initState();
+    _draft.text = widget.session.readChatDraft(widget.entry.id);
+    _draft.addListener(_rememberDraft);
     unawaited(_load());
   }
+
+  void _rememberDraft() =>
+      widget.session.writeChatDraft(widget.entry.id, _draft.text);
 
   @override
   void dispose() {
     _streamCancellation?.cancel();
     unawaited(_stream?.cancel());
+    _draft.removeListener(_rememberDraft);
     _draft.dispose();
     _scroll.dispose();
     super.dispose();
@@ -238,6 +244,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
           await widget.session.api.sdk.deleteChatSession(
             sessionId: widget.entry.id,
           );
+          widget.session.writeChatDraft(widget.entry.id, '');
           if (mounted) Navigator.of(context).pop();
       }
     } on AstrBotApiException catch (error) {

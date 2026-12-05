@@ -274,9 +274,15 @@ void main() {
       expect(auth.authenticated, isTrue);
       auth.dispose();
       auth = DashboardAuth(store, network, profile.instanceId);
-      await auth.restore();
+      await store.writePin(profile.sshEndpoint, 'fixture-host-key');
+      await auth.restore(sshEndpoint: profile.sshEndpoint);
       expect(auth.authenticated, isFalse);
       expect(auth.hasSavedSession, isTrue);
+      expect(auth.cacheIdentity, (
+        username: 'panel',
+        hostPin: 'fixture-host-key',
+      ));
+      expect(auth.verifiedOnChannel, isFalse);
 
       final replacement = await HttpServer.bind(
         InternetAddress.loopbackIPv4,
@@ -292,7 +298,9 @@ void main() {
       connection.attach(profile, replacement.port);
       await restored;
       expect(auth.username, 'panel');
+      expect(auth.verifiedOnChannel, isTrue);
       await auth.signOut();
+      expect(auth.cacheIdentity, isNull);
       expect(await store.readDashboardCredential(profile.instanceId), isNull);
     },
   );

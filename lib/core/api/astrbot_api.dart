@@ -27,7 +27,7 @@ class AstrBotOverview {
   final DateTime fetchedAt;
   final DateTime? startedAt;
   final List<int> messageSeries;
-  final List<int> tokenSeries;
+  final List<int>? tokenSeries;
   final List<DashboardService>? platforms;
   final List<DashboardService>? providers;
   final List<DashboardService>? plugins;
@@ -39,10 +39,6 @@ class AstrBotApi {
 
   final DashboardNetwork _network;
   final DashboardAuth _auth;
-
-  AstrBotSdk get sdk => _auth.sdk;
-
-  Future<GetVersionData> readVersion() => _auth.readVersion();
 
   AstrBotSdk get sdk => _auth.sdk;
 
@@ -89,7 +85,14 @@ class AstrBotApi {
     }
     final stats = _asObject(stat);
     final daily = _asObject(stats['daily_usage']);
-    final today = _usage(daily['today']);
+    final today = _usage(_asObject(daily['today']));
+    final messageSeries = _series(stats['message_time_series']);
+    if (messageSeries == null ||
+        today.messages == null ||
+        today.tokens == null ||
+        today.activeSessions == null) {
+      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+    }
     final startSeconds = _count(_objectOrEmpty(start)['start_time']);
     final now = DateTime.now();
     final startedAt =
@@ -103,7 +106,7 @@ class AstrBotApi {
       yesterday: _usage(daily['yesterday']),
       fetchedAt: now,
       startedAt: startedAt,
-      messageSeries: _series(stats['message_time_series']),
+      messageSeries: messageSeries,
       tokenSeries: _series(
         _objectOrEmpty(_objectOrEmpty(tokens)['trend'])['total_series'],
       ),
@@ -207,17 +210,24 @@ DashboardUsage _usage(Object? value) {
   );
 }
 
-List<int> _series(Object? value) => [
-  if (value is List)
-    for (final point in value)
-      if (point case [int _, int count] when count >= 0) count,
-];
+List<int>? _series(Object? value) {
+  if (value is! List) return null;
+  final result = <int>[];
+  for (final point in value) {
+    if (point case [int _, int count] when count >= 0) {
+      result.add(count);
+    } else {
+      return null;
+    }
+  }
+  return result;
+}
 
 List<DashboardService>? _services(
   Object? value,
   DashboardService Function(Map<String, dynamic>) parse,
-) => value is List
-    ? value.whereType<Map<String, dynamic>>().map(parse).toList()
+) => value is List && value.every((item) => item is Map<String, dynamic>)
+    ? value.cast<Map<String, dynamic>>().map(parse).toList()
     : null;
 
 String _enabled(Object? enabled) => switch (enabled) {

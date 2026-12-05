@@ -6513,7 +6513,7 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:82"
       ],
@@ -10566,7 +10566,7 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:84",
         "lib/mobile_ui/management/live_management_page.dart:23",
@@ -13017,7 +13017,7 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:83",
         "lib/mobile_ui/conversations/live_chat_page.dart:194",
@@ -14476,7 +14476,7 @@
       },
       "domain": "Stats",
       "batch": "4A",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:78",
         "lib/core/api/astrbot_api.dart:151"
@@ -14617,7 +14617,7 @@
       },
       "domain": "Stats",
       "batch": "4A",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:81",
         "lib/core/api/astrbot_api.dart:149"
@@ -14678,7 +14678,7 @@
       },
       "domain": "Stats",
       "batch": "4A",
-      "repository": null,
+      "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:80"
       ],
@@ -34364,7 +34364,7 @@
     "specOperations": 335,
     "sdkOperations": 335,
     "nativeSpecOperations": 57,
-    "repositoryOperations": 0,
+    "repositoryOperations": 6,
     "uiRecordedOperations": 57,
     "verifiedSpecOperations": 0,
     "legacyRoutes": 223,

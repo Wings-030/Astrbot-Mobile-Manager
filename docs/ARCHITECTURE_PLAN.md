@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager · 架构重构与实施方案
 
-> 状态：Phase 1、2 已完成代码实现，后续阶段按方案推进\
+> 状态：Phase 1–3 已完成代码实现，后续阶段按方案推进\
 > 日期：2026-12-04  
 > 项目：[Wings-030/Astrbot-Mobile-Manager](https://github.com/Wings-030/Astrbot-Mobile-Manager)  
 > 本次客户端源码核对基线：`1c06c433fd5725b4c5355829c375dc6153d51a27`\

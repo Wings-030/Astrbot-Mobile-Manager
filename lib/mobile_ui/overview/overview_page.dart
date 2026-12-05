@@ -3,7 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
-import '../demo/demo_data.dart';
+import '../../data/overview/overview_repository.dart';
 import '../management/service_list_page.dart';
 import 'activity_metric.dart';
 import 'activity_summary.dart';
@@ -11,72 +11,115 @@ import 'activity_summary.dart';
 class OverviewPage extends StatelessWidget {
   const OverviewPage({
     super.key,
-    required this.data,
+    required this.repository,
+    required this.instanceLabel,
     required this.onOpenSettings,
-    required this.onOpenTrend,
-    required this.onOpenService,
+    this.onOpenTrend,
+    this.onOpenService,
+    this.extraSections = const [],
   });
 
-  final DemoSnapshot data;
+  final OverviewRepository repository;
+  final String instanceLabel;
   final VoidCallback onOpenSettings;
-  final ValueChanged<ActivityMetric> onOpenTrend;
-  final ValueChanged<ServiceCategory> onOpenService;
+  final ValueChanged<ActivityMetric>? onOpenTrend;
+  final ValueChanged<ServiceCategory>? onOpenService;
+  final List<Widget> extraSections;
 
   @override
-  Widget build(BuildContext context) {
-    final (status, color) = switch ((data.connected, data.hasServiceFailures)) {
-      (false, _) => ('连接中断', CupertinoColors.systemRed),
-      (true, true) => ('部分服务异常', CupertinoColors.systemOrange),
-      (true, false) => ('AstrBot 正常运行', CupertinoColors.systemGreen),
-    };
-    final buckets = data.activityBuckets(DemoActivityRange.day);
-    ActivitySummary summary(ActivityMetric metric) => ActivitySummary(
-      metric: metric,
-      total: buckets.isEmpty ? null : metric.total(buckets),
-      series: buckets.map(metric.value).toList(),
-      onTap: () => onOpenTrend(metric),
-    );
-    return OverviewLayout(
-      onOpenSettings: onOpenSettings,
-      activityTitle: data.connected ? '今日活动' : '最近活动',
-      servicesTitle: data.connected ? '服务状态' : '最后已知服务状态',
-      statusCard: PreviewStatusCard(
-        status: status,
-        color: color,
-        detail: _instanceDetail(),
-      ),
-      messages: summary(ActivityMetric.messages),
-      tokens: summary(ActivityMetric.tokens),
-      serviceRows: [
-        for (final category in ServiceCategory.values)
-          OverviewServiceRow(
-            category: category,
-            value: category == ServiceCategory.plugins && data.hasSnapshot
-                ? '${data.enabledPlugins} 个'
-                : category.summary(data),
-            onTap: () => onOpenService(category),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: repository,
+    builder: (context, _) {
+      final state = repository.state;
+      final data = state.data;
+      final stale = !state.online || state.cached;
+      final (status, color) = switch (state) {
+        OverviewState(online: false) => ('连接中断', CupertinoColors.systemRed),
+        OverviewState(problem: _?) => ('读取失败', CupertinoColors.systemOrange),
+        OverviewState(data: null) => ('正在读取服务器数据', CupertinoColors.systemGrey),
+        OverviewState(cached: true) => (
+          '上次同步的数据',
+          CupertinoColors.systemOrange,
+        ),
+        OverviewState(partial: true) => (
+          '部分数据未更新',
+          CupertinoColors.systemOrange,
+        ),
+        OverviewState(data: OverviewData(hasServiceFailures: true)) => (
+          '部分服务异常',
+          CupertinoColors.systemOrange,
+        ),
+        _ => ('AstrBot 正常运行', CupertinoColors.systemGreen),
+      };
 
-  String _instanceDetail() {
-    if (data.connected) {
-      final uptime = data.observedAt.difference(data.startedAt);
-      return '香港服务器 · 已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时';
+      ActivitySummary summary(ActivityMetric metric) {
+        final messages = metric == ActivityMetric.messages;
+        return ActivitySummary(
+          metric: metric,
+          total: messages ? data?.messages : data?.tokens,
+          series:
+              (messages ? data?.messageSeries : data?.tokenSeries) ?? const [],
+          onTap: onOpenTrend == null ? null : () => onOpenTrend!(metric),
+        );
+      }
+
+      return _OverviewLayout(
+        onOpenSettings: onOpenSettings,
+        activityTitle: stale ? '最近活动' : '今日活动',
+        servicesTitle: stale ? '最后已知服务状态' : '服务状态',
+        statusCard: PreviewStatusCard(
+          status: status,
+          color: color,
+          detail: _instanceDetail(state),
+        ),
+        messages: summary(ActivityMetric.messages),
+        tokens: summary(ActivityMetric.tokens),
+        serviceRows: [
+          for (final category in ServiceCategory.values)
+            OverviewServiceRow(
+              category: category,
+              value: overviewServiceSummary(data, category),
+              onTap: onOpenService == null
+                  ? null
+                  : () => onOpenService!(category),
+            ),
+        ],
+        extraSections: extraSections,
+      );
+    },
+  );
+
+  String _instanceDetail(OverviewState state) {
+    final data = state.data;
+    if (!state.online || state.cached) {
+      if (data == null) return '$instanceLabel · 最后更新时间暂无数据';
+      final time = activityTime(data.observedAt, date: false);
+      final day = activityTime(data.observedAt, date: true);
+      final currentDay = activityTime(state.now, date: true);
+      return '$instanceLabel · 最后更新 ${day == currentDay ? time : '$day $time'}';
     }
-    final updated = data.lastUpdated;
-    if (updated == null) return '香港服务器 · 最后更新时间暂无数据';
-    final clock = activityTime(updated, date: false);
-    final updatedDay = activityTime(updated, date: true);
-    final currentDay = activityTime(data.now, date: true);
-    return '香港服务器 · 最后更新 ${updatedDay == currentDay ? clock : '$updatedDay $clock'}';
+    final startedAt = data?.startedAt;
+    if (startedAt == null || data == null) return instanceLabel;
+    final uptime = data.observedAt.difference(startedAt);
+    return '$instanceLabel · 已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时';
   }
 }
 
-class OverviewLayout extends StatelessWidget {
-  const OverviewLayout({
-    super.key,
+String overviewServiceSummary(
+  OverviewData? data,
+  ServiceCategory category,
+) => switch ((category, data)) {
+  (ServiceCategory.platforms, OverviewData(onlinePlatforms: final count?)) =>
+    '$count 个在线',
+  (ServiceCategory.providers, OverviewData(availableProviders: final count?)) =>
+    '$count 个可用',
+  (ServiceCategory.plugins, OverviewData(enabledPlugins: final count?)) =>
+    '$count 个',
+  _ => '暂无数据',
+};
+
+class _OverviewLayout extends StatelessWidget {
+  const _OverviewLayout({
     required this.onOpenSettings,
     required this.statusCard,
     required this.messages,

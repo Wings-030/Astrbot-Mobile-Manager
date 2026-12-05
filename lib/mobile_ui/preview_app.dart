@@ -10,6 +10,7 @@ import 'components/preview_tabs.dart';
 import 'conversations/conversations_page.dart';
 import 'demo/demo_data.dart';
 import 'demo/demo_store.dart';
+import 'demo/demo_overview_repository.dart';
 import 'management/management_page.dart';
 import 'management/service_list_page.dart';
 import 'overview/activity_metric.dart';
@@ -27,6 +28,7 @@ class MobilePreviewApp extends StatefulWidget {
 class _MobilePreviewAppState extends State<MobilePreviewApp> {
   static const _settingsTab = 3;
   final _demo = DemoStore();
+  late final _overview = DemoOverviewRepository(_demo);
   PreviewTheme _theme = PreviewTheme.system;
   GlassMode _glassMode = GlassMode.automatic;
   bool _reduceTransparency = false;
@@ -80,13 +82,12 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
       (
         label: '概览',
         icon: CupertinoIcons.chart_bar,
-        builder: _sample(
-          (context, data) => OverviewPage(
-            data: data,
-            onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
-            onOpenTrend: (metric) => _openTrend(context, metric),
-            onOpenService: (category) => _openService(context, category),
-          ),
+        builder: (context) => OverviewPage(
+          repository: _overview,
+          instanceLabel: '香港服务器',
+          onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
+          onOpenTrend: (metric) => _openTrend(context, metric),
+          onOpenService: (category) => _openService(context, category),
         ),
       ),
       (

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:async';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/astrbot_api.dart';
@@ -10,9 +8,7 @@ import '../components/preview_tabs.dart';
 import '../connected/dashboard_session.dart';
 import '../connected/dashboard_feedback.dart';
 import '../management/live_management_page.dart';
-import '../management/service_list_page.dart';
 import 'activity_metric.dart';
-import 'activity_summary.dart';
 import 'live_activity_trend_page.dart';
 import 'overview_page.dart';
 
@@ -21,10 +17,12 @@ class LiveOverviewPage extends StatefulWidget {
     super.key,
     required this.session,
     required this.onOpenWebUi,
+    required this.onOpenConnection,
   });
 
   final DashboardSession session;
   final VoidCallback onOpenWebUi;
+  final VoidCallback onOpenConnection;
 
   @override
   State<LiveOverviewPage> createState() => _LiveOverviewPageState();
@@ -87,111 +85,69 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _session,
     builder: (context, _) {
-      if (!_session.authenticated) return _loginPage();
-      final data = _session.overview;
-      final stale = !_session.online || _session.overviewProblem != null;
-      final platformError =
-          data?.platforms?.any((item) => item.status == '异常') ?? false;
-      final startedAt = data?.startedAt;
-      final uptime = startedAt == null
-          ? null
-          : data!.fetchedAt.difference(startedAt);
-      return OverviewLayout(
+      final repository = _session.overviewRepository;
+      final state = repository.state;
+      final data = state.data;
+      if (!_session.authenticated &&
+          (data == null || (_session.online && !_session.restoring))) {
+        return _loginPage();
+      }
+      return OverviewPage(
+        repository: repository,
+        instanceLabel: _session.profile.host,
         onOpenSettings: () => PreviewTabs.select(context, 3),
-        activityTitle: stale ? '最近活动' : '今日活动',
-        servicesTitle: stale ? '最后已知服务状态' : '服务状态',
-        statusCard: PreviewStatusCard(
-          status: !_session.online
-              ? '连接中断'
-              : stale
-              ? '读取失败'
-              : data == null
-              ? '正在读取服务器数据'
-              : platformError
-              ? '部分服务异常'
-              : 'AstrBot 正常运行',
-          color: !_session.online
-              ? CupertinoColors.systemRed
-              : stale || platformError
-              ? CupertinoColors.systemOrange
-              : CupertinoColors.systemGreen,
-          detail: [
-            _session.profile.host,
-            if (uptime != null)
-              uptime.inDays == 0
-                  ? '已运行 ${uptime.inHours} 小时'
-                  : '已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时',
-            if (stale && data != null)
-              '更新于 ${activityTime(data.fetchedAt, date: false)}',
-          ].join(' · '),
-        ),
-        messages: _summary(context, data, ActivityMetric.messages),
-        tokens: _summary(context, data, ActivityMetric.tokens),
-        serviceRows: [
-          for (final category in ServiceCategory.values)
-            OverviewServiceRow(
-              category: category,
-              value: liveServiceSummary(data, category),
-              onTap: _session.online
-                  ? () => openLiveResource(
-                      context,
-                      _session,
-                      LiveResource.service(category),
-                    )
-                  : null,
-            ),
-        ],
+        onOpenTrend: state.online
+            ? (ActivityMetric metric) => pushPreviewPage(
+                context,
+                title: metric.trendTitle,
+                builder: (_) =>
+                    LiveActivityTrendPage(session: _session, metric: metric),
+              )
+            : null,
+        onOpenService: state.online
+            ? (category) => openLiveResource(
+                context,
+                _session,
+                LiveResource.service(category),
+              )
+            : null,
         extraSections: [
-          if (_session.loadingOverview)
+          if (state.refreshing || _session.restoring)
             const Center(child: CupertinoActivityIndicator()),
-          if (_session.overviewProblem case final problem?)
+          if (state.problem case final problem?)
             DashboardFailure(
               AstrBotApiException(problem),
-              onRetry: _session.refreshOverview,
+              onRetry: () => repository.refresh(force: true),
+            )
+          else if (_session.authProblem case final problem?)
+            DashboardFailure(
+              AstrBotApiException(problem),
+              onRetry: _session.online ? _session.retryRestore : null,
             ),
+          if (state.cacheFailed)
+            const PreviewSection(rows: [PreviewRow(label: '本机缓存不可用')]),
           PreviewSection(
             rows: [
               if (data != null)
                 PreviewRow(
-                  label: '今日活跃会话',
-                  value: data.today.activeSessions?.toString() ?? '暂无数据',
+                  label: state.cached ? '上次统计的活跃会话' : '今日活跃会话',
+                  value: data.activeSessions?.toString() ?? '暂无数据',
                 ),
-              if (_session.online)
+              if (state.online)
                 PreviewRow(
                   label: '刷新概览',
-                  onTap: _session.loadingOverview
+                  onTap: state.refreshing
                       ? null
-                      : _session.refreshOverview,
+                      : () => repository.refresh(force: true),
                 ),
-              if (_session.connection.phase == ConnectionPhase.error)
-                PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
+              if (!_session.online)
+                PreviewRow(label: '查看 SSH 连接', onTap: widget.onOpenConnection),
             ],
           ),
         ],
       );
     },
   );
-
-  ActivitySummary _summary(
-    BuildContext context,
-    AstrBotOverview? data,
-    ActivityMetric metric,
-  ) {
-    final messages = metric == ActivityMetric.messages;
-    return ActivitySummary(
-      metric: metric,
-      total: messages ? data?.today.messages : data?.today.tokens,
-      series: (messages ? data?.messageSeries : data?.tokenSeries) ?? const [],
-      onTap: _session.online
-          ? () => pushPreviewPage(
-              context,
-              title: metric.trendTitle,
-              builder: (_) =>
-                  LiveActivityTrendPage(session: _session, metric: metric),
-            )
-          : null,
-    );
-  }
 
   Widget _loginPage() => PreviewPage(
     title: '概览',
@@ -215,7 +171,16 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
           detail: _session.profile.host,
         ),
       if (_signingIn) const Center(child: CupertinoActivityIndicator()),
-      if ((_loginMessage ?? _session.overviewProblem?.message)
+      if (_session.overviewRepository.state.cacheFailed)
+        const PreviewSection(rows: [PreviewRow(label: '本机缓存不可用')]),
+      if (_session.cacheCleanupFailed)
+        PreviewSection(
+          rows: [
+            PreviewRow(label: AstrBotApiProblem.cacheStorage.message),
+            PreviewRow(label: '重试清除缓存', onTap: _retryCacheCleanup),
+          ],
+        ),
+      if ((_loginMessage ?? _session.authProblem?.message)
           case final String message)
         PreviewSection(rows: [PreviewRow(label: message)]),
       PreviewSection(
@@ -229,6 +194,8 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
             ),
           if (_session.connection.phase == ConnectionPhase.error)
             PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
+          if (!_session.online)
+            PreviewRow(label: '查看 SSH 连接', onTap: widget.onOpenConnection),
           PreviewRow(
             label: '打开 WebUI',
             onTap: _session.online ? widget.onOpenWebUi : null,
@@ -237,6 +204,14 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
       ),
     ],
   );
+
+  Future<void> _retryCacheCleanup() async {
+    try {
+      await _session.signOut();
+    } on AstrBotApiException catch (error) {
+      if (mounted) await dashboardMessage(context, error.problem.message);
+    }
+  }
 
   Widget _field(
     String label,

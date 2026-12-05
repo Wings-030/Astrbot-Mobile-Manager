@@ -5,30 +5,57 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api/astrbot_api.dart';
 import '../core/api/dashboard_network.dart';
+import '../data/conversations/chat_drafts.dart';
+import '../data/local/dashboard_database.dart';
+import '../data/overview/live_overview_repository.dart';
+import '../data/overview/overview_repository.dart';
 import '../models/connection_profile.dart';
 import 'connection_controller.dart';
 import 'dashboard_auth.dart';
 
 class DashboardSession extends ChangeNotifier {
-  DashboardSession(this.connection, DashboardNetwork network, this.profile)
-    : _auth = DashboardAuth(connection.store, network, profile.instanceId) {
+  DashboardSession(
+    this.connection,
+    DashboardNetwork network,
+    this.profile,
+    this._database,
+  ) : _auth = DashboardAuth(connection.store, network, profile.instanceId) {
     _api = AstrBotApi(network, _auth);
+    _overview = LiveOverviewRepository(_database, () => api.fetchOverview());
+    _overview.addListener(notifyListeners);
     _auth.addListener(_changed);
     connection.addListener(_changed);
-    unawaited(_auth.restore());
+    unawaited(_auth.restore(sshEndpoint: profile.sshEndpoint));
   }
 
   final ConnectionController connection;
   final ConnectionProfile profile;
   final DashboardAuth _auth;
+  final DashboardDatabase _database;
   late final AstrBotApi _api;
-  AstrBotOverview? overview;
-  AstrBotApiProblem? _overviewProblem;
-  bool loadingOverview = false;
-  bool _disposed = false;
+  late final LiveOverviewRepository _overview;
+  final _drafts = ChatDrafts();
+  AccountScope? _scope;
   bool _wasAuthenticated = false;
-  ConnectionChannel? _lastChannel;
-  int _overviewGeneration = 0;
+  bool _disposed = false;
+  Future<void>? _signOutInProgress;
+  bool _cacheCleanupFailed = false;
+
+  bool get cacheCleanupFailed => _cacheCleanupFailed;
+  int _selectedTab = 0;
+
+  int get selectedTab => _selectedTab;
+
+  void selectTab(int index) {
+    if (_scope != null) _selectedTab = index;
+  }
+
+  String readChatDraft(String conversationId) =>
+      authenticated && _scope != null ? _drafts.read(conversationId) : '';
+
+  void writeChatDraft(String conversationId, String text) {
+    if (authenticated && _scope != null) _drafts.write(conversationId, text);
+  }
 
   ConnectionChannel? get _channel {
     final channel = connection.channel;
@@ -37,7 +64,7 @@ class DashboardSession extends ChangeNotifier {
 
   bool get online => !_disposed && _channel != null;
   bool get authenticated => _auth.authenticated;
-  bool get restoring => _auth.restoring;
+  bool get restoring => _auth.restoring || _signOutInProgress != null;
   bool get canRetryRestore =>
       !restoring &&
       _auth.problem != null &&
@@ -45,8 +72,9 @@ class DashboardSession extends ChangeNotifier {
           _auth.problem == AstrBotApiProblem.credentialStorage);
   bool get pendingCredentialRemoval => _auth.deletionPending;
   String? get username => _auth.username;
-  AstrBotApiProblem? get overviewProblem =>
-      authenticated ? _overviewProblem : _auth.problem;
+  AstrBotApiProblem? get authProblem => _auth.problem;
+  OverviewRepository get overviewRepository => _overview;
+  OverviewData? get overview => _overview.state.data;
 
   AstrBotApi get api {
     if (!online) {
@@ -59,61 +87,67 @@ class DashboardSession extends ChangeNotifier {
   }
 
   void _changed() {
-    final channel = _channel;
-    final signedIn = authenticated;
-    final changed = channel != _lastChannel || signedIn != _wasAuthenticated;
-    _lastChannel = channel;
-    _wasAuthenticated = signedIn;
-    if (changed) {
-      _overviewGeneration++;
-      loadingOverview = false;
-      if (!signedIn) {
-        overview = null;
-        _overviewProblem = null;
-      }
+    final identity = connection.hostKey == null ? _auth.cacheIdentity : null;
+    final scope = identity == null
+        ? null
+        : accountScope(profile.instanceId, identity.username, identity.hostPin);
+    if (_scope != scope || (_wasAuthenticated && !authenticated)) {
+      _drafts.clear();
+      _selectedTab = 0;
     }
+    _scope = scope;
+    _wasAuthenticated = authenticated;
+    _overview.bind(
+      scope,
+      channel: scope != null && _auth.verifiedOnChannel ? _channel : null,
+    );
     notifyListeners();
-    if (changed && channel != null && signedIn) unawaited(refreshOverview());
   }
 
   Future<void> signIn(String name, String password, {String? code}) =>
-      _auth.signIn(name, password, code: code);
+      restoring ? Future.value() : _auth.signIn(name, password, code: code);
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() =>
+      _signOutInProgress ??= Future<void>.microtask(_clearSession)
+          .whenComplete(() {
+            _signOutInProgress = null;
+            if (!_disposed) notifyListeners();
+          });
 
-  Future<void> revalidate() => _auth.revalidate();
+  Future<void> _clearSession() async {
+    // Auth invalidation is synchronous, so an in-flight read loses its lease
+    // before cache removal starts. Try both stores even if either fails.
+    final credentials = _auth.signOut();
+    await Future.wait([credentials, _clearCache()]);
+  }
 
-  Future<void> retryRestore() =>
-      _auth.hasSavedSession ? _auth.revalidate() : _auth.retryStorage();
-
-  Future<void> refreshOverview() async {
-    if (loadingOverview || !online || !authenticated) return;
-    final generation = _overviewGeneration;
-    loadingOverview = true;
-    _overviewProblem = null;
-    notifyListeners();
+  Future<void> _clearCache() async {
     try {
-      final data = await api.fetchOverview();
-      if (_current(generation)) overview = data;
-    } on AstrBotApiException catch (error) {
-      if (_current(generation)) _overviewProblem = error.problem;
-    } finally {
-      if (_current(generation)) {
-        loadingOverview = false;
-        notifyListeners();
-      }
+      await _database.clearInstance(profile.instanceId);
+      _cacheCleanupFailed = false;
+    } catch (_) {
+      _cacheCleanupFailed = true;
+      throw const AstrBotApiException(AstrBotApiProblem.cacheStorage);
     }
   }
 
-  bool _current(int generation) =>
-      !_disposed && generation == _overviewGeneration;
+  Future<void> revalidate() async {
+    await _auth.revalidate();
+    if (!_disposed) await _overview.refresh();
+  }
+
+  Future<void> retryRestore() => _auth.hasSavedSession
+      ? revalidate()
+      : _auth.retryStorage(sshEndpoint: profile.sshEndpoint);
 
   @override
   void dispose() {
     _disposed = true;
+    _drafts.clear();
     connection.removeListener(_changed);
     _auth.removeListener(_changed);
     _auth.dispose();
+    _overview.dispose();
     super.dispose();
   }
 }

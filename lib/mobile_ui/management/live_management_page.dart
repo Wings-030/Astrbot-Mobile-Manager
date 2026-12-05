@@ -10,6 +10,7 @@ import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import '../overview/activity_metric.dart';
 import '../overview/live_activity_trend_page.dart';
+import '../overview/overview_page.dart';
 import 'service_list_page.dart';
 
 enum LiveResource {
@@ -75,18 +76,6 @@ enum LiveResource {
   };
 }
 
-String liveServiceSummary(AstrBotOverview? data, ServiceCategory category) {
-  final records = switch (category) {
-    ServiceCategory.platforms => data?.platforms,
-    ServiceCategory.providers => data?.providers,
-    ServiceCategory.plugins => data?.plugins,
-  };
-  if (records == null) return '暂无数据';
-  final active = category == ServiceCategory.platforms ? '运行中' : '已启用';
-  final count = records.where((record) => record.status == active).length;
-  return category == ServiceCategory.plugins ? '$count 个' : '$count 个$active';
-}
-
 Future<void> openLiveResource(
   BuildContext context,
   DashboardSession session,
@@ -127,7 +116,7 @@ class LiveManagementPage extends StatelessWidget {
               for (final category in ServiceCategory.values)
                 PreviewRow(
                   label: LiveResource.service(category).title,
-                  value: liveServiceSummary(session.overview, category),
+                  value: overviewServiceSummary(session.overview, category),
                   leading: ServiceIcon(category: category),
                   onTap: () => openLiveResource(
                     context,
@@ -291,7 +280,7 @@ class _LiveResourcePageState extends State<LiveResourcePage> {
         resource: widget.resource,
         onChanged: () {
           if (mounted) _reload();
-          unawaited(widget.session.refreshOverview());
+          unawaited(widget.session.overviewRepository.refresh(force: true));
         },
       ),
     );

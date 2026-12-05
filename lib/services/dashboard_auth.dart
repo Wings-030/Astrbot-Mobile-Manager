@@ -20,6 +20,8 @@ class DashboardAuth extends ChangeNotifier {
 
   DashboardCredential? _credential;
   ConnectionChannel? _lastChecked;
+  ConnectionChannel? _verifiedChannel;
+  bool _trustedLocalCredential = false;
   ConnectionChannel? _checking;
   bool _reading = false;
   bool _validated = false;
@@ -61,6 +63,17 @@ class DashboardAuth extends ChangeNotifier {
 
   bool get authenticated => _validated && !_disposed;
   bool get restoring => _reading || (!authenticated && _checking != null);
+  bool get verifiedOnChannel =>
+      authenticated && _verifiedChannel != null && _verifiedChannel == _channel;
+
+  ({String username, String hostPin})? get cacheIdentity {
+    final credential = _credential;
+    if ((!authenticated && !_trustedLocalCredential) || credential == null) {
+      return null;
+    }
+    return (username: credential.username, hostPin: credential.hostPin);
+  }
+
   bool get hasSavedSession => _credential != null;
   bool get deletionPending => _deletionPending;
   String? get username => authenticated ? _credential?.username : null;
@@ -87,7 +100,7 @@ class DashboardAuth extends ChangeNotifier {
     },
   );
 
-  Future<void> restore() async {
+  Future<void> restore({String? sshEndpoint}) async {
     if (_disposed ||
         _reading ||
         _signingIn ||
@@ -101,7 +114,14 @@ class DashboardAuth extends ChangeNotifier {
     notifyListeners();
     try {
       final saved = await store.readDashboardCredential(instanceId);
-      if (_current(operation)) _credential = saved;
+      if (!_current(operation)) return;
+      _credential = saved;
+      if (saved != null && sshEndpoint != null) {
+        final pin = await store.readPin(sshEndpoint);
+        if (_current(operation) && identical(_credential, saved)) {
+          _trustedLocalCredential = pin == saved.hostPin;
+        }
+      }
     } catch (_) {
       if (_current(operation)) problem = AstrBotApiProblem.credentialStorage;
     } finally {
@@ -157,6 +177,7 @@ class DashboardAuth extends ChangeNotifier {
         } else {
           throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
         }
+        _verifiedChannel = channel;
         _validated = true;
       }
     } on AstrBotApiException catch (error) {
@@ -170,7 +191,13 @@ class DashboardAuth extends ChangeNotifier {
   }
 
   Future<void> signIn(String name, String password, {String? code}) async {
-    if (_disposed || restoring || _signingIn || authenticated) return;
+    if (_disposed ||
+        restoring ||
+        _signingIn ||
+        authenticated ||
+        _deletionPending) {
+      return;
+    }
     final channel = network.requireChannel(instanceId);
     final hostPin = network.connection.verifiedHostPin;
     if (hostPin == null) {
@@ -219,7 +246,7 @@ class DashboardAuth extends ChangeNotifier {
       }
       if (!_current(operation)) return;
       _credential = credential;
-      _lastChecked = channel;
+      _lastChecked = _verifiedChannel = channel;
       _validated = true;
       _deletionPending = false;
       problem = null;
@@ -237,11 +264,11 @@ class DashboardAuth extends ChangeNotifier {
     return _delete(_clear(null));
   }
 
-  Future<void> retryStorage() async {
+  Future<void> retryStorage({String? sshEndpoint}) async {
     if (_deletionPending) {
       await _discard(null);
     } else {
-      await restore();
+      await restore(sshEndpoint: sshEndpoint);
     }
   }
 
@@ -259,7 +286,8 @@ class DashboardAuth extends ChangeNotifier {
     _serverVersion = null;
     _validated = _reading = _signingIn = false;
     _deletionPending = true;
-    _checking = _lastChecked = null;
+    _trustedLocalCredential = false;
+    _checking = _lastChecked = _verifiedChannel = null;
     problem = reason;
     network.invalidateRequests(instanceId);
     notifyListeners();

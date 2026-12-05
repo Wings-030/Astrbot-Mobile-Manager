@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:convert';
+import 'dart:convert' hide json;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -694,7 +694,7 @@ Stream<DashboardSseEvent> _parseEvents(Stream<List<int>> bytes) async* {
 Stream<String> _eventLines(Stream<List<int>> bytes) async* {
   final line = StringBuffer();
   var skipLf = false;
-  await for (final chunk in bytes.transform(utf8.decoder)) {
+  await for (final chunk in utf8.decoder.bind(bytes)) {
     for (final unit in chunk.codeUnits) {
       if (unit == 10 && skipLf) {
         skipLf = false;
