@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../../core/api/dashboard_resources.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../../data/overview/overview_repository.dart';
@@ -16,6 +17,7 @@ class OverviewPage extends StatelessWidget {
     required this.onOpenSettings,
     this.onOpenTrend,
     this.onOpenService,
+    this.onOpenDiagnostics,
     this.extraSections = const [],
   });
 
@@ -24,6 +26,7 @@ class OverviewPage extends StatelessWidget {
   final VoidCallback onOpenSettings;
   final ValueChanged<ActivityMetric>? onOpenTrend;
   final ValueChanged<ServiceCategory>? onOpenService;
+  final VoidCallback? onOpenDiagnostics;
   final List<Widget> extraSections;
 
   @override
@@ -84,6 +87,13 @@ class OverviewPage extends StatelessWidget {
                   : () => onOpenService!(category),
             ),
         ],
+        resources: [
+          _ResourcesSection(state: state),
+          if (onOpenDiagnostics != null)
+            PreviewSection(
+              rows: [PreviewRow(label: '日志与诊断', onTap: onOpenDiagnostics)],
+            ),
+        ],
         extraSections: extraSections,
       );
     },
@@ -98,10 +108,84 @@ class OverviewPage extends StatelessWidget {
       final currentDay = activityTime(state.now, date: true);
       return '$instanceLabel · 最后更新 ${day == currentDay ? time : '$day $time'}';
     }
-    final startedAt = data?.startedAt;
-    if (startedAt == null || data == null) return instanceLabel;
-    final uptime = data.observedAt.difference(startedAt);
-    return '$instanceLabel · 已运行 ${uptime.inDays} 天 ${uptime.inHours % 24} 小时';
+    if (data == null) return instanceLabel;
+    final uptime = switch (data) {
+      OverviewData(hostResources: final host?, hostObservedAt: final time?)
+          when time == data.observedAt =>
+        Duration(seconds: host.uptimeSeconds),
+      OverviewData(startedAt: final time?) => data.observedAt.difference(time),
+      _ => null,
+    };
+    if (uptime == null) return instanceLabel;
+    final text = uptime.inDays > 0
+        ? '${uptime.inDays} 天 ${uptime.inHours % 24} 小时'
+        : '${uptime.inHours} 小时 ${uptime.inMinutes % 60} 分钟';
+    return '$instanceLabel · 已运行 $text';
+  }
+}
+
+class _ResourcesSection extends StatelessWidget {
+  const _ResourcesSection({required this.state});
+
+  final OverviewState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = state.data;
+    final host = data?.hostResources;
+    final process = data?.processResources;
+
+    String reading(DateTime? observedAt) {
+      if (observedAt == null) {
+        return state.refreshing ? '正在读取' : '暂无数据';
+      }
+      final time = activityTime(observedAt, date: false);
+      if (state.online && !state.cached && observedAt == data?.observedAt) {
+        return '更新于 $time';
+      }
+      return '上次采样 ${activityTime(observedAt, date: true)} $time';
+    }
+
+    return _OverviewSection(
+      title: '资源监控',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PreviewSection(
+            title: '服务器 · ${reading(data?.hostObservedAt)}',
+            rows: [
+              PreviewRow(label: 'CPU', value: _percent(host?.cpuPercent)),
+              PreviewRow(label: '内存', detail: _capacity(host?.memory)),
+              PreviewRow(label: '数据盘', detail: _capacity(host?.disk)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PreviewSection(
+            title: 'AstrBot 进程 · ${reading(data?.processObservedAt)}',
+            rows: [
+              PreviewRow(label: 'CPU', value: _percent(process?.cpuPercent)),
+              PreviewRow(
+                label: '驻留内存',
+                value: process == null ? '—' : '${process.memoryMib} MiB',
+              ),
+              PreviewRow(
+                label: 'Python 活跃线程',
+                value: process?.threads.toString() ?? '—',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _percent(double? value) =>
+      value == null ? '—' : '${value.toStringAsFixed(1)}%';
+
+  static String _capacity(ResourceUsage? value) {
+    if (value == null) return '—';
+    const gib = 1024 * 1024 * 1024;
+    return '${(value.used / gib).toStringAsFixed(1)} / ${(value.total / gib).toStringAsFixed(1)} GiB';
   }
 }
 
@@ -125,6 +209,7 @@ class _OverviewLayout extends StatelessWidget {
     required this.messages,
     required this.tokens,
     required this.serviceRows,
+    required this.resources,
     this.activityTitle = '今日活动',
     this.servicesTitle = '服务状态',
     this.extraSections = const [],
@@ -135,6 +220,7 @@ class _OverviewLayout extends StatelessWidget {
   final ActivitySummary messages;
   final ActivitySummary tokens;
   final List<Widget> serviceRows;
+  final List<Widget> resources;
   final String activityTitle;
   final String servicesTitle;
   final List<Widget> extraSections;
@@ -171,6 +257,7 @@ class _OverviewLayout extends StatelessWidget {
         title: activityTitle,
         child: ActivitySummaries(messages: messages, tokens: tokens),
       ),
+      ...resources,
       _OverviewSection(
         title: servicesTitle,
         child: PreviewSection(rows: serviceRows),

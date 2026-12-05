@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/astrbot_api.dart';
@@ -10,6 +12,7 @@ import '../connected/dashboard_feedback.dart';
 import '../management/live_management_page.dart';
 import 'activity_metric.dart';
 import 'live_activity_trend_page.dart';
+import 'live_log_page.dart';
 import 'overview_page.dart';
 
 class LiveOverviewPage extends StatefulWidget {
@@ -35,11 +38,24 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   String? _loginMessage;
   bool _verificationRequired = false;
   bool _signingIn = false;
+  Timer? _refreshTimer;
 
   DashboardSession get _session => widget.session;
 
   @override
+  void initState() {
+    super.initState();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          _session.selectedTab == 0) {
+        unawaited(_session.overviewRepository.refresh());
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _refreshTimer?.cancel();
     _username.dispose();
     _password.dispose();
     _code.dispose();
@@ -96,6 +112,9 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
         repository: repository,
         instanceLabel: _session.profile.host,
         onOpenSettings: () => PreviewTabs.select(context, 3),
+        onOpenDiagnostics: state.online
+            ? () => openLiveLogs(context, _session)
+            : null,
         onOpenTrend: state.online
             ? (ActivityMetric metric) => pushPreviewPage(
                 context,

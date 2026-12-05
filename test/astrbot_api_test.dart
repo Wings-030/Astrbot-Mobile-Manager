@@ -7,6 +7,7 @@ import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
 import 'package:astrbot_mobile_manager/core/api/dashboard_network.dart';
 import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
+import 'package:astrbot_mobile_manager/data/overview/live_log_repository.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
 import 'package:astrbot_mobile_manager/services/dashboard_auth.dart';
@@ -72,7 +73,19 @@ void main() {
                 ? isNull
                 : 'Bearer fixture-token',
           );
+          final sections = request.uri.queryParameters['sections'];
           final data = switch (request.uri.path) {
+            '/api/v1/stats' when sections == 'process,system' => {
+              'cpu_percent': 5,
+              'memory': {'process': 128, 'system': 8192},
+              'thread_count': 8,
+              'system': {
+                'uptime_seconds': 600,
+                'cpu_percent': 21.5,
+                'memory': {'used': 2147483648, 'total': 8589934592},
+                'disk': null,
+              },
+            },
             '/api/v1/stats' => {
               'daily_usage': {
                 'today': {'messages': 0, 'tokens': 920, 'active_sessions': 3},
@@ -105,10 +118,7 @@ void main() {
             _ => null,
           };
           if (request.uri.path == '/api/v1/stats') {
-            expect(
-              request.uri.queryParameters['sections'],
-              'daily_usage,messages',
-            );
+            expect(sections, isIn(['daily_usage,messages', 'process,system']));
           }
           if (request.uri.path == '/api/v1/stats/provider-tokens') {
             expect(request.uri.queryParameters['days'], '1');
@@ -131,12 +141,69 @@ void main() {
       expect(snapshot.startedAt?.millisecondsSinceEpoch, 1780000000000);
       expect(snapshot.messageSeries, [6, 7]);
       expect(snapshot.tokenSeries, [24, 33]);
+      expect(snapshot.hostResources?.uptimeSeconds, 600);
+      expect(snapshot.hostResources?.memory.used, 2147483648);
+      expect(snapshot.hostResources?.disk, isNull);
+      expect(snapshot.processResources?.memoryMib, 128);
       expect(snapshot.platforms?.map((item) => item.status), ['运行中', '异常']);
       expect(snapshot.providers, isNull);
       expect(snapshot.plugins?.map((item) => item.status), ['已启用', '已停用']);
       expect(calls, contains('/api/v1/providers'));
     },
   );
+
+  test('Log history and SSE share the same records and deduplicate a replay', () async {
+    const first = {
+      'time': 1780000000.125,
+      'level': 'INFO',
+      'data': '\x1b[32m已启动\x1b[0m\n',
+    };
+    const second = {'time': 1780000001.5, 'level': 'ERROR', 'data': '模型超时'};
+    dashboard.listen((request) async {
+      switch (request.uri.path) {
+        case '/api/v1/logs/history':
+          await _reply(request, null, status: 405);
+        case '/api/log-history':
+          await _reply(request, {
+            'logs': [first],
+          });
+        case '/api/v1/logs/live':
+          expect(request.headers.value('last-event-id'), '1780000000.125');
+          expect(
+            request.headers.value('authorization'),
+            'Bearer fixture-token',
+          );
+          final response = request.response;
+          response.headers.contentType = ContentType('text', 'event-stream');
+          for (final row in [first, second]) {
+            response.write(
+              'id: ${row['time']}\ndata: ${jsonEncode({'type': 'log', ...row})}\n\n',
+            );
+          }
+          await response.close();
+        default:
+          await _loginFixture(request);
+      }
+    });
+    await auth.signIn('panel', 'test-only');
+    final logs = LiveLogRepository(() => api.sdk);
+    addTearDown(logs.dispose);
+    final received = Completer<void>();
+    logs.addListener(() {
+      if (logs.state.entries.length == 2 && !received.isCompleted) {
+        received.complete();
+      }
+    });
+    logs.bind(connection.channel, authorized: true);
+    logs.setVisible(true);
+    await received.future.timeout(const Duration(seconds: 5));
+    logs.setVisible(false);
+    expect(logs.state.entries.map((entry) => entry.message), ['模型超时', '已启动']);
+    expect(logs.state.entries.first.level, 'ERROR');
+    expect(logs.state.entries.first.at.millisecondsSinceEpoch, 1780000001500);
+    logs.bind(null, authorized: false);
+    expect(logs.state.entries, isEmpty);
+  });
 
   test('API rejects setup, redirects and expired authorization', () async {
     var needsSetup = true;

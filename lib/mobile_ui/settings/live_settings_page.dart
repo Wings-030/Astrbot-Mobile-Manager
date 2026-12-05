@@ -9,6 +9,7 @@ import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import '../management/live_management_page.dart';
+import '../overview/live_log_page.dart';
 import 'material_preview_page.dart';
 
 class LiveSettingsPage extends StatelessWidget {
@@ -108,6 +109,10 @@ class LiveSettingsPage extends StatelessWidget {
           PreviewSection(
             title: '系统与维护',
             rows: [
+              PreviewRow(
+                label: '日志与诊断',
+                onTap: canRead ? () => openLiveLogs(context, session) : null,
+              ),
               PreviewRow(
                 label: '系统设置',
                 onTap: canRead

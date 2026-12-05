@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import '../../core/api/dashboard_resources.dart';
 import '../../data/overview/overview_repository.dart';
 import 'demo_data.dart';
 import 'demo_store.dart';
@@ -27,6 +28,21 @@ class DemoOverviewRepository implements OverviewRepository {
               availableProviders: sample.availableProviders,
               enabledPlugins: sample.enabledPlugins,
               hasServiceFailures: sample.hasServiceFailures,
+              hostResources: HostResources(
+                uptimeSeconds: sample.observedAt
+                    .difference(sample.startedAt)
+                    .inSeconds,
+                cpuPercent: 23.4,
+                memory: (used: 3500 * 1048576, total: 8192 * 1048576),
+                disk: (used: 48 * 1073741824, total: 128 * 1073741824),
+              ),
+              processResources: const ProcessResources(
+                cpuPercent: 8.7,
+                memoryMib: 412,
+                threads: 12,
+              ),
+              hostObservedAt: sample.observedAt,
+              processObservedAt: sample.observedAt,
             )
           : null,
     );

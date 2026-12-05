@@ -303,6 +303,7 @@ def classify(tags, path, patch):
 def native_references(records):
     names = {row['sdk']['entry']: key for key, row in records.items() if row['source'] == 'spec' and not row['removed']}
     scopes = [ROOT / 'lib/core/api/astrbot_api.dart', ROOT / 'lib/services/dashboard_auth.dart',
+              *sorted((ROOT / 'lib/data').glob('**/live_*.dart')),
               *sorted((ROOT / 'lib/mobile_ui').glob('*/live_*.dart'))]
     references = {}
     for path in scopes:

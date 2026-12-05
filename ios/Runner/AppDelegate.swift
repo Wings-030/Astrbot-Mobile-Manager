@@ -5,8 +5,10 @@ import WebKit
 import webview_flutter_wkwebview
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate,
+    UIDocumentPickerDelegate {
   private var downloads: [Int64: DashboardDownloads] = [:]
+  private var fileExportResult: FlutterResult?
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     excludeConnectionDataFromBackup()
@@ -22,8 +24,15 @@ import webview_flutter_wkwebview
     let channel = FlutterMethodChannel(
       name: "app.astrbotmobile/web_files", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { [weak self] call, result in
-      guard let self, let args = call.arguments as? [String: Any],
-            let id = (args["id"] as? NSNumber)?.int64Value else {
+      guard let self, let args = call.arguments as? [String: Any] else {
+        result(FlutterError(code: "invalid_args", message: nil, details: nil))
+        return
+      }
+      if call.method == "saveFile" {
+        self.saveFile(args, result: result)
+        return
+      }
+      guard let id = (args["id"] as? NSNumber)?.int64Value else {
         result(FlutterError(code: "invalid_args", message: nil, details: nil))
         return
       }
@@ -49,6 +58,47 @@ import webview_flutter_wkwebview
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  private func saveFile(_ arguments: [String: Any], result: @escaping FlutterResult) {
+    let manager = FileManager.default
+    guard fileExportResult == nil, let path = arguments["path"] as? String,
+          let cache = manager.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+      result(FlutterError(code: "invalid_export", message: nil, details: nil))
+      return
+    }
+    let file = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL
+    let cachePath = cache.resolvingSymlinksInPath().standardizedFileURL.path
+    let visibleWindows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .filter { $0.activationState == .foregroundActive }
+      .flatMap(\.windows)
+    guard file.path.hasPrefix(cachePath + "/"),
+          (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+          var presenter = visibleWindows.first(where: \.isKeyWindow)?.rootViewController else {
+      result(FlutterError(code: "invalid_export", message: nil, details: nil))
+      return
+    }
+    while let presented = presenter.presentedViewController { presenter = presented }
+    let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+    picker.delegate = self
+    picker.isModalInPresentation = true
+    fileExportResult = result
+    presenter.present(picker, animated: true)
+  }
+
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    finishFileExport(saved: !urls.isEmpty)
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    finishFileExport(saved: false)
+  }
+
+  private func finishFileExport(saved: Bool) {
+    let result = fileExportResult
+    fileExportResult = nil
+    result?(saved)
   }
 
   private func excludeConnectionDataFromBackup() {

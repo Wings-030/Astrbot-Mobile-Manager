@@ -105,6 +105,7 @@ void main() {
     expect(live.state.cached, isTrue);
     expect(live.state.data?.onlinePlatforms, 1);
     expect(live.state.data?.messages, 5);
+    expect(live.state.data?.hostResources?.cpuPercent, 27.5);
 
     var calls = 0;
     final response = Completer<AstrBotOverview>();
@@ -116,11 +117,13 @@ void main() {
     live.bind(account, channel: Object());
     final refresh = live.refresh(force: true);
     expect(identical(refresh, live.refresh()), isTrue);
-    response.complete(_overview(now, platforms: null, messages: 6));
+    response.complete(_overview(now, platforms: null, messages: 6, host: null));
     await refresh;
     expect(calls, 1);
     expect(live.state.data?.messages, 6);
     expect(live.state.data?.onlinePlatforms, 1);
+    expect(live.state.data?.hostResources?.cpuPercent, 27.5);
+    expect(live.state.data?.hostObservedAt?.isBefore(now), isTrue);
     expect(live.state.partial, isTrue);
 
     request = () async =>
@@ -179,6 +182,11 @@ AstrBotOverview _overview(
   List<DashboardService>? platforms = const [
     (name: 'private-server-label', detail: 'private-detail', status: '运行中'),
   ],
+  HostResources? host = const HostResources(
+    uptimeSeconds: 3600,
+    cpuPercent: 27.5,
+    memory: (used: 2147483648, total: 8589934592),
+  ),
 }) => AstrBotOverview(
   today: (messages: messages, tokens: 42, activeSessions: 1),
   yesterday: (messages: null, tokens: null, activeSessions: null),
@@ -189,4 +197,10 @@ AstrBotOverview _overview(
   platforms: platforms,
   providers: const [],
   plugins: const [],
+  hostResources: host,
+  processResources: const ProcessResources(
+    cpuPercent: 5,
+    memoryMib: 255,
+    threads: 8,
+  ),
 );

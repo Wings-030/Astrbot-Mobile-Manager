@@ -2,8 +2,10 @@
 import '../../services/dashboard_auth.dart';
 import 'astrbot_sdk.dart';
 import 'dashboard_network.dart';
+import 'dashboard_resources.dart';
 
 export 'astrbot_sdk.dart';
+export 'dashboard_resources.dart';
 
 typedef DashboardPoint = ({DateTime at, int value});
 typedef DashboardUsage = ({int? messages, int? tokens, int? activeSessions});
@@ -20,6 +22,8 @@ class AstrBotOverview {
     required this.platforms,
     required this.providers,
     required this.plugins,
+    this.hostResources,
+    this.processResources,
   });
 
   final DashboardUsage today;
@@ -31,6 +35,8 @@ class AstrBotOverview {
   final List<DashboardService>? platforms;
   final List<DashboardService>? providers;
   final List<DashboardService>? plugins;
+  final HostResources? hostResources;
+  final ProcessResources? processResources;
 }
 
 /// Compatibility entry point for the existing native business pages.
@@ -69,6 +75,7 @@ class AstrBotApi {
       platforms,
       providers,
       plugins,
+      resources,
     ] = await Future.wait([
       sdk
           .getStats(sections: 'daily_usage,messages')
@@ -78,6 +85,7 @@ class AstrBotApi {
       optional(sdk.listBotStats()),
       optional(sdk.listProviders()),
       optional(sdk.json(AstrBotOperation.listPlugins)),
+      optional(sdk.getStats(sections: 'process,system')),
     ]);
     if (!authorization.isCurrent() ||
         _network.requireChannel(_auth.instanceId) != channel) {
@@ -94,6 +102,7 @@ class AstrBotApi {
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
     }
     final startSeconds = _count(_objectOrEmpty(start)['start_time']);
+    final resourceStats = (resources as GetStatsData?)?.toJson();
     final now = DateTime.now();
     final startedAt =
         startSeconds != null &&
@@ -106,6 +115,8 @@ class AstrBotApi {
       yesterday: _usage(daily['yesterday']),
       fetchedAt: now,
       startedAt: startedAt,
+      hostResources: HostResources.parse(resourceStats?['system']),
+      processResources: ProcessResources.parse(resourceStats),
       messageSeries: messageSeries,
       tokenSeries: _series(
         _objectOrEmpty(_objectOrEmpty(tokens)['trend'])['total_series'],

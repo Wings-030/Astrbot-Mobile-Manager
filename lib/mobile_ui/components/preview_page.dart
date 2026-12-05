@@ -37,12 +37,16 @@ class PreviewPage extends StatelessWidget {
     required this.sections,
     this.leading,
     this.trailing,
+    this.controller,
+    this.listSliver,
   });
 
   final String title;
   final List<Widget> sections;
   final Widget? leading;
   final Widget? trailing;
+  final ScrollController? controller;
+  final Widget? listSliver;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +55,7 @@ class PreviewPage extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
       child: CustomScrollView(
+        controller: controller,
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text(title),
@@ -69,7 +74,9 @@ class PreviewPage extends StatelessWidget {
               padding.left + PreviewStyle.pageInset,
               0,
               padding.right + PreviewStyle.pageInset,
-              chrome.bottomInset + PreviewStyle.pageInset,
+              listSliver == null
+                  ? chrome.bottomInset + PreviewStyle.pageInset
+                  : 0,
             ),
             sliver: SliverList.list(
               children: [
@@ -83,6 +90,16 @@ class PreviewPage extends StatelessWidget {
               ],
             ),
           ),
+          if (listSliver case final list?)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                padding.left + PreviewStyle.pageInset,
+                0,
+                padding.right + PreviewStyle.pageInset,
+                chrome.bottomInset + PreviewStyle.pageInset,
+              ),
+              sliver: list,
+            ),
         ],
       ),
     );

@@ -58,7 +58,7 @@ String _groupThousands(int value) => '$value'.replaceAllMapped(
 );
 
 String activityTime(DateTime instant, {required bool date}) {
-  final local = instant.add(demoTimeZone);
+  final local = instant.toUtc().add(demoTimeZone);
   if (date) return '${local.month} 月 ${local.day} 日';
   final hour = local.hour.toString().padLeft(2, '0');
   final minute = local.minute.toString().padLeft(2, '0');

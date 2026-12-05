@@ -18,6 +18,13 @@
 
 迁移运行状态、系统和进程资源、使用统计与适用诊断。按上游日志记录和日志服务已核对的 `time`、`level`、`data` 修复历史日志解析，复用 Phase 2 的 SSE 传输接入实时日志，实现查看、筛选和订阅生命周期。对应 [Issue #3](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/3) 和 [Issue #5](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) 的业务接入。
 
+#### 4A 实施记录 · 2026-12-05
+
+- 共享概览单独获取 `/api/v1/stats?sections=process,system`，显示主机 CPU、内存、AstrBot 数据目录所在磁盘的已用和总容量，以及进程 CPU、驻留内存和 Python 活跃线程数。沿用 Phase 3 的刷新时效和缓存，概览在前台打开时自动刷新，并分别显示主机及进程的采样时间。磁盘采样不可用时显示 `—`。消息和 Token 趋势共用图表及明细组件。 [统计服务](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/astrbot/dashboard/services/stat_service.py) · [官方概览](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/components/overview/OverviewSystemStats.vue)
+- 概览、管理和设置可进入正式日志页。历史与实时使用同一解析和筛选逻辑，支持搜索、级别与时间范围、查看完整正文、暂停和恢复跟随。Live 只保留最近 500 条内存记录，使用时间、级别及正文去重。切到后台、切换标签或离开日志页时停止订阅，回到页面重新读取历史并用 `Last-Event-ID` 续接。补发范围受服务端内存缓存和协议限制。 [日志服务](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/astrbot/dashboard/services/log_service.py) · [官方日志页组件](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/components/shared/ConsoleDisplayer.vue)
+- 日志页支持按时段导出服务端脱敏诊断 ZIP，借助 Android 和 iOS 的文件选择器保存。历史日志和 SSE 在确认 v1 路由缺失时尝试固定上游的 Legacy 路由。覆盖清单已记录 4A 的正式入口，以及归入 4D 的 Trace、Changelog、版本公告、网络源检测和存储维护。 [API 覆盖清单](api/coverage.json)
+- 已对照固定版本源码做静态核对。Flutter 分析、自动化测试、构建、服务端联调和双端实际保存行为留待人工验收。
+
 <a id="phase-4b"></a>
 
 ### Phase 4B · 会话与通信

@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api/dashboard_protocol.dart';
+import '../../core/api/dashboard_resources.dart';
 
 class OverviewData {
   const OverviewData({
@@ -16,6 +17,10 @@ class OverviewData {
     this.availableProviders,
     this.enabledPlugins,
     this.hasServiceFailures,
+    this.hostResources,
+    this.processResources,
+    this.hostObservedAt,
+    this.processObservedAt,
   });
 
   final DateTime observedAt;
@@ -29,6 +34,10 @@ class OverviewData {
   final int? availableProviders;
   final int? enabledPlugins;
   final bool? hasServiceFailures;
+  final HostResources? hostResources;
+  final ProcessResources? processResources;
+  final DateTime? hostObservedAt;
+  final DateTime? processObservedAt;
 }
 
 class OverviewState {

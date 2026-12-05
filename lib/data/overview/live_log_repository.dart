@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
+import 'dart:collection';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/api/astrbot_sdk.dart';
+import 'log_repository.dart';
+
+typedef _LogKey = ({double timestamp, String level, String message});
+
+class LiveLogRepository extends ChangeNotifier implements LogRepository {
+  LiveLogRepository(this._sdk);
+
+  static const _maxEntries = 500;
+  static final _ansi = RegExp(r'\x1B\[[0-?]*[ -/]*[@-~]');
+
+  final AstrBotSdk Function() _sdk;
+  final _entries = SplayTreeMap<_LogKey, DashboardLog>((a, b) {
+    final time = a.timestamp.compareTo(b.timestamp);
+    if (time != 0) return time;
+    final level = a.level.compareTo(b.level);
+    return level == 0 ? a.message.compareTo(b.message) : level;
+  });
+  Object? _channel;
+  bool _authorized = false;
+  bool _visible = false;
+  bool _historyLoading = false;
+  int _retries = 0;
+  String? _cursor;
+  LogConnection _connection = LogConnection.stopped;
+  AstrBotApiProblem? _historyProblem;
+  AstrBotApiProblem? _liveProblem;
+  CancelToken? _request;
+  StreamSubscription<DashboardSseEvent>? _subscription;
+  Timer? _retry;
+  Timer? _publish;
+
+  @override
+  LogState get state => LogState(
+    entries: List.unmodifiable(_entries.values.toList().reversed),
+    connection: _connection,
+    now: DateTime.now(),
+    historyLoading: _historyLoading,
+    historyProblem: _historyProblem,
+    liveProblem: _liveProblem,
+  );
+
+  void bind(Object? channel, {required bool authorized}) {
+    if (channel == _channel && authorized == _authorized) return;
+    _channel = channel;
+    _authorized = authorized;
+    if (!authorized) {
+      _entries.clear();
+      _cursor = null;
+      _historyProblem = null;
+    }
+    reload();
+  }
+
+  void setVisible(bool visible) {
+    if (_visible == visible) return;
+    _visible = visible;
+    reload();
+  }
+
+  Stream<List<int>> exportArchive(int? startTime, ApiCallOptions options) =>
+      _sdk().exportLogs(redact: true, startTime: startTime, options: options);
+
+  void reload() {
+    _stop();
+    _retries = 0;
+    _liveProblem = null;
+    if (!_visible || !_authorized || _channel == null) {
+      _connection = _visible ? LogConnection.offline : LogConnection.stopped;
+      notifyListeners();
+      return;
+    }
+    unawaited(_connect());
+  }
+
+  Future<void> _connect() async {
+    final request = _request = CancelToken();
+    _connection = LogConnection.connecting;
+    _historyLoading = true;
+    _historyProblem = null;
+    _liveProblem = null;
+    notifyListeners();
+
+    try {
+      final document = await _sdk().getLogHistory(
+        options: ApiCallOptions(cancellation: request, retryOnReconnect: false),
+      );
+      if (!identical(_request, request)) return;
+      final body = document.json;
+      if (body case {'status': 'ok', 'data': {'logs': final List rows}}) {
+        _loadHistory(rows);
+      } else {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+    } on AstrBotApiException catch (error) {
+      if (!identical(_request, request)) return;
+      _historyProblem = error.problem;
+    }
+    if (!identical(_request, request)) return;
+    _historyLoading = false;
+    notifyListeners();
+    if (!identical(_request, request)) return;
+
+    try {
+      _subscription = _sdk()
+          .streamLiveLogs(
+            lastEventID: _cursor ?? '0',
+            options: ApiCallOptions(
+              cancellation: request,
+              onSseOpen: () {
+                if (!identical(_request, request)) return;
+                _connection = LogConnection.live;
+                notifyListeners();
+              },
+            ),
+          )
+          .listen(
+            (event) => _receive(request, event),
+            onError: (Object error) => _interrupted(request, error),
+            onDone: () => _interrupted(request),
+          );
+    } on AstrBotApiException catch (error) {
+      _interrupted(request, error);
+    }
+  }
+
+  void _loadHistory(List<Object?> rows) {
+    double? newest;
+    for (final row in rows) {
+      final key = _read(row);
+      if (key == null) continue;
+      _add(key);
+      if (newest == null || key.timestamp > newest) newest = key.timestamp;
+    }
+    final previous = double.tryParse(_cursor ?? '');
+    // A restarted server can have an empty cache or an earlier clock.
+    if (newest == null || previous == null || newest < previous) {
+      _cursor = newest?.toString();
+    }
+  }
+
+  void _receive(CancelToken request, DashboardSseEvent event) {
+    if (!identical(_request, request)) return;
+    Object? data;
+    try {
+      data = event.decodeJson();
+    } on AstrBotApiException {
+      _liveProblem = AstrBotApiProblem.invalidResponse;
+      _schedulePublish();
+      return;
+    }
+    if (data is Map && data['type'] == 'trace') return;
+    final key = _read(data);
+    if (key == null) return;
+    _retries = 0;
+    _liveProblem = null;
+    final timestamp = double.tryParse(event.id ?? '');
+    if (timestamp != null &&
+        timestamp.isFinite &&
+        timestamp >= (double.tryParse(_cursor ?? '') ?? 0)) {
+      _cursor = event.id;
+    }
+    _add(key);
+    _schedulePublish();
+  }
+
+  void _interrupted(CancelToken request, [Object? error]) {
+    if (!identical(_request, request)) return;
+    _stop();
+    final problem = error is AstrBotApiException
+        ? error.problem
+        : AstrBotApiProblem.unavailable;
+    _connection = LogConnection.interrupted;
+    _liveProblem = problem;
+    if (_retries < 4 && problem == AstrBotApiProblem.unavailable) {
+      _retry = Timer(Duration(seconds: 1 << _retries++), () {
+        unawaited(_connect());
+      });
+    }
+    notifyListeners();
+  }
+
+  void _schedulePublish() {
+    _publish ??= Timer(const Duration(milliseconds: 100), () {
+      _publish = null;
+      notifyListeners();
+    });
+  }
+
+  static _LogKey? _read(Object? value) {
+    if (value
+        case {
+          'time': final num timestamp,
+          'level': final String level,
+          'data': final String data,
+        }
+        when timestamp >= 0 && timestamp < 8.64e12) {
+      return (
+        timestamp: timestamp.toDouble(),
+        level: level.toUpperCase(),
+        message: data.replaceAll(_ansi, '').trimRight(),
+      );
+    }
+    return null;
+  }
+
+  void _add(_LogKey key) {
+    _entries.putIfAbsent(
+      key,
+      () => DashboardLog(
+        at: DateTime.fromMicrosecondsSinceEpoch(
+          (key.timestamp * 1000000).round(),
+        ),
+        level: key.level,
+        message: key.message,
+      ),
+    );
+    if (_entries.length > _maxEntries) {
+      _entries.remove(_entries.firstKey());
+    }
+  }
+
+  void _stop() {
+    final request = _request;
+    _request = null;
+    request?.cancel();
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    _retry?.cancel();
+    _retry = null;
+    _publish?.cancel();
+    _publish = null;
+    _historyLoading = false;
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    _entries.clear();
+    super.dispose();
+  }
+}

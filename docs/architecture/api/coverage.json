@@ -590,7 +590,7 @@
       "batch": "4B",
       "repository": null,
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:238"
+        "lib/mobile_ui/conversations/live_chat_page.dart:244"
       ],
       "limitations": null,
       "verification": {
@@ -2802,7 +2802,7 @@
         "aliasOf": "GET /api/v1/auth/setup-status"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:183"
+        "lib/services/dashboard_auth.dart:210"
       ],
       "applicability": {
         "status": "alias",
@@ -4127,19 +4127,28 @@
       },
       "effectiveAuthentication": "dashboard",
       "effectiveScope": null,
-      "contractReviewed": false,
-      "sdk": null,
-      "native": [],
+      "contractReviewed": true,
+      "sdk": {
+        "entry": "streamLiveLogs",
+        "implementation": "legacyFallback",
+        "aliasOf": "GET /api/v1/logs/live"
+      },
+      "native": [
+        "lib/data/overview/live_log_repository.dart:112"
+      ],
       "applicability": {
-        "status": "external",
-        "reason": "Compatibility route registered outside the fixed OpenAPI file."
+        "status": "alias",
+        "reason": "固定上游已确认的 Dashboard 登录兼容路由。仅在 v1 路由级 404 或 405 时调用。"
       },
       "reviewRequired": false,
-      "domain": null,
-      "batch": null,
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "domain": "Logs",
+      "batch": "4A",
+      "repository": "lib/data/overview/live_log_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_log_page.dart",
+        "lib/mobile_ui/overview/log_page.dart"
+      ],
+      "limitations": "固定上游已确认的 Dashboard 登录兼容路由。仅在 v1 路由级 404 或 405 时调用。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -4195,19 +4204,28 @@
       },
       "effectiveAuthentication": "dashboard",
       "effectiveScope": null,
-      "contractReviewed": false,
-      "sdk": null,
-      "native": [],
+      "contractReviewed": true,
+      "sdk": {
+        "entry": "getLogHistory",
+        "implementation": "legacyFallback",
+        "aliasOf": "GET /api/v1/logs/history"
+      },
+      "native": [
+        "lib/data/overview/live_log_repository.dart:91"
+      ],
       "applicability": {
-        "status": "external",
-        "reason": "Compatibility route registered outside the fixed OpenAPI file."
+        "status": "alias",
+        "reason": "固定上游已确认的 Dashboard 登录兼容路由。仅在 v1 路由级 404 或 405 时调用。"
       },
       "reviewRequired": false,
-      "domain": null,
-      "batch": null,
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "domain": "Logs",
+      "batch": "4A",
+      "repository": "lib/data/overview/live_log_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_log_page.dart",
+        "lib/mobile_ui/overview/log_page.dart"
+      ],
+      "limitations": "固定上游已确认的 Dashboard 登录兼容路由。仅在 v1 路由级 404 或 405 时调用。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5258,7 +5276,7 @@
         "aliasOf": "GET /api/v1/stats/start-time"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:80"
+        "lib/core/api/astrbot_api.dart:83"
       ],
       "applicability": {
         "status": "alias",
@@ -5332,11 +5350,10 @@
         "aliasOf": "GET /api/v1/stats/version"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:45",
-        "lib/core/api/astrbot_api.dart:49",
-        "lib/services/dashboard_auth.dart:55",
-        "lib/services/dashboard_auth.dart:153",
-        "lib/mobile_ui/settings/live_settings_page.dart:198"
+        "lib/core/api/astrbot_api.dart:51",
+        "lib/services/dashboard_auth.dart:57",
+        "lib/services/dashboard_auth.dart:173",
+        "lib/mobile_ui/settings/live_settings_page.dart:203"
       ],
       "applicability": {
         "status": "alias",
@@ -5382,7 +5399,7 @@
       },
       "reviewRequired": false,
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "uiEntry": null,
       "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
@@ -5795,7 +5812,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:27"
+        "lib/mobile_ui/management/live_management_page.dart:29"
       ],
       "limitations": null,
       "verification": {
@@ -6040,7 +6057,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/services/dashboard_auth.dart:183"
+        "lib/services/dashboard_auth.dart:210"
       ],
       "limitations": null,
       "verification": {
@@ -6110,7 +6127,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:56"
+        "lib/mobile_ui/management/live_management_page.dart:57"
       ],
       "limitations": null,
       "verification": {
@@ -6182,7 +6199,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:288"
+        "lib/mobile_ui/settings/live_settings_page.dart:293"
       ],
       "limitations": null,
       "verification": {
@@ -6384,7 +6401,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:16"
+        "lib/mobile_ui/management/live_management_page.dart:18"
       ],
       "limitations": null,
       "verification": {
@@ -6515,7 +6532,7 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:82"
+        "lib/core/api/astrbot_api.dart:85"
       ],
       "limitations": null,
       "verification": {
@@ -6640,7 +6657,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -6711,7 +6728,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -7547,7 +7564,7 @@
       "batch": "4B",
       "repository": null,
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:66"
+        "lib/mobile_ui/conversations/live_chat_page.dart:72"
       ],
       "limitations": null,
       "verification": {
@@ -8077,7 +8094,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:40"
+        "lib/mobile_ui/management/live_management_page.dart:42"
       ],
       "limitations": null,
       "verification": {
@@ -8199,7 +8216,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:24"
+        "lib/mobile_ui/management/live_management_page.dart:26"
       ],
       "limitations": null,
       "verification": {
@@ -8384,7 +8401,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:25"
+        "lib/mobile_ui/management/live_management_page.dart:27"
       ],
       "limitations": null,
       "verification": {
@@ -8820,7 +8837,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:34"
+        "lib/mobile_ui/management/live_management_page.dart:36"
       ],
       "limitations": null,
       "verification": {
@@ -9309,7 +9326,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:30"
+        "lib/mobile_ui/management/live_management_page.dart:32"
       ],
       "limitations": null,
       "verification": {
@@ -9883,15 +9900,20 @@
       },
       "domain": "Logs",
       "batch": "4A",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/overview/live_log_repository.dart",
+      "native": [
+        "lib/data/overview/live_log_repository.dart:68"
+      ],
+      "limitations": "移动端导出服务端脱敏 ZIP，可选择时段。使用 Android/iOS 系统文件选择器。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_log_page.dart",
+        "lib/mobile_ui/overview/log_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/logs/history": {
@@ -9942,18 +9964,19 @@
       },
       "domain": "Logs",
       "batch": "4A",
-      "repository": null,
+      "repository": "lib/data/overview/live_log_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:54"
+        "lib/data/overview/live_log_repository.dart:91"
       ],
-      "limitations": null,
+      "limitations": "读取服务端内存日志，按 time、level 和 data 灌入页面。确认路由缺失时回退到 /api/log-history。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/overview/live_log_page.dart",
+        "lib/mobile_ui/overview/log_page.dart"
       ],
       "contractCorrection": null
     },
@@ -10012,15 +10035,20 @@
       },
       "domain": "Logs",
       "batch": "4A",
-      "repository": null,
-      "native": [],
-      "limitations": "logs.py and log_service.py implement Last-Event-ID replay.",
+      "repository": "lib/data/overview/live_log_repository.dart",
+      "native": [
+        "lib/data/overview/live_log_repository.dart:112"
+      ],
+      "limitations": "按页面及应用前台状态订阅，使用 Last-Event-ID 恢复服务端缓存内的记录。确认路由缺失时回退到 /api/live-log。",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_log_page.dart",
+        "lib/mobile_ui/overview/log_page.dart"
+      ],
       "contractCorrection": "logs.py and log_service.py implement Last-Event-ID replay."
     },
     "GET /api/v1/mcp/servers": {
@@ -10073,7 +10101,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:46"
+        "lib/mobile_ui/management/live_management_page.dart:48"
       ],
       "limitations": null,
       "verification": {
@@ -10211,7 +10239,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:26"
+        "lib/mobile_ui/management/live_management_page.dart:28"
       ],
       "limitations": null,
       "verification": {
@@ -10568,9 +10596,9 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:84",
-        "lib/mobile_ui/management/live_management_page.dart:23",
-        "lib/mobile_ui/management/live_management_page.dart:37"
+        "lib/core/api/astrbot_api.dart:87",
+        "lib/mobile_ui/management/live_management_page.dart:25",
+        "lib/mobile_ui/management/live_management_page.dart:39"
       ],
       "limitations": null,
       "verification": {
@@ -11160,7 +11188,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:36"
+        "lib/mobile_ui/management/live_management_page.dart:38"
       ],
       "limitations": null,
       "verification": {
@@ -13019,9 +13047,9 @@
       "batch": "4C",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:83",
-        "lib/mobile_ui/conversations/live_chat_page.dart:194",
-        "lib/mobile_ui/management/live_management_page.dart:19"
+        "lib/core/api/astrbot_api.dart:86",
+        "lib/mobile_ui/conversations/live_chat_page.dart:200",
+        "lib/mobile_ui/management/live_management_page.dart:21"
       ],
       "limitations": null,
       "verification": {
@@ -13681,7 +13709,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:49"
+        "lib/mobile_ui/management/live_management_page.dart:51"
       ],
       "limitations": null,
       "verification": {
@@ -14478,10 +14506,11 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:78",
-        "lib/core/api/astrbot_api.dart:151"
+        "lib/core/api/astrbot_api.dart:81",
+        "lib/core/api/astrbot_api.dart:88",
+        "lib/core/api/astrbot_api.dart:165"
       ],
-      "limitations": null,
+      "limitations": "活动统计与 system、process 资源采样分开获取。离线保留对应时点的数字样本，无法采样的磁盘容量显示为空。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -14489,7 +14518,8 @@
       "contractReviewed": true,
       "uiEntry": [
         "lib/mobile_ui/overview/live_activity_trend_page.dart",
-        "lib/mobile_ui/overview/live_overview_page.dart"
+        "lib/mobile_ui/overview/live_overview_page.dart",
+        "lib/mobile_ui/overview/overview_page.dart"
       ],
       "contractCorrection": null
     },
@@ -14548,7 +14578,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -14619,8 +14649,8 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:81",
-        "lib/core/api/astrbot_api.dart:149"
+        "lib/core/api/astrbot_api.dart:84",
+        "lib/core/api/astrbot_api.dart:163"
       ],
       "limitations": null,
       "verification": {
@@ -14680,7 +14710,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:80"
+        "lib/core/api/astrbot_api.dart:83"
       ],
       "limitations": null,
       "verification": {
@@ -14740,7 +14770,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -14829,11 +14859,10 @@
       "batch": "4A",
       "repository": null,
       "native": [
-        "lib/core/api/astrbot_api.dart:45",
-        "lib/core/api/astrbot_api.dart:49",
-        "lib/services/dashboard_auth.dart:55",
-        "lib/services/dashboard_auth.dart:153",
-        "lib/mobile_ui/settings/live_settings_page.dart:198"
+        "lib/core/api/astrbot_api.dart:51",
+        "lib/services/dashboard_auth.dart:57",
+        "lib/services/dashboard_auth.dart:173",
+        "lib/mobile_ui/settings/live_settings_page.dart:203"
       ],
       "limitations": null,
       "verification": {
@@ -14890,7 +14919,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -14952,7 +14981,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:197"
+        "lib/mobile_ui/settings/live_settings_page.dart:202"
       ],
       "limitations": null,
       "verification": {
@@ -15133,7 +15162,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:35"
+        "lib/mobile_ui/management/live_management_page.dart:37"
       ],
       "limitations": null,
       "verification": {
@@ -15348,7 +15377,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:45"
+        "lib/mobile_ui/management/live_management_page.dart:47"
       ],
       "limitations": null,
       "verification": {
@@ -15470,10 +15499,10 @@
         "reason": null
       },
       "domain": "Logs",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:55"
+        "lib/mobile_ui/management/live_management_page.dart:56"
       ],
       "limitations": null,
       "verification": {
@@ -15533,7 +15562,7 @@
         "reason": null
       },
       "domain": "Logs",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -15605,7 +15634,7 @@
         "reason": null
       },
       "domain": "Logs",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -16104,7 +16133,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:454"
+        "lib/mobile_ui/management/live_management_page.dart:443"
       ],
       "limitations": null,
       "verification": {
@@ -16189,7 +16218,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:414"
+        "lib/mobile_ui/management/live_management_page.dart:403"
       ],
       "limitations": null,
       "verification": {
@@ -16420,7 +16449,7 @@
       "batch": "4B",
       "repository": null,
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:228"
+        "lib/mobile_ui/conversations/live_chat_page.dart:234"
       ],
       "limitations": null,
       "verification": {
@@ -16578,7 +16607,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:430"
+        "lib/mobile_ui/management/live_management_page.dart:419"
       ],
       "limitations": null,
       "verification": {
@@ -16654,7 +16683,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:458"
+        "lib/mobile_ui/management/live_management_page.dart:447"
       ],
       "limitations": null,
       "verification": {
@@ -16817,7 +16846,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:426"
+        "lib/mobile_ui/management/live_management_page.dart:415"
       ],
       "limitations": null,
       "verification": {
@@ -16902,7 +16931,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:423"
+        "lib/mobile_ui/management/live_management_page.dart:412"
       ],
       "limitations": null,
       "verification": {
@@ -17061,7 +17090,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:420"
+        "lib/mobile_ui/management/live_management_page.dart:409"
       ],
       "limitations": null,
       "verification": {
@@ -17297,7 +17326,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:417"
+        "lib/mobile_ui/management/live_management_page.dart:406"
       ],
       "limitations": null,
       "verification": {
@@ -17461,7 +17490,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:438"
+        "lib/mobile_ui/management/live_management_page.dart:427"
       ],
       "limitations": null,
       "verification": {
@@ -17624,7 +17653,7 @@
       "batch": "4C",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:434"
+        "lib/mobile_ui/management/live_management_page.dart:423"
       ],
       "limitations": null,
       "verification": {
@@ -17874,7 +17903,7 @@
         "aliasOf": "POST /api/v1/auth/login"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:193"
+        "lib/services/dashboard_auth.dart:220"
       ],
       "applicability": {
         "status": "alias",
@@ -21676,7 +21705,7 @@
         "aliasOf": "POST /api/v1/system/restart"
       },
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:367"
+        "lib/mobile_ui/settings/live_settings_page.dart:372"
       ],
       "applicability": {
         "status": "alias",
@@ -21756,7 +21785,7 @@
       },
       "reviewRequired": false,
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "uiEntry": null,
       "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
@@ -22544,7 +22573,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/services/dashboard_auth.dart:193"
+        "lib/services/dashboard_auth.dart:220"
       ],
       "limitations": null,
       "verification": {
@@ -22866,7 +22895,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:266"
+        "lib/mobile_ui/settings/live_settings_page.dart:271"
       ],
       "limitations": null,
       "verification": {
@@ -23774,8 +23803,8 @@
       "batch": "4B",
       "repository": null,
       "native": [
-        "lib/core/api/astrbot_api.dart:181",
-        "lib/mobile_ui/conversations/live_chat_page.dart:129"
+        "lib/core/api/astrbot_api.dart:195",
+        "lib/mobile_ui/conversations/live_chat_page.dart:135"
       ],
       "limitations": "open_api.py: _build_streaming_chat_response sends SSE or a JSON error.",
       "verification": {
@@ -24137,7 +24166,7 @@
       "batch": "4B",
       "repository": null,
       "native": [
-        "lib/mobile_ui/conversations/live_chat_page.dart:178"
+        "lib/mobile_ui/conversations/live_chat_page.dart:184"
       ],
       "limitations": null,
       "verification": {
@@ -24839,7 +24868,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:485"
+        "lib/mobile_ui/management/live_management_page.dart:474"
       ],
       "limitations": null,
       "verification": {
@@ -28980,7 +29009,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -29048,7 +29077,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -29116,7 +29145,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -29184,7 +29213,7 @@
         "reason": null
       },
       "domain": "Stats",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -29314,7 +29343,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:367"
+        "lib/mobile_ui/settings/live_settings_page.dart:372"
       ],
       "limitations": null,
       "verification": {
@@ -31759,7 +31788,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:530"
+        "lib/mobile_ui/management/live_management_page.dart:519"
       ],
       "limitations": null,
       "verification": {
@@ -31902,7 +31931,7 @@
         "reason": null
       },
       "domain": "Logs",
-      "batch": "4A",
+      "batch": "4D",
       "repository": null,
       "native": [],
       "limitations": null,
@@ -34363,13 +34392,13 @@
     "specPaths": 250,
     "specOperations": 335,
     "sdkOperations": 335,
-    "nativeSpecOperations": 57,
-    "repositoryOperations": 6,
-    "uiRecordedOperations": 57,
+    "nativeSpecOperations": 59,
+    "repositoryOperations": 9,
+    "uiRecordedOperations": 59,
     "verifiedSpecOperations": 0,
     "legacyRoutes": 223,
     "otherRoutes": 4,
-    "legacyNativeOperations": 5,
+    "legacyNativeOperations": 7,
     "otherNativeOperations": 0
   },
   "baselineNativeSpecOperations": 57

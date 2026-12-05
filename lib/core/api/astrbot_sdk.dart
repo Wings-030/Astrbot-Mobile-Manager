@@ -35,12 +35,14 @@ class ApiCallOptions {
     this.cancellation,
     this.retryOnReconnect = true,
     this.onDownloadHeaders,
+    this.onSseOpen,
   });
 
   final String? developerApiKey;
   final bool authenticateSetup;
   final CancelToken? cancellation;
   final bool retryOnReconnect;
+  final void Function()? onSseOpen;
   final void Function(String? mime, String? disposition, int? length)?
   onDownloadHeaders;
 }
@@ -321,6 +323,7 @@ class AstrBotSdk {
     handshakeTimeout: const Duration(seconds: 45),
     decode: (response) async* {
       if (response.mime == 'text/event-stream') {
+        options.onSseOpen?.call();
         yield* _parseEvents(response.bytes);
       } else if (operation.protocol == ApiProtocol.sseOrJson) {
         yield DashboardJsonEvent(
@@ -433,27 +436,38 @@ class AstrBotSdk {
     Duration? handshakeTimeout,
     required Stream<T> Function(DashboardResponse) decode,
   }) async* {
+    final channel = _selectedChannel;
+    final credentials =
+        operation == AstrBotOperation.downloadBackup && query['token'] != null
+        ? _credentials(ApiAuthentication.scopedToken, options)
+        : _credentials(operation.auth, options);
+    Stream<T> request(String endpoint, DashboardMethod method) =>
+        _network.exchange(
+          channel,
+          endpoint,
+          method: method,
+          credentials: credentials,
+          query: query,
+          headers: headers,
+          body: _requestBody(body, contentType),
+          contentType: contentType,
+          cancellation: options.cancellation,
+          accept: accept,
+          receiveTimeout: receiveTimeout,
+          handshakeTimeout: handshakeTimeout,
+          decode: decode,
+        );
+
     try {
-      final credentials =
-          operation == AstrBotOperation.downloadBackup && query['token'] != null
-          ? _credentials(ApiAuthentication.scopedToken, options)
-          : _credentials(operation.auth, options);
-      yield* _network.exchange(
-        _selectedChannel,
-        _path(operation, path),
-        method: operation.method,
-        credentials: credentials,
-        query: query,
-        headers: headers,
-        body: _requestBody(body, contentType),
-        contentType: contentType,
-        cancellation: options.cancellation,
-        accept: accept,
-        receiveTimeout: receiveTimeout,
-        handshakeTimeout: handshakeTimeout,
-        decode: decode,
-      );
+      yield* request(_path(operation, path), operation.method);
     } on AstrBotApiException catch (error) {
+      final legacy = _legacyRequests[operation];
+      if (legacy != null &&
+          options.developerApiKey == null &&
+          _isMissingRoute(error)) {
+        yield* request(legacy.path, legacy.method);
+        return;
+      }
       throw _versionError(operation, error);
     }
   }
@@ -531,6 +545,14 @@ const _legacyRequests = {
   AstrBotOperation.getStartTime: (
     method: DashboardMethod.get,
     path: '/api/stat/start-time',
+  ),
+  AstrBotOperation.getLogHistory: (
+    method: DashboardMethod.get,
+    path: '/api/log-history',
+  ),
+  AstrBotOperation.streamLiveLogs: (
+    method: DashboardMethod.get,
+    path: '/api/live-log',
   ),
   AstrBotOperation.testGhproxyConnection: (
     method: DashboardMethod.post,

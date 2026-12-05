@@ -10,6 +10,7 @@ import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import '../overview/activity_metric.dart';
 import '../overview/live_activity_trend_page.dart';
+import '../overview/live_log_page.dart';
 import '../overview/overview_page.dart';
 import 'service_list_page.dart';
 
@@ -52,7 +53,6 @@ enum LiveResource {
     id: 'name',
     flag: 'active',
   ),
-  logs('日志', AstrBotOperation.getLogHistory, field: 'logs'),
   traces('Trace', AstrBotOperation.listTraces, field: 'traces', id: 'trace_id'),
   backups('备份', AstrBotOperation.listBackups, field: 'items', id: 'filename');
 
@@ -180,7 +180,10 @@ class LiveManagementPage extends StatelessWidget {
                   ),
                 ),
               ),
-              row(LiveResource.logs),
+              PreviewRow(
+                label: '日志',
+                onTap: () => openLiveLogs(context, session),
+              ),
               row(LiveResource.traces),
             ],
           ),
@@ -261,10 +264,7 @@ class _LiveResourcePageState extends State<LiveResourcePage> {
     }
     return [
       for (final record in records)
-        if (record is Map<String, dynamic>)
-          _itemFromRecord(resource, record)
-        else if (resource == LiveResource.logs && record is String)
-          (id: null, title: record, detail: null, enabled: null),
+        if (record is Map<String, dynamic>) _itemFromRecord(resource, record),
     ];
   }
 

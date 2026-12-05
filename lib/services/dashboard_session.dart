@@ -47,7 +47,9 @@ class DashboardSession extends ChangeNotifier {
   int get selectedTab => _selectedTab;
 
   void selectTab(int index) {
-    if (_scope != null) _selectedTab = index;
+    if (_scope == null) return;
+    _selectedTab = index;
+    if (index == 0) unawaited(_overview.refresh());
   }
 
   String readChatDraft(String conversationId) =>
@@ -64,6 +66,8 @@ class DashboardSession extends ChangeNotifier {
 
   bool get online => !_disposed && _channel != null;
   bool get authenticated => _auth.authenticated;
+  ConnectionChannel? get verifiedChannel =>
+      online && _auth.verifiedOnChannel ? _channel : null;
   bool get restoring => _auth.restoring || _signOutInProgress != null;
   bool get canRetryRestore =>
       !restoring &&

@@ -9,7 +9,16 @@ import '../local/dashboard_database.dart';
 import '../sync/refresh_gate.dart';
 import 'overview_repository.dart';
 
-enum _Part { activity, startedAt, tokenTrend, platforms, providers, plugins }
+enum _Part {
+  activity,
+  startedAt,
+  tokenTrend,
+  platforms,
+  providers,
+  plugins,
+  hostResources,
+  processResources,
+}
 
 typedef _Snapshot = ({int syncedAt, Object? value});
 
@@ -204,6 +213,8 @@ class LiveOverviewRepository extends ChangeNotifier
       _Part.providers: providers.where((item) => item.status == '已启用').length,
     if (remote.plugins case final plugins?)
       _Part.plugins: plugins.where((item) => item.status == '已启用').length,
+    _Part.hostResources: ?remote.hostResources?.toJson(),
+    _Part.processResources: ?remote.processResources?.toJson(),
   };
 
   static OverviewData? _decode(Map<_Part, _Snapshot> parts) {
@@ -214,6 +225,12 @@ class LiveOverviewRepository extends ChangeNotifier
     final startedAt = parts[_Part.startedAt]?.value as int?;
     List<int> series(Object? value) =>
         value == null ? const [] : List<int>.unmodifiable(value as List);
+    DateTime? observed(_Part part) => switch (parts[part]) {
+      (syncedAt: final time, value: _) => DateTime.fromMillisecondsSinceEpoch(
+        time,
+      ),
+      null => null,
+    };
     return OverviewData(
       observedAt: DateTime.fromMillisecondsSinceEpoch(activity.syncedAt),
       startedAt: startedAt == null
@@ -228,6 +245,12 @@ class LiveOverviewRepository extends ChangeNotifier
       availableProviders: parts[_Part.providers]?.value as int?,
       enabledPlugins: parts[_Part.plugins]?.value as int?,
       hasServiceFailures: platform?['failed'] as bool?,
+      hostResources: HostResources.parse(parts[_Part.hostResources]?.value),
+      processResources: ProcessResources.parse(
+        parts[_Part.processResources]?.value,
+      ),
+      hostObservedAt: observed(_Part.hostResources),
+      processObservedAt: observed(_Part.processResources),
     );
   }
 }

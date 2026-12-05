@@ -17,6 +17,7 @@ import 'overview/activity_metric.dart';
 import 'overview/activity_trend_page.dart';
 import 'overview/overview_page.dart';
 import 'settings/settings_page.dart';
+import 'settings/system_pages.dart';
 
 class MobilePreviewApp extends StatefulWidget {
   const MobilePreviewApp({super.key});
@@ -88,6 +89,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
           onOpenSettings: () => PreviewTabs.select(context, _settingsTab),
           onOpenTrend: (metric) => _openTrend(context, metric),
           onOpenService: (category) => _openService(context, category),
+          onOpenDiagnostics: () => openDemoDiagnostics(context, _demo),
         ),
       ),
       (
