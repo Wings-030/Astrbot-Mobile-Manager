@@ -1,6 +1,6 @@
 # Phase 5 · 实时通信、同步及弱网体验完善
 
-[返回实施索引](../ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](../ARCHITECTURE_PLAN.md#phase-5) · [实施与验收边界](../ARCHITECTURE_PLAN.md#implementation-rules)
+[返回实施索引](ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](ARCHITECTURE_PLAN.md#phase-5) · [实施与验收边界](ARCHITECTURE_PLAN.md#implementation-rules)
 
 在 Phase 4 已接入的业务上，完善断线、重连、前后台切换和多端修改时的数据与交互状态。
 

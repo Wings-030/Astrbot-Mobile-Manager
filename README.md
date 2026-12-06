@@ -107,7 +107,7 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 
 ## Known limitations
 
-- The SDK targets AstrBot v4.30.3. Older versions may lack some endpoints. Plugin-defined pages use the official WebUI. See the [compatibility and verification record](docs/architecture/PHASE_7.md#api-与兼容性).
+- The SDK targets AstrBot v4.30.3. Older versions may lack some endpoints. Plugin-defined pages use the official WebUI. See the [compatibility and verification record](docs/archive/architecture-refactor/PHASE_7.md#api-与兼容性).
 - The native interface is in Simplified Chinese. AstrBot controls the WebUI language and appearance.
 - You can save multiple server profiles and use one active connection at a time.
 

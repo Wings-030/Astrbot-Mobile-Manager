@@ -1,13 +1,15 @@
 # AstrBot Mobile Manager · 架构重构与实施方案
 
-> 状态：Phase 1–7 已完成代码实施和本地自动化回归。Beta 版继续进行真实 API 联调和设备验收。参见 [Phase 7 交接](architecture/PHASE_7.md)。\
+> 归档于 2026-12-07。本文记录 v0.3.0-beta 的架构重构、实施过程和交接。
+
+> 状态：Phase 1–7 已完成代码实施和本地自动化回归。Beta 版继续进行真实 API 联调和设备验收。参见 [Phase 7 交接](PHASE_7.md)。\
 > 日期：2026-12-04  
 > 项目：[Wings-030/Astrbot-Mobile-Manager](https://github.com/Wings-030/Astrbot-Mobile-Manager)  
 > 本次客户端源码核对基线：`1c06c433fd5725b4c5355829c375dc6153d51a27`\
 > 文档归档提交：`657299f1323b928ff870eaacf7b767927dc1dfd2`  
 > 历史 API 静态核对基线：上游 `6dc6d31289bc30c058037fdb8cd3e63611ef74eb`，客户端 `b52a3ad6f3cb1dc63c22e5f7f0560bdbb4e8570a`\
 > 当前适配目标：[AstrBot v4.30.3](https://github.com/AstrBotDevs/AstrBot/releases/tag/v4.30.3)，正式版提交 `4942cf36c7f00f369486e58caff35780250d9b9f`  
-> 发布版本：[`v0.3.0-beta`](RELEASE_NOTES_0.3.0-beta.md)，项目版本 `0.3.0-beta+3`
+> 发布版本：[`v0.3.0-beta`](../../RELEASE_NOTES_0.3.0-beta.md)，项目版本 `0.3.0-beta+3`
 
 ## 1. 背景与重构目标
 
@@ -203,7 +205,7 @@ Phase 1 已完成 SSH 通道与实例身份隔离。当前连接存储只有一�
 
 认证状态与 SSH 连接、实际 Base URL、页面组件生命周期分离。使用 `flutter_secure_storage` 按稳定服务器 ID 和账号身份存储仍有效的 Dashboard Token、必要的认证元数据和 SSH 凭据；不为绕过 TOTP 或会话过期而明文存储 Dashboard 密码。SSH 凭据继续沿用现有安全存储策略。
 
-Phase 1 由应用持有 `DashboardSession`，并由 `DashboardAuth` 持久化原生面板凭据。页面重建和本地转发端口变化时继续使用同一实例的凭据。冷启动后通过受保护的 `GET /api/v1/stats/version` 恢复有效会话。[Phase 1 实施记录](architecture/PHASE_1.md#原生登录与-webui)
+Phase 1 由应用持有 `DashboardSession`，并由 `DashboardAuth` 持久化原生面板凭据。页面重建和本地转发端口变化时继续使用同一实例的凭据。冷启动后通过受保护的 `GET /api/v1/stats/version` 恢复有效会话。[Phase 1 实施记录](PHASE_1.md#原生登录与-webui)
 
 启动时读取对应实例的会话和非敏感缓存，连接可用后依据上游实际机制验证 Token。若服务端没有刷新令牌，则不自行发明刷新协议。过期、撤销、账号变化或 TOTP 要求重新认证时，进入明确的认证失效状态，提示用户完成登录；离线只读缓存仅在当前本地访问策略允许时显示。
 
@@ -527,15 +529,15 @@ Phase 2 将原始规范、规范处理脚本及补丁、生成器配置、生成
 
 | 阶段 | 实施文档 |
 | --- | --- |
-| Phase 1 | [连接、认证与统一网络层](architecture/PHASE_1.md)（代码已实现） |
-| Phase 2 | [完整 API SDK 与传输协议](architecture/PHASE_2.md)（代码已实现） |
-| Phase 3 | [本地数据库、Repository 与同步基础](architecture/PHASE_3.md) |
-| Phase 4 | [全量真实业务接入与 UI 迁移](architecture/PHASE_4.md)（[4A](architecture/PHASE_4.md#phase-4a)、[4B](architecture/PHASE_4.md#phase-4b)、[4C](architecture/PHASE_4.md#phase-4c)、[4D](architecture/PHASE_4.md#phase-4d)） |
-| Phase 5 | [实时通信、同步及弱网体验完善](architecture/PHASE_5.md) |
-| Phase 6 | [多服务器配置、直连与连接 UI 统一](architecture/PHASE_6.md) |
-| Phase 7 | [架构收尾与版本准备](architecture/PHASE_7.md) |
+| Phase 1 | [连接、认证与统一网络层](PHASE_1.md)（代码已实现） |
+| Phase 2 | [完整 API SDK 与传输协议](PHASE_2.md)（代码已实现） |
+| Phase 3 | [本地数据库、Repository 与同步基础](PHASE_3.md) |
+| Phase 4 | [全量真实业务接入与 UI 迁移](PHASE_4.md)（[4A](PHASE_4.md#phase-4a)、[4B](PHASE_4.md#phase-4b)、[4C](PHASE_4.md#phase-4c)、[4D](PHASE_4.md#phase-4d)） |
+| Phase 5 | [实时通信、同步及弱网体验完善](PHASE_5.md) |
+| Phase 6 | [多服务器配置、直连与连接 UI 统一](PHASE_6.md) |
+| Phase 7 | [架构收尾与版本准备](PHASE_7.md) |
 
-新对话可指定要实施的阶段及文档路径。Phase 4 可指定单个批次，例如「按 docs/architecture/PHASE_4.md 实施 4A」。
+新对话可指定要实施的阶段及文档路径。Phase 4 可指定单个批次，例如「按 [Phase 4 实施文档](PHASE_4.md) 实施 4A」。
 
 <a id="phase-1"></a>
 
@@ -547,7 +549,7 @@ Phase 2 将原始规范、规范处理脚本及补丁、生成器配置、生成
 
 Phase 1 已完成代码实施，后续阶段沿用其 SSH 通道、实例身份、认证隔离及 `LiveDashboard` 的稳定 `instanceId` Key。多服务器配置管理、直连与连接界面统一归 Phase 6。
 
-源码入口与会话、重试规则见 [Phase 1 实施记录](architecture/PHASE_1.md)。
+源码入口与会话、重试规则见 [Phase 1 实施记录](PHASE_1.md)。
 
 <a id="phase-2"></a>
 
@@ -685,6 +687,6 @@ Phase 1 已完成代码实施，后续阶段沿用其 SSH 通道、实例身份�
 
 实施顺序为 Phase 1 连接与认证 → Phase 2 完整 SDK → Phase 3 数据层 → Phase 4 全量真实业务接入 → Phase 5 实时与同步 → Phase 6 多服务器配置、直连与连接 UI → Phase 7 收尾与发布准备。
 
-[Phase 7 交接](architecture/PHASE_7.md) 记录本轮收尾后的代码、API 适配边界及维护者验收事项。
+[Phase 7 交接](PHASE_7.md) 记录本轮收尾后的代码、API 适配边界及维护者验收事项。
 
 本文件基于此前《AstrBot Mobile Manager：连接、API 与本地数据同步架构方案（修订版）》及已有仓库源码审查、Issue、归档操作和后续讨论重新编写。全量接入、阶段重新编号、延后直连、独立认证及无自动测试清单属于本次明确调整；更细的请求 generation、账号隔离、结果未知处理、消息关联和配置草稿限制属于新增设计建议。已实现阶段的源码入口和运行规则记录在对应阶段文档中，后续章节描述重构目标。

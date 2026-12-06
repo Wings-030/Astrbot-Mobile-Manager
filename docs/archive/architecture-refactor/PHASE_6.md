@@ -1,12 +1,12 @@
 # Phase 6 · 多服务器配置、直连与连接 UI 统一
 
-[返回实施索引](../ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](../ARCHITECTURE_PLAN.md#phase-6) · [实施与验收边界](../ARCHITECTURE_PLAN.md#implementation-rules)
+[返回实施索引](ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](ARCHITECTURE_PLAN.md#phase-6) · [实施与验收边界](ARCHITECTURE_PLAN.md#implementation-rules)
 
 支持保存多个 AstrBot 实例，同一时间仅连接和管理一个。沿用已有业务架构接入直连，将多服务器配置和首次连接迁移至现有 Cupertino 设计。
 
 ## 开工前
 
-继续使用已完成的实例身份、认证隔离和 Repository。先读 [应用入口](../../lib/app.dart)、[连接配置存储](../../lib/core/storage/connection_store.dart)、[首次连接界面](../../lib/screens/connection/connection_screen.dart)、[连接状态界面](../../lib/screens/connection/connection_status.dart)、[Android 网络配置](../../android/app/src/main/res/xml/network_security_config.xml) 和 [iOS Info.plist](../../ios/Runner/Info.plist)。对应 [Issue #4](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/4)。
+继续使用已完成的实例身份、认证隔离和 Repository。先读 [应用入口](../../../lib/app.dart)、[连接配置存储](../../../lib/core/storage/connection_store.dart)、[首次连接界面](../../../lib/screens/connection/connection_screen.dart)、[连接状态界面](../../../lib/screens/connection/connection_status.dart)、[Android 网络配置](../../../android/app/src/main/res/xml/network_security_config.xml) 和 [iOS Info.plist](../../../ios/Runner/Info.plist)。对应 [Issue #4](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/4)。
 
 ## 本次实施
 

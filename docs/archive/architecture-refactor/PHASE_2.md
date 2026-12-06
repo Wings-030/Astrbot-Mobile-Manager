@@ -1,12 +1,12 @@
 # Phase 2 · 完整 API SDK 与传输协议
 
-[返回实施索引](../ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](../ARCHITECTURE_PLAN.md#phase-2) · [实施与验收边界](../ARCHITECTURE_PLAN.md#implementation-rules)
+[返回实施索引](ARCHITECTURE_PLAN.md#phase-index) · [主方案阶段说明](ARCHITECTURE_PLAN.md#phase-2) · [实施与验收边界](ARCHITECTURE_PLAN.md#implementation-rules)
 
 一次性交付固定上游版本的完整 API 调用能力。Phase 3 建立共享业务模型与数据层基础，Phase 4A–4D 补齐各业务域的实际响应类型、解析、映射和页面接入。
 
 ## 开工前
 
-接续 Phase 1 的 [DashboardAuth](../../lib/services/dashboard_auth.dart) 和 [DashboardNetwork](../../lib/core/api/dashboard_network.dart)。以主方案首页记录的 AstrBot 正式版为目标，核对 `openspec/openapi-v1.yaml`、`dashboard/src/api/v1.ts` 和服务端路由、鉴权依赖及处理逻辑。沿 [AstrBotApi](../../lib/core/api/astrbot_api.dart)、认证请求及各 Live 页面追踪现有正式调用。
+接续 Phase 1 的 [DashboardAuth](../../../lib/services/dashboard_auth.dart) 和 [DashboardNetwork](../../../lib/core/api/dashboard_network.dart)。以主方案首页记录的 AstrBot 正式版为目标，核对 `openspec/openapi-v1.yaml`、`dashboard/src/api/v1.ts` 和服务端路由、鉴权依赖及处理逻辑。沿 [AstrBotApi](../../../lib/core/api/astrbot_api.dart)、认证请求及各 Live 页面追踪现有正式调用。
 
 ## 本次实施
 
@@ -45,7 +45,7 @@ python -m pip install -r tool/astrbot_api/requirements.txt
 python tool/astrbot_api/generate.py
 ```
 
-[原始 YAML](api/openapi-v1.yaml) 与生成器 JAR 均校验固定 SHA-256。生成阶段保留 OpenAPI 3.1，将类型数组和 `nullable` 统一为显式空值分支，并按 [generator.json](../../tool/astrbot_api/generator.json) 应用自定义模板。操作级鉴权、别名和协议差异的改写及依据见 [patches.json](../../tool/astrbot_api/patches.json)。[dart-dio 模板](../../tool/astrbot_api/templates/api.mustache) 生成调用方法，脚本生成 JSON 模型。产物位于 [`lib/core/api/generated/`](../../lib/core/api/generated/)。
+[原始 YAML](../../architecture/api/openapi-v1.yaml) 与生成器 JAR 均校验固定 SHA-256。生成阶段保留 OpenAPI 3.1，将类型数组和 `nullable` 统一为显式空值分支，并按 [generator.json](../../../tool/astrbot_api/generator.json) 应用自定义模板。操作级鉴权、别名和协议差异的改写及依据见 [patches.json](../../../tool/astrbot_api/patches.json)。[dart-dio 模板](../../../tool/astrbot_api/templates/api.mustache) 生成调用方法，脚本生成 JSON 模型。产物位于 [`lib/core/api/generated/`](../../../lib/core/api/generated/)。
 
 复核 7.17.0 的 `json_serializable` Beta 输出时，`SuccessEnvelope.data` 为 `Object?`，`SessionRuleRequest.profileId` 等字段只生成普通可空属性，构造函数无法表达省略与显式 `null` 两种调用意图。项目模型使用 `ApiField` 表示该区别，开放配置和复杂联合保留 JSON 结构。生成配置中的 `built_value` 用于加载 `dart-dio` 模板。SDK 使用 Python、Java 和 Dart formatter 生成。Drift 单独通过 `build_runner` 生成数据库代码。 [dart-dio 生成器文档](https://openapi-generator.tech/docs/generators/dart-dio/)
 
@@ -65,7 +65,7 @@ python tool/astrbot_api/generate.py --upstream-git F:/AstrBot --refresh-native
 
 ### 覆盖与验收
 
-唯一机器可读清单为 [coverage.json](api/coverage.json)。脚本按 Method + 完整 Path 合并，刷新规范和 SDK 生成字段，保留适用性、业务域、Repository、UI 与验证记录。删除的操作和契约变更会标记待核对。
+唯一机器可读清单为 [coverage.json](../../architecture/api/coverage.json)。脚本按 Method + 完整 Path 合并，刷新规范和 SDK 生成字段，保留适用性、业务域、Repository、UI 与验证记录。删除的操作和契约变更会标记待核对。
 
 | 证据维度 | Phase 2 结果 |
 | --- | --- |

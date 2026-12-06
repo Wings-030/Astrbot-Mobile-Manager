@@ -107,7 +107,7 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 
 ## 已知限制
 
-- SDK 固定适配 AstrBot v4.30.3。旧版本可能缺少部分接口，动态插件页面通过官方 WebUI 打开。详见 [API 兼容与验收记录](docs/architecture/PHASE_7.md#api-与兼容性)。
+- SDK 固定适配 AstrBot v4.30.3。旧版本可能缺少部分接口，动态插件页面通过官方 WebUI 打开。详见 [API 兼容与验收记录](docs/archive/architecture-refactor/PHASE_7.md#api-与兼容性)。
 - 原生界面使用简体中文，WebUI 的语言和外观由 AstrBot 控制。
 - 可保存多个服务器配置，同时使用一个活动连接。
 
