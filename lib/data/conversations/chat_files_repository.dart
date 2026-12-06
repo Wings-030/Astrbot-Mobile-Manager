@@ -27,6 +27,7 @@ class ChatFilesRepository {
     final options = ApiCallOptions(
       cancellation: cancellation,
       retryOnReconnect: false,
+      trackWriteOutcome: true,
     );
     final media = _mime(file);
     if (size <= _chunkThreshold) {
@@ -52,7 +53,7 @@ class ChatFilesRepository {
     if (id == null)
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
     final session = ChatUploadSessionRequest(uploadId: id);
-    var completed = false;
+    var completing = false;
     try {
       final chunkSize = init['chunk_size'];
       if (chunkSize is! int ||
@@ -77,25 +78,28 @@ class ChatFilesRepository {
             options: options,
           );
         } on AstrBotApiException catch (error) {
-          if (error.problem != AstrBotApiProblem.unavailable ||
+          if (error.problem != AstrBotApiProblem.resultUnknown ||
               cancellation.isCancelled)
             rethrow;
           final status = chatObject(
-            await sdk.statusFileUpload(body: session, options: options),
+            await sdk.statusFileUpload(
+              body: session,
+              options: ApiCallOptions(cancellation: cancellation),
+            ),
           );
           final received = status['received_chunks'];
           if (received is! List || !received.contains(index)) rethrow;
         }
         progress(end / size);
       }
+      completing = true;
       final result = await sdk.completeFileUpload(
         body: session,
         options: options,
       );
-      completed = true;
       return _attachment(result);
     } finally {
-      if (!completed) {
+      if (!completing) {
         try {
           await sdk.abortFileUpload(
             body: session,
@@ -134,7 +138,10 @@ class ChatFilesRepository {
   Future<void> discard(String id) async {
     await _sdk().deleteAttachment(
       attachmentId: id,
-      options: const ApiCallOptions(retryOnReconnect: false),
+      options: const ApiCallOptions(
+        retryOnReconnect: false,
+        trackWriteOutcome: true,
+      ),
     );
   }
 

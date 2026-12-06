@@ -12,8 +12,9 @@ Future<MultipartFile> managementFile(XFile file) async =>
     );
 
 class LiveKnowledgeRepository {
-  const LiveKnowledgeRepository(this.sdk);
-  final AstrBotSdk sdk;
+  const LiveKnowledgeRepository(this._sdk);
+  final AstrBotSdk Function() _sdk;
+  AstrBotSdk get sdk => _sdk();
 
   Future<ConfigMap> libraries(int page) async =>
       managementObject(await sdk.listKnowledgeBases(page: page, pageSize: 25));
@@ -128,8 +129,9 @@ class LiveKnowledgeRepository {
 }
 
 class LiveSkillsRepository {
-  const LiveSkillsRepository(this.sdk);
-  final AstrBotSdk sdk;
+  const LiveSkillsRepository(this._sdk);
+  final AstrBotSdk Function() _sdk;
+  AstrBotSdk get sdk => _sdk();
 
   Future<List<ConfigMap>> skills() async =>
       managementRows(managementObject(await sdk.listSkills())['skills']);

@@ -24,7 +24,7 @@ Future<void> openLiveExtensions(
     return;
   }
   final pages = _ExtensionPages(
-    LiveExtensionRepository(session.api.verifiedSdk),
+    LiveExtensionRepository(session.scopedSdk()),
     session,
   );
   await switch (area) {

@@ -28,7 +28,10 @@ class ChatCommunicationRepository {
   Future<void> sendIm(String origin, String text) async {
     await _sdk().sendImMessage(
       body: ImMessageRequest(umo: origin, message: text),
-      options: const ApiCallOptions(retryOnReconnect: false),
+      options: const ApiCallOptions(
+        retryOnReconnect: false,
+        trackWriteOutcome: true,
+      ),
     );
   }
 }

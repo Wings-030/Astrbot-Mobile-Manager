@@ -191,10 +191,12 @@ class ChatRunSnapshot {
 }
 
 typedef PendingChatMessage = ({
+  int localId,
   ChatMessage message,
   String? savedId,
   String? turnId,
-  Set<String> knownIds,
+  String? runId,
+  bool rejected,
 });
 
 class ChatHistoryPage {

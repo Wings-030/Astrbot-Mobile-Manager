@@ -59,6 +59,7 @@ class AstrBotApi {
       _auth.instanceId,
       channel: channel,
       authorization: () => authorization,
+      serverVersion: () => _auth.serverVersion,
     );
   }
 

@@ -152,7 +152,9 @@ class _LiveChatPageState extends State<LiveChatPage> {
         }
       }
     } on AstrBotApiException catch (error) {
-      if (mounted && !cancellation.isCancelled)
+      if (mounted &&
+          (!cancellation.isCancelled ||
+              error.problem == AstrBotApiProblem.resultUnknown))
         await dashboardMessage(context, error.problem.message);
     } on PlatformException {
       if (mounted) await dashboardMessage(context, '无法读取所选文件。');
@@ -186,6 +188,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
   Future<void> _options() async {
     await _change(() async {
       final action = await chatOptions(context, '会话操作', {
+        'refresh': '刷新会话历史',
         if (!widget.entry.isThread) ...{
           'rename': '重命名',
           'config': '选择配置档案',
@@ -197,6 +200,8 @@ class _LiveChatPageState extends State<LiveChatPage> {
       });
       if (!mounted) return;
       switch (action) {
+        case 'refresh':
+          await _chat.refresh();
         case 'rename':
           final name = await chatText(context, '重命名会话', initial: _chat.title);
           if (name == null || !mounted) return;
@@ -328,7 +333,15 @@ class _LiveChatPageState extends State<LiveChatPage> {
     }
   }
 
-  void _restorePending() {
+  Future<void> _restorePending() async {
+    if (!await confirmChatDelete(
+          context,
+          '放回输入框？',
+          '这条消息可能已经在服务器上。重新发送前，请先核对会话历史。',
+          confirmLabel: '放回输入框',
+        ) ||
+        !mounted)
+      return;
     final pending = _chat.takeUnconfirmed();
     if (pending == null) return;
     final draft = _draft.text;
@@ -398,9 +411,15 @@ class _LiveChatPageState extends State<LiveChatPage> {
               if (_chat.unconfirmed && !compact)
                 Wrap(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Text('发送结果待确认'),
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        _chat.pendingSaved
+                            ? '服务器已保存消息，等待同步历史'
+                            : _chat.pendingRejected
+                            ? '服务器拒绝了发送请求'
+                            : '发送结果待确认',
+                      ),
                     ),
                     CupertinoButton(
                       onPressed: online && !_chat.loading

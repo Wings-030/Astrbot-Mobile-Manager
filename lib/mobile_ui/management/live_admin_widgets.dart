@@ -8,6 +8,7 @@ import '../../data/management/live_core_management_repository.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../connected/dashboard_feedback.dart';
+import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import 'managed_form.dart';
 
@@ -64,22 +65,39 @@ class LiveAdminCatalog<T> extends StatefulWidget {
 }
 
 class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
-  late Future<List<T>> _items = widget.load();
+  Future<List<T>>? _items;
+  int? _loadedLease;
+  bool _online = true;
   bool _busy = false;
   String _query = '';
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final connection = DashboardConnectionScope.maybeOf(context);
+    _online = connection == null || connection.lease != null;
+    final visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+    final lease = connection?.lease;
+    if (_online && (_items == null || (visible && lease != _loadedLease))) {
+      _loadedLease = lease;
+      _items = Future.sync(widget.load);
+    }
+  }
+
   void _reload() {
-    if (mounted) setState(() => _items = widget.load());
+    if (mounted && _online) setState(() => _items = Future.sync(widget.load));
     widget.onChanged?.call();
   }
 
   Future<void> _run(AdminOperation action) async {
-    if (_busy) return;
+    if (_busy || !_online) return;
     setState(() => _busy = true);
     try {
       await action();
     } on AstrBotApiException catch (error) {
       if (mounted) await dashboardMessage(context, error.problem.message);
+      if (error.problem == AstrBotApiProblem.resultUnknown) _reload();
     } on FormatException {
       if (mounted) await dashboardMessage(context, '输入格式无效。');
     } on _AdminConfigConflict {
@@ -94,45 +112,54 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
   Widget build(BuildContext context) => PreviewPage(
     title: widget.title,
     sections: [
-      if (widget.controls case final controls?)
-        PreviewSection(rows: controls(context, _run, _reload)),
+      if (!_online)
+        PreviewSection(
+          rows: [PreviewRow(label: _items == null ? '等待面板连接' : '显示上次读取的数据')],
+        ),
+      if (_online && widget.controls != null)
+        PreviewSection(rows: widget.controls!(context, _run, _reload)),
       CupertinoSearchTextField(
         placeholder: '搜索${widget.title}',
         onChanged: (text) => setState(() => _query = text.trim().toLowerCase()),
       ),
       if (_busy) const Center(child: CupertinoActivityIndicator()),
-      DashboardData(
-        future: _items,
-        onRetry: _reload,
-        builder: (context, entries) {
-          final visible = entries
-              .where(
-                (item) =>
-                    '${widget.name(item)} ${widget.detail?.call(item) ?? ''}'
-                        .toLowerCase()
-                        .contains(_query),
-              )
-              .toList();
-          return PreviewSection(
-            rows: [
-              if (visible.isEmpty)
-                PreviewRow(label: entries.isEmpty ? '暂无记录' : '没有匹配的记录'),
-              for (final item in visible)
+      if (_items case final items?)
+        DashboardData(
+          future: items,
+          onRetry: _online ? _reload : null,
+          keepDataOnError: true,
+          builder: (context, entries) {
+            final visible = entries
+                .where(
+                  (item) =>
+                      '${widget.name(item)} ${widget.detail?.call(item) ?? ''}'
+                          .toLowerCase()
+                          .contains(_query),
+                )
+                .toList();
+            return PreviewSection(
+              rows: [
+                if (visible.isEmpty)
+                  PreviewRow(label: entries.isEmpty ? '暂无记录' : '没有匹配的记录'),
+                for (final item in visible)
+                  PreviewRow(
+                    label: widget.name(item),
+                    detail: widget.detail?.call(item),
+                    onTap: _busy || !_online
+                        ? null
+                        : () => _run(() async {
+                            await widget.open(context, item);
+                            if (mounted) _reload();
+                          }),
+                  ),
                 PreviewRow(
-                  label: widget.name(item),
-                  detail: widget.detail?.call(item),
-                  onTap: _busy
-                      ? null
-                      : () => _run(() async {
-                          await widget.open(context, item);
-                          if (mounted) _reload();
-                        }),
+                  label: '刷新',
+                  onTap: _busy || !_online ? null : _reload,
                 ),
-              PreviewRow(label: '刷新', onTap: _busy ? null : _reload),
-            ],
-          );
-        },
-      ),
+              ],
+            );
+          },
+        ),
     ],
   );
 }
@@ -158,13 +185,23 @@ class _AdminActions extends StatefulWidget {
 
 class _AdminActionsState extends State<_AdminActions> {
   bool _busy = false;
+  String? _uncertainOutcome;
 
   Future<void> _run(AdminOperation action) async {
     if (_busy) return;
+    final connection = context
+        .getInheritedWidgetOfExactType<DashboardConnectionScope>();
+    if (connection != null && connection.lease == null) {
+      await dashboardMessage(context, AstrBotApiProblem.unavailable.message);
+      return;
+    }
     setState(() => _busy = true);
     try {
       await action();
     } on AstrBotApiException catch (error) {
+      if (mounted && error.problem == AstrBotApiProblem.resultUnknown) {
+        setState(() => _uncertainOutcome = error.problem.message);
+      }
       if (mounted) await dashboardMessage(context, error.problem.message);
     } on FormatException {
       if (mounted) await dashboardMessage(context, '输入格式无效。');
@@ -181,6 +218,7 @@ class _AdminActionsState extends State<_AdminActions> {
     title: widget.title,
     sections: [
       if (_busy) const Center(child: CupertinoActivityIndicator()),
+      if (_uncertainOutcome case final message?) ManagedFeedback(message),
       PreviewSection(
         rows: widget.rows(context, _run, () {
           if (mounted) setState(() {});

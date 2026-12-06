@@ -117,14 +117,24 @@ class _ManagerHomeState extends State<_ManagerHome> {
     _network = DashboardNetwork(_connection);
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(_resume()),
-      onHide: () => unawaited(_connection.setForeground(false)),
+      onHide: _suspend,
     );
     unawaited(_restoreConnection());
   }
 
   Future<void> _resume() async {
-    await _connection.setForeground(true);
-    if (mounted) await _dashboard?.revalidate();
+    final ready = _connection.setForeground(true);
+    final dashboard = _dashboard;
+    if (dashboard != null) {
+      await dashboard.resume(ready);
+    } else {
+      await ready;
+    }
+  }
+
+  void _suspend() {
+    _dashboard?.suspend();
+    unawaited(_connection.setForeground(false));
   }
 
   void _selectProfile(ConnectionProfile? profile) {
@@ -133,6 +143,10 @@ class _ManagerHomeState extends State<_ManagerHome> {
       _dashboard = profile == null
           ? null
           : DashboardSession(_connection, _network, profile, _database);
+      if (!_connection.foreground) _dashboard?.suspend();
+      _showWebUi = false;
+      _webUiOpened = false;
+      _webUiEntry = null;
     }
     _profile = profile;
   }
@@ -366,34 +380,44 @@ class _ManagerHomeState extends State<_ManagerHome> {
           (dashboard?.overview != null ||
               dashboard?.overviewRepository.state.cacheFailed == true ||
               dashboard?.authenticated == true);
-      if ((origin == null && !showCachedDashboard) ||
-          dashboard == null ||
-          _connection.hostKey != null) {
-        return _connectionPage(connected);
-      }
+      final showDashboard =
+          dashboard != null &&
+          _connection.hostKey == null &&
+          (origin != null || showCachedDashboard);
+      final showWebUi = showDashboard && origin != null && _showWebUi;
       return IndexedStack(
-        index: _showWebUi ? 1 : 0,
+        index: showWebUi ? 1 : (showDashboard ? 0 : 2),
         sizing: StackFit.expand,
         children: [
-          ExcludeFocus(
-            excluding: _showWebUi,
-            child: LiveDashboard(
-              key: ValueKey(dashboard.profile.instanceId),
-              session: dashboard,
-              theme: PreviewTheme.values.byName(widget.theme.name),
-              onThemeSelected: (theme) =>
-                  widget.onTheme(ThemeMode.values.byName(theme.name)),
-              onOpenServer: _settings,
-              onOpenWebUi: () => _switchToWebUi(true),
-              onOpenPluginView: _openPluginView,
-              onOpenConnection: _openConnection,
-            ),
-          ),
-          if (_webUiOpened)
+          if (dashboard != null)
+            TickerMode(
+              enabled: showDashboard && !showWebUi,
+              child: ExcludeFocus(
+                excluding: !showDashboard || showWebUi,
+                child: LiveDashboard(
+                  key: ValueKey(dashboard.profile.instanceId),
+                  session: dashboard,
+                  theme: PreviewTheme.values.byName(widget.theme.name),
+                  onThemeSelected: (theme) =>
+                      widget.onTheme(ThemeMode.values.byName(theme.name)),
+                  onOpenServer: _settings,
+                  onOpenWebUi: () => _switchToWebUi(true),
+                  onOpenPluginView: _openPluginView,
+                  onOpenConnection: _openConnection,
+                ),
+              ),
+            )
+          else
+            const SizedBox.shrink(),
+          if (_webUiOpened && origin != null && _connection.hostKey == null)
             ExcludeFocus(
-              excluding: !_showWebUi,
+              excluding: !showWebUi,
               child: _connectionPage(connected, showWebUi: true),
             )
+          else
+            const SizedBox.shrink(),
+          if (!showDashboard)
+            _connectionPage(connected)
           else
             const SizedBox.shrink(),
         ],

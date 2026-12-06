@@ -52,6 +52,30 @@ void main() {
     },
   );
 
+  test('chat cache tail stays within its channel and history window', () async {
+    final database = DashboardDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final cache = ChatPrivateCache(database, testStore());
+    final scope = accountScope('server', 'panel', 'pinned-host');
+    final channel = Object();
+    const query = 'session:fixture';
+    cache.bind(scope, channel);
+    await cache.writer(query, 1)(['head']);
+    await cache.writer(query, 2)(['tail']);
+    final beforeSuspend = cache.writer(query, 2);
+
+    cache.bind(scope, null);
+    cache.bind(scope, channel);
+    await beforeSuspend(['stale']);
+    expect(await cache.read(query, 2), ['tail']);
+
+    final previousWindow = cache.writer(query, 2);
+    await cache.writer(query, 1, replaceTail: true)(['updated']);
+    await previousWindow(['stale']);
+    expect(await cache.read(query, 1), ['updated']);
+    expect(await cache.read(query, 2), isNull);
+  });
+
   test(
     'History keeps supported message capabilities and scoped file references',
     () {

@@ -3,7 +3,10 @@ import '../../core/api/astrbot_sdk.dart';
 
 typedef ConfigMap = Map<String, dynamic>;
 typedef ConfigEditorData = ({ConfigMap values, ConfigMap schema});
-const managementWrite = ApiCallOptions(retryOnReconnect: false);
+const managementWrite = ApiCallOptions(
+  retryOnReconnect: false,
+  trackWriteOutcome: true,
+);
 
 ConfigMap managementObject(Object? value) {
   if (value is Map<String, dynamic>) return value;

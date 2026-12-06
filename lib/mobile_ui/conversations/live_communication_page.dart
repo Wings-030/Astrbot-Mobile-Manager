@@ -15,7 +15,7 @@ import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import 'chat_controls.dart';
-import 'live_chat_page.dart' show LiveMessageBubble;
+import 'live_chat_page.dart' show LiveChatPage, LiveMessageBubble;
 import 'live_conversation_groups.dart';
 
 Future<void> openLiveCommunication(
@@ -131,9 +131,14 @@ class _CommunicationPageState extends State<_CommunicationPage> {
   String? _stamp;
   String? _status;
   Timer? _responseTimer;
+  Timer? _reconnect;
   Object? _channel;
   late final AppLifecycleListener _lifecycle;
   bool _connecting = false;
+  bool _connectionRequested = false;
+  bool _visible = false;
+  bool _interrupted = false;
+  int _reconnectAttempts = 0;
   bool _startingCapture = false;
   bool _recording = false;
   bool _endingCapture = false;
@@ -152,6 +157,8 @@ class _CommunicationPageState extends State<_CommunicationPage> {
         if (state == AppLifecycleState.hidden ||
             state == AppLifecycleState.paused) {
           _disconnect(status: '实时连接已暂停');
+        } else if (state == AppLifecycleState.resumed) {
+          _scheduleReconnect();
         }
       },
     );
@@ -161,7 +168,8 @@ class _CommunicationPageState extends State<_CommunicationPage> {
     final channel = widget.session.verifiedChannel;
     if (channel == _channel) return;
     _channel = channel;
-    _disconnect(status: '面板连接已变化，请重新连接。');
+    _disconnect(status: channel == null ? '等待面板连接恢复' : null);
+    _scheduleReconnect();
     if (!widget.session.authenticated && mounted)
       setState(() {
         _messages.clear();
@@ -172,19 +180,49 @@ class _CommunicationPageState extends State<_CommunicationPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!TickerMode.of(context)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            !TickerMode.of(context) &&
-            (_socket != null || _connecting)) {
-          _disconnect(status: '实时连接已暂停');
-        }
-      });
-    }
+    _visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_visible) {
+        _scheduleReconnect();
+      } else if (_socket != null || _connecting || _reconnect != null) {
+        _disconnect(status: '实时连接已暂停');
+      }
+    });
+  }
+
+  bool get _canConnect =>
+      _connectionRequested &&
+      _visible &&
+      _channel != null &&
+      !_connecting &&
+      _socket == null &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  void _scheduleReconnect() {
+    if (!_canConnect || _reconnect != null) return;
+    final delay = Duration(seconds: 1 << _reconnectAttempts);
+    if (_reconnectAttempts < 5) _reconnectAttempts++;
+    _reconnect = Timer(delay, () {
+      _reconnect = null;
+      unawaited(_connect());
+    });
+  }
+
+  void _openSocket() {
+    _connectionRequested = true;
+    _reconnectAttempts = 0;
+    unawaited(_connect());
+  }
+
+  void _closeSocket() {
+    _connectionRequested = false;
+    _disconnect();
   }
 
   Future<void> _connect() async {
-    if (_connecting || _socket != null || _channel == null) return;
+    if (!_canConnect) return;
     setState(() {
       _connecting = true;
       _status = null;
@@ -206,17 +244,34 @@ class _CommunicationPageState extends State<_CommunicationPage> {
           if (_current(generation)) _receive(event);
         },
         onError: (Object error) {
-          if (_current(generation)) _disconnect(status: dashboardError(error));
+          if (!_current(generation)) return;
+          _disconnect(status: dashboardError(error));
+          if (error is AstrBotApiException &&
+              error.problem == AstrBotApiProblem.unavailable) {
+            _scheduleReconnect();
+          } else {
+            _connectionRequested = false;
+          }
         },
         onDone: () {
-          if (_current(generation)) _disconnect(status: '实时连接已结束');
+          if (!_current(generation)) return;
+          _disconnect(status: '实时连接已结束');
+          _scheduleReconnect();
         },
         cancelOnError: true,
       );
     } on AstrBotApiException catch (error) {
-      if (_current(generation)) _status = error.problem.message;
+      if (_current(generation)) {
+        _status = error.problem.message;
+        if (error.problem != AstrBotApiProblem.unavailable) {
+          _connectionRequested = false;
+        }
+      }
     } finally {
-      if (_current(generation)) setState(() => _connecting = false);
+      if (_current(generation)) {
+        setState(() => _connecting = false);
+        if (_socket == null) _scheduleReconnect();
+      }
     }
   }
 
@@ -237,6 +292,7 @@ class _CommunicationPageState extends State<_CommunicationPage> {
           _messages.clear();
           _reply.clear();
           _files.clear();
+          _interrupted = false;
         });
     } on AstrBotApiException catch (error) {
       if (mounted) await dashboardMessage(context, error.problem.message);
@@ -367,6 +423,7 @@ class _CommunicationPageState extends State<_CommunicationPage> {
     _responseTimer?.cancel();
     _responseTimer = Timer(const Duration(seconds: 90), () {
       _disconnect(status: '实时回复等待超时，请检查服务器设置。');
+      _scheduleReconnect();
     });
   }
 
@@ -401,6 +458,7 @@ class _CommunicationPageState extends State<_CommunicationPage> {
           _stopAudio();
           _finishReply();
         case 'end':
+          _reconnectAttempts = 0;
           _finishReply();
         case 'error':
           _status = '服务器未完成实时回复，请检查模型与语音配置。';
@@ -475,6 +533,9 @@ class _CommunicationPageState extends State<_CommunicationPage> {
   }
 
   void _disconnect({String? status}) {
+    _reconnect?.cancel();
+    _reconnect = null;
+    if (_processing) _interrupted = true;
     _generation++;
     _socketRequest?.cancel();
     _socketRequest = null;
@@ -515,6 +576,7 @@ class _CommunicationPageState extends State<_CommunicationPage> {
     _lifecycle.dispose();
     _generation++;
     _responseTimer?.cancel();
+    _reconnect?.cancel();
     _socketRequest?.cancel();
     unawaited(_incoming?.cancel());
     unawaited(_socket?.close());
@@ -542,19 +604,32 @@ class _CommunicationPageState extends State<_CommunicationPage> {
               label: connected
                   ? '断开实时连接'
                   : _connecting
-                  ? '正在连接'
+                  ? '取消连接'
+                  : _connectionRequested
+                  ? '停止自动重连'
                   : '连接实时服务',
-              onTap: _connecting || _channel == null
+              onTap: _connectionRequested
+                  ? _closeSocket
+                  : _channel == null
                   ? null
-                  : connected
-                  ? _disconnect
-                  : _connect,
+                  : _openSocket,
             ),
             if (!widget.voice)
               PreviewRow(
                 label: '会话',
                 value: _target?.title,
-                onTap: _processing ? null : _pickTarget,
+                onTap: _processing || _channel == null ? null : _pickTarget,
+              ),
+            if (_interrupted) const PreviewRow(label: '上次实时请求结果未知'),
+            if (_target case final entry? when _interrupted)
+              PreviewRow(
+                label: '查看会话历史',
+                onTap: () => pushPreviewPage(
+                  context,
+                  title: entry.title,
+                  builder: (_) =>
+                      LiveChatPage(session: widget.session, entry: entry),
+                ),
               ),
             if (widget.voice && connected && !_processing)
               PreviewRow(

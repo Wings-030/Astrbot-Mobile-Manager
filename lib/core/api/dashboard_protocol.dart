@@ -12,6 +12,7 @@ enum AstrBotApiProblem {
   verificationRequired('请输入验证器中的动态验证码。'),
   loginRejected('登录失败，请核对用户名、密码和验证码。'),
   rejected('AstrBot 未能完成这次请求，请重试。'),
+  resultUnknown('服务器处理结果未知。请先刷新并核对服务器状态，再决定是否重新提交。'),
   credentialStorage('无法访问本机的面板登录凭据，请重试。'),
   cacheStorage('无法清理本机面板缓存，请重试。');
 

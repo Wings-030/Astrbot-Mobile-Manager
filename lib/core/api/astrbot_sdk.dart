@@ -34,15 +34,19 @@ class ApiCallOptions {
     this.authenticateSetup = false,
     this.cancellation,
     this.retryOnReconnect = true,
+    this.trackWriteOutcome = false,
     this.onDownloadHeaders,
     this.onSseOpen,
+    this.onSseComment,
   });
 
   final String? developerApiKey;
   final bool authenticateSetup;
   final CancelToken? cancellation;
   final bool retryOnReconnect;
+  final bool trackWriteOutcome;
   final void Function()? onSseOpen;
+  final void Function(String comment)? onSseComment;
   final void Function(String? mime, String? disposition, int? length)?
   onDownloadHeaders;
 }
@@ -240,6 +244,9 @@ class AstrBotSdk {
         contentType: contentType,
         cancellation: options.cancellation,
         rawJson: operation.protocol == ApiProtocol.rawJson,
+        trackOutcome:
+            options.trackWriteOutcome &&
+            operation.method != DashboardMethod.get,
         retryOnReconnect:
             _channel == null &&
             options.retryOnReconnect &&
@@ -269,6 +276,8 @@ class AstrBotSdk {
           contentType: contentType,
           cancellation: options.cancellation,
           rawJson: operation.protocol == ApiProtocol.rawJson,
+          trackOutcome:
+              options.trackWriteOutcome && legacy.method != DashboardMethod.get,
         );
       }
       throw _versionError(operation, error);
@@ -325,7 +334,7 @@ class AstrBotSdk {
     decode: (response) async* {
       if (response.mime == 'text/event-stream') {
         options.onSseOpen?.call();
-        yield* _parseEvents(response.bytes);
+        yield* _parseEvents(response.bytes, onComment: options.onSseComment);
       } else if (operation.protocol == ApiProtocol.sseOrJson) {
         yield DashboardJsonEvent(
           await DashboardNetwork.readJson(response, envelope: false),
@@ -453,6 +462,8 @@ class AstrBotSdk {
           body: _requestBody(body, contentType),
           contentType: contentType,
           cancellation: options.cancellation,
+          trackOutcome:
+              options.trackWriteOutcome && method != DashboardMethod.get,
           accept: accept,
           receiveTimeout: receiveTimeout,
           handshakeTimeout: handshakeTimeout,
@@ -669,7 +680,10 @@ List<T> _jsonList<T>(Object? value, T Function(Object?) decode) =>
 Map<String, T> _jsonMap<T>(Object? value, T Function(Object?) decode) =>
     _jsonObject(value).map((key, item) => MapEntry(key, decode(item)));
 
-Stream<DashboardSseEvent> _parseEvents(Stream<List<int>> bytes) async* {
+Stream<DashboardSseEvent> _parseEvents(
+  Stream<List<int>> bytes, {
+  void Function(String)? onComment,
+}) async* {
   final data = StringBuffer();
   String? id;
   String? event;
@@ -689,7 +703,10 @@ Stream<DashboardSseEvent> _parseEvents(Stream<List<int>> bytes) async* {
       hasData = false;
       continue;
     }
-    if (line.startsWith(':')) continue;
+    if (line.startsWith(':')) {
+      onComment?.call(line.substring(1).trim());
+      continue;
+    }
     final separator = line.indexOf(':');
     final field = separator < 0 ? line : line.substring(0, separator);
     var value = separator < 0 ? '' : line.substring(separator + 1);

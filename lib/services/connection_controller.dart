@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -25,6 +26,7 @@ class ConnectionController extends ChangeNotifier {
   Uri? uri;
 
   bool get connectionRequested => _requested;
+  bool get foreground => _foreground;
   int get connectionIntent => _intent;
   String? get verifiedHostPin =>
       phase == ConnectionPhase.connected ? _session?.hostPin : null;
@@ -43,7 +45,7 @@ class ConnectionController extends ChangeNotifier {
   int _intent = 0;
   int _generation = 0;
   int _retries = 0;
-  bool _checking = false;
+  Future<void>? _checking;
   Timer? _retry;
   Timer? _heartbeat;
   Completer<bool>? _trust;
@@ -136,10 +138,7 @@ class ConnectionController extends ChangeNotifier {
       _retries = 0;
       uri = tunnel.uri;
       phase = ConnectionPhase.connected;
-      _heartbeat = Timer.periodic(
-        const Duration(seconds: 12),
-        (_) => unawaited(_check()),
-      );
+      _startHeartbeat();
       _notify();
     } on ConnectionFailure catch (error) {
       if (_current(generation)) _failed(error.problem);
@@ -190,33 +189,45 @@ class ConnectionController extends ChangeNotifier {
   Future<void> setForeground(bool foreground) async {
     if (_foreground == foreground) return;
     _foreground = foreground;
+    _notify();
     if (!foreground) {
       _retry?.cancel();
+      _heartbeat?.cancel();
+      _heartbeat = null;
       return;
     }
     if (_requested &&
         (phase == ConnectionPhase.retrying || phase == ConnectionPhase.idle)) {
-      await retry();
+      await _connect();
     } else if (phase == ConnectionPhase.connected) {
       await _check();
+      _startHeartbeat();
     }
   }
 
-  Future<void> _check() async {
+  void _startHeartbeat() {
+    if (!_foreground || phase != ConnectionPhase.connected) return;
+    _heartbeat ??= Timer.periodic(
+      const Duration(seconds: 12),
+      (_) => unawaited(_check()),
+    );
+  }
+
+  Future<void> _check() {
     final session = _session;
-    if (!_foreground ||
-        _checking ||
-        session == null ||
-        phase != ConnectionPhase.connected) {
-      return;
+    if (!_foreground || session == null || phase != ConnectionPhase.connected) {
+      return Future.value();
     }
-    _checking = true;
+    return _checking ??= _ping(session);
+  }
+
+  Future<void> _ping(SshSession session) async {
     try {
       await session.ping().timeout(const Duration(seconds: 5));
     } catch (_) {
       _lost(session);
     } finally {
-      _checking = false;
+      if (identical(_session, session)) _checking = null;
     }
   }
 
@@ -238,13 +249,17 @@ class ConnectionController extends ChangeNotifier {
     final transient = switch (failure) {
       ConnectionProblem.unreachable ||
       ConnectionProblem.lost ||
+      ConnectionProblem.localListener ||
       ConnectionProblem.dashboardUnavailable => true,
       _ => false,
     };
-    if (_requested && transient && _retries < 4) {
+    if (_requested && transient) {
       phase = ConnectionPhase.retrying;
       if (_foreground) {
-        final delay = Duration(seconds: 2 << _retries++);
+        final seconds = min(30, 2 << min(_retries++, 4));
+        final delay = Duration(
+          milliseconds: seconds * 1000 + Random().nextInt(500),
+        );
         _retry = Timer(delay, () => unawaited(_connect()));
       }
     } else {
@@ -258,6 +273,8 @@ class ConnectionController extends ChangeNotifier {
     _generation++;
     _retry?.cancel();
     _heartbeat?.cancel();
+    _heartbeat = null;
+    _checking = null;
     final pendingTrust = _trust;
     _trust = null;
     pendingTrust?.complete(false);

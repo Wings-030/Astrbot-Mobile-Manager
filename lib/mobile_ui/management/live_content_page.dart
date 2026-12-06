@@ -27,13 +27,13 @@ Future<void> openLiveContent(
     await dashboardMessage(context, AstrBotApiProblem.unavailable.message);
     return;
   }
-  final sdk = session.api.verifiedSdk;
+  final sdk = session.scopedSdk();
   if (skills) {
     await _SkillsPages(LiveSkillsRepository(sdk)).list(context);
   } else {
     await _KnowledgePages(
       LiveKnowledgeRepository(sdk),
-      LiveCoreManagementRepository(() => sdk),
+      LiveCoreManagementRepository(sdk),
     ).list(context);
   }
 }

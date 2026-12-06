@@ -51,12 +51,18 @@ class DashboardSession extends ChangeNotifier {
   late final ChatCommunicationRepository chatCommunication;
   final _drafts = ChatDrafts();
   AccountScope? _scope;
+  int _scopeGeneration = 0;
   bool _wasAuthenticated = false;
   bool _disposed = false;
   Future<void>? _signOutInProgress;
   bool _cacheCleanupFailed = false;
+  bool _foregroundReady = true;
+  int _foregroundRevision = 0;
+  ConnectionChannel? _syncChannel;
+  int _syncGeneration = 0;
 
   bool get cacheCleanupFailed => _cacheCleanupFailed;
+  int get accountGeneration => _scopeGeneration;
   int _selectedTab = 0;
 
   int get selectedTab => _selectedTab;
@@ -64,7 +70,7 @@ class DashboardSession extends ChangeNotifier {
   void selectTab(int index) {
     if (_scope == null) return;
     _selectedTab = index;
-    if (index == 0) unawaited(_overview.refresh());
+    if (index == 0 || index == 2) unawaited(_overview.refresh());
   }
 
   String readChatDraft(String conversationId) =>
@@ -79,10 +85,12 @@ class DashboardSession extends ChangeNotifier {
     return channel?.instanceId == profile.instanceId ? channel : null;
   }
 
-  bool get online => !_disposed && _channel != null;
-  bool get authenticated => _auth.authenticated;
+  bool get online => !_disposed && _foregroundReady && _channel != null;
+  bool get authenticated => connection.hostKey == null && _auth.authenticated;
   ConnectionChannel? get verifiedChannel =>
-      online && _auth.verifiedOnChannel ? _channel : null;
+      online && authenticated && _auth.verifiedOnChannel ? _channel : null;
+  int? get refreshLease => _syncChannel == null ? null : _syncGeneration;
+
   bool get restoring => _auth.restoring || _signOutInProgress != null;
   bool get canRetryRestore =>
       !restoring &&
@@ -102,7 +110,23 @@ class DashboardSession extends ChangeNotifier {
     if (!authenticated) {
       throw const AstrBotApiException(AstrBotApiProblem.expired);
     }
+    if (verifiedChannel == null) {
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    }
     return _api;
+  }
+
+  AstrBotSdk Function() scopedSdk() {
+    final generation = _scopeGeneration;
+    return () {
+      if (_disposed ||
+          _scope == null ||
+          _scopeGeneration != generation ||
+          !authenticated) {
+        throw const AstrBotApiException(AstrBotApiProblem.expired);
+      }
+      return api.verifiedSdk;
+    };
   }
 
   void _changed() {
@@ -111,17 +135,20 @@ class DashboardSession extends ChangeNotifier {
         ? null
         : accountScope(profile.instanceId, identity.username, identity.hostPin);
     if (_scope != scope || (_wasAuthenticated && !authenticated)) {
+      _scopeGeneration++;
       _drafts.clear();
       chat.clearPending();
       _selectedTab = 0;
     }
     _scope = scope;
-    _chatCache.bind(authenticated ? scope : null, verifiedChannel);
+    final channel = verifiedChannel;
+    if (_syncChannel != channel) {
+      _syncChannel = channel;
+      _syncGeneration++;
+    }
+    _chatCache.bind(authenticated ? scope : null, channel);
     _wasAuthenticated = authenticated;
-    _overview.bind(
-      scope,
-      channel: scope != null && _auth.verifiedOnChannel ? _channel : null,
-    );
+    _overview.bind(scope, channel: channel);
     notifyListeners();
   }
 
@@ -180,6 +207,22 @@ class DashboardSession extends ChangeNotifier {
   Future<void> revalidate() async {
     await _auth.revalidate();
     if (!_disposed) await _overview.refresh();
+  }
+
+  void suspend() {
+    _foregroundRevision++;
+    _foregroundReady = false;
+    _changed();
+  }
+
+  Future<void> resume(Future<void> connectionReady) async {
+    final revision = ++_foregroundRevision;
+    await connectionReady;
+    if (_disposed || _foregroundRevision != revision) return;
+    await _auth.revalidate();
+    if (_disposed || _foregroundRevision != revision) return;
+    _foregroundReady = true;
+    _changed();
   }
 
   Future<void> retryRestore() => _auth.hasSavedSession

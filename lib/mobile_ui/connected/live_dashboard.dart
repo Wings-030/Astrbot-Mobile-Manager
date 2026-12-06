@@ -41,55 +41,58 @@ class _LiveDashboardState extends State<LiveDashboard> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _session,
-    builder: (context, _) => DashboardShell(
-      navigationKey: ValueKey(_session.authenticated),
-      initialTab: _session.selectedTab,
-      onTabSelected: _session.selectTab,
-      theme: widget.theme,
-      glassMode: _glassMode,
-      reduceTransparency: _reduceTransparency,
-      tabs: [
-        (
-          label: '概览',
-          icon: CupertinoIcons.chart_bar,
-          builder: (_) => LiveOverviewPage(
-            session: _session,
-            onOpenWebUi: widget.onOpenWebUi,
-            onOpenPluginView: widget.onOpenPluginView,
-            onOpenConnection: widget.onOpenConnection,
+    builder: (context, _) => DashboardConnectionScope(
+      session: _session,
+      child: DashboardShell(
+        key: ValueKey((_session.authenticated, _session.accountGeneration)),
+        initialTab: _session.selectedTab,
+        onTabSelected: _session.selectTab,
+        theme: widget.theme,
+        glassMode: _glassMode,
+        reduceTransparency: _reduceTransparency,
+        tabs: [
+          (
+            label: '概览',
+            icon: CupertinoIcons.chart_bar,
+            builder: (_) => LiveOverviewPage(
+              session: _session,
+              onOpenWebUi: widget.onOpenWebUi,
+              onOpenPluginView: widget.onOpenPluginView,
+              onOpenConnection: widget.onOpenConnection,
+            ),
           ),
-        ),
-        (
-          label: '会话',
-          icon: CupertinoIcons.chat_bubble_2,
-          builder: (_) => LiveConversationsPage(
-            session: _session,
-            onOpenWebUi: widget.onOpenWebUi,
+          (
+            label: '会话',
+            icon: CupertinoIcons.chat_bubble_2,
+            builder: (_) => LiveConversationsPage(
+              session: _session,
+              onOpenWebUi: widget.onOpenWebUi,
+            ),
           ),
-        ),
-        (
-          label: '管理',
-          icon: CupertinoIcons.square_grid_2x2,
-          builder: (_) => LiveManagementPage(
-            session: _session,
-            onOpenWebUi: widget.onOpenWebUi,
-            onOpenPluginView: widget.onOpenPluginView,
+          (
+            label: '管理',
+            icon: CupertinoIcons.square_grid_2x2,
+            builder: (_) => LiveManagementPage(
+              session: _session,
+              onOpenWebUi: widget.onOpenWebUi,
+              onOpenPluginView: widget.onOpenPluginView,
+            ),
           ),
-        ),
-        (
-          label: '设置',
-          icon: CupertinoIcons.gear,
-          builder: (_) => LiveSettingsPage(
-            session: _session,
-            onThemeSelected: widget.onThemeSelected,
-            onGlassSelected: (mode) => setState(() => _glassMode = mode),
-            onReduceTransparencyChanged: (value) =>
-                setState(() => _reduceTransparency = value),
-            onOpenServer: widget.onOpenServer,
-            onOpenWebUi: widget.onOpenWebUi,
+          (
+            label: '设置',
+            icon: CupertinoIcons.gear,
+            builder: (_) => LiveSettingsPage(
+              session: _session,
+              onThemeSelected: widget.onThemeSelected,
+              onGlassSelected: (mode) => setState(() => _glassMode = mode),
+              onReduceTransparencyChanged: (value) =>
+                  setState(() => _reduceTransparency = value),
+              onOpenServer: widget.onOpenServer,
+              onOpenWebUi: widget.onOpenWebUi,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

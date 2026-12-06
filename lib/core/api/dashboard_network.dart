@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -112,30 +113,46 @@ class DashboardNetwork {
     CancelToken? cancellation,
     bool rawJson = false,
     bool retryOnReconnect = false,
+    bool trackOutcome = false,
   }) async {
-    Stream<Object?> send(ConnectionChannel selected) => exchange(
-      selected,
-      path,
-      method: method,
-      credentials: credentials,
-      query: query,
-      headers: headers,
-      body: body,
-      contentType: contentType,
-      cancellation: cancellation,
-      receiveTimeout: body is FormData ? transferTimeout : _timeout,
-      decode: (response) async* {
-        yield await readJson(
-          response,
-          envelope: !rawJson,
-          login: _isLogin(path),
-        );
-      },
-    );
+    Future<Object?> send(ConnectionChannel selected) {
+      Future<Object?> request() => exchange(
+        selected,
+        path,
+        method: method,
+        credentials: credentials,
+        query: query,
+        headers: headers,
+        body: body,
+        contentType: contentType,
+        cancellation: cancellation,
+        trackOutcome: trackOutcome,
+        receiveTimeout: body is FormData ? transferTimeout : _timeout,
+        decode: (response) async* {
+          yield await readJson(
+            response,
+            envelope: !rawJson,
+            login: _isLogin(path),
+          );
+        },
+      ).single;
+      if (method != DashboardMethod.get) return request();
+      final pool = _pool;
+      if (pool == null || pool.channel != selected) throw _unavailable;
+      final key = cancellation != null || body != null
+          ? null
+          : jsonEncode([
+              _requestUri(selected.address, path, query).toString(),
+              rawJson,
+              credentials.headers,
+              headers,
+            ]);
+      return pool.read(key, request);
+    }
 
     final intent = connection.connectionIntent;
     try {
-      return await send(channel).single;
+      return await send(channel);
     } on AstrBotApiException catch (error) {
       if (error.problem != AstrBotApiProblem.unavailable ||
           !retryOnReconnect ||
@@ -150,7 +167,7 @@ class DashboardNetwork {
         credentials,
         cancellation,
       );
-      return send(replacement).single;
+      return send(replacement);
     }
   }
 
@@ -205,9 +222,14 @@ class DashboardNetwork {
     Duration receiveTimeout = _timeout,
     Duration? handshakeTimeout,
     CancelToken? cancellation,
+    bool trackOutcome = false,
   }) async* {
     final pool = _pool;
-    if (pool == null || pool.channel != channel) throw _unavailable;
+    if (pool == null ||
+        pool.channel != channel ||
+        (method == DashboardMethod.get && !connection.foreground)) {
+      throw _unavailable;
+    }
     void ensureCurrent() {
       if (!identical(_pool, pool) ||
           !credentials.isCurrent ||
@@ -225,6 +247,9 @@ class DashboardNetwork {
       );
     }
     pool.pending.add(cancel);
+    final uncertain = trackOutcome
+        ? const AstrBotApiException(AstrBotApiProblem.resultUnknown)
+        : _unavailable;
     try {
       final pendingResponse = pool.dio.requestUri<ResponseBody>(
         _requestUri(channel.address, path, query),
@@ -269,13 +294,24 @@ class DashboardNetwork {
         yield value;
       }
       ensureCurrent();
+    } on AstrBotApiException catch (error) {
+      if (trackOutcome &&
+          (error.problem == AstrBotApiProblem.unavailable ||
+              error.problem == AstrBotApiProblem.invalidResponse)) {
+        throw AstrBotApiException(
+          uncertain.problem,
+          httpStatus: error.httpStatus,
+        );
+      }
+      rethrow;
     } on DioException {
-      throw _unavailable;
+      throw uncertain;
     } on IOException {
-      throw _unavailable;
+      throw uncertain;
     } on TimeoutException {
-      throw _unavailable;
+      throw uncertain;
     } on FormatException {
+      if (trackOutcome) throw uncertain;
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
     } finally {
       cancelRequest = null;
@@ -314,6 +350,8 @@ class DashboardNetwork {
         // The HTTP error still applies if the server sent malformed details.
       } on AstrBotApiException {
         // The HTTP error still applies if the details exceed the size limit.
+      } on TimeoutException {
+        // The HTTP status remains available if the error body stalls.
       }
     }
     if (details case {'data': {'totp_required': true}}
@@ -625,6 +663,10 @@ class _ChannelPool {
   final ConnectionChannel channel;
   final pending = <CancelToken>{};
   final sockets = <void Function()>{};
+  final _reads = <String, Future<Object?>>{};
+  final _waiting = Queue<Completer<void>>();
+  int _activeReads = 0;
+  bool _closed = false;
   final dio =
       Dio(
           BaseOptions(
@@ -639,7 +681,41 @@ class _ChannelPool {
           createHttpClient: () => HttpClient()..findProxy = (_) => 'DIRECT',
         );
 
+  Future<Object?> read(String? key, Future<Object?> Function() request) {
+    Future<Object?> bounded() async {
+      if (_activeReads >= 4) {
+        final ready = Completer<void>();
+        _waiting.addLast(ready);
+        await ready.future;
+      } else {
+        _activeReads++;
+      }
+      try {
+        if (_closed) throw DashboardNetwork._unavailable;
+        return await request();
+      } finally {
+        if (_waiting.isEmpty) {
+          _activeReads--;
+        } else {
+          _waiting.removeFirst().complete();
+        }
+      }
+    }
+
+    if (key == null) return bounded();
+    return _reads.putIfAbsent(
+      key,
+      () => bounded().whenComplete(() {
+        _reads.remove(key);
+      }),
+    );
+  }
+
   void close() {
+    _closed = true;
+    while (_waiting.isNotEmpty) {
+      _waiting.removeFirst().completeError(DashboardNetwork._unavailable);
+    }
     for (final token in pending) {
       token.cancel();
     }

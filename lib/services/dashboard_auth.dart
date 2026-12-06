@@ -23,6 +23,9 @@ class DashboardAuth extends ChangeNotifier {
   ConnectionChannel? _verifiedChannel;
   bool _trustedLocalCredential = false;
   ConnectionChannel? _checking;
+  Future<void>? _validation;
+  Timer? _retryValidation;
+  int _validationFailures = 0;
   bool _reading = false;
   bool _validated = false;
   bool _signingIn = false;
@@ -140,20 +143,53 @@ class DashboardAuth extends ChangeNotifier {
 
   void _connectionChanged() {
     final channel = _channel;
-    if (channel != _checking) _checking = null;
-    if (channel != null && channel != _lastChecked) {
+    if (channel != _checking) {
+      _checking = null;
+      _validation = null;
+    }
+    if (channel == null || !network.connection.foreground) {
+      _retryValidation?.cancel();
+      _retryValidation = null;
+    }
+    if (channel != null &&
+        network.connection.foreground &&
+        channel != _lastChecked) {
       unawaited(revalidate());
     }
   }
 
-  Future<void> revalidate() async {
+  Future<void> revalidate() {
     final channel = _channel;
     final credential = _credential;
     if (_disposed ||
         _signingIn ||
         channel == null ||
-        channel == _checking ||
+        !network.connection.foreground ||
         credential == null) {
+      return Future.value();
+    }
+    if (_checking == channel && _validation != null) return _validation!;
+    _retryValidation?.cancel();
+    _retryValidation = null;
+    if (_lastChecked != channel) _validationFailures = 0;
+    _checking = _lastChecked = channel;
+    final operation = _operation;
+    return _validation = Future<void>.microtask(
+      () => _validate(channel, credential, operation),
+    );
+  }
+
+  Future<void> _validate(
+    ConnectionChannel channel,
+    DashboardCredential credential,
+    int operation,
+  ) async {
+    if (!_current(operation) || channel != _channel || _checking != channel) {
+      return;
+    }
+    if (!network.connection.foreground || _signingIn) {
+      _checking = null;
+      _validation = null;
       return;
     }
     final hostPin = network.connection.verifiedHostPin;
@@ -161,8 +197,6 @@ class DashboardAuth extends ChangeNotifier {
       await _discard(null);
       return;
     }
-    final operation = _operation;
-    _checking = _lastChecked = channel;
     problem = null;
     notifyListeners();
     try {
@@ -179,12 +213,23 @@ class DashboardAuth extends ChangeNotifier {
         }
         _verifiedChannel = channel;
         _validated = true;
+        _validationFailures = 0;
       }
     } on AstrBotApiException catch (error) {
-      if (_current(operation) && _checking == channel) problem = error.problem;
+      if (_current(operation) && _checking == channel) {
+        _verifiedChannel = null;
+        problem = error.problem;
+        if (error.problem == AstrBotApiProblem.unavailable &&
+            network.connection.foreground) {
+          final delay = Duration(seconds: 2 << _validationFailures);
+          if (_validationFailures < 4) _validationFailures++;
+          _retryValidation = Timer(delay, () => unawaited(revalidate()));
+        }
+      }
     } finally {
       if (_current(operation) && _checking == channel) {
         _checking = null;
+        _validation = null;
         notifyListeners();
       }
     }
@@ -406,6 +451,9 @@ class DashboardAuth extends ChangeNotifier {
     _deletionPending = true;
     _trustedLocalCredential = false;
     _checking = _lastChecked = _verifiedChannel = null;
+    _validation = null;
+    _retryValidation?.cancel();
+    _retryValidation = null;
     problem = reason;
     network.invalidateRequests(instanceId);
     notifyListeners();
@@ -433,6 +481,7 @@ class DashboardAuth extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _retryValidation?.cancel();
     network.connection.removeListener(_connectionChanged);
     super.dispose();
   }

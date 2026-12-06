@@ -30,7 +30,9 @@ class _LiveLogPage extends StatefulWidget {
 }
 
 class _LiveLogPageState extends State<_LiveLogPage> {
-  late final _repository = LiveLogRepository(() => widget.session.api.sdk);
+  late final _repository = LiveLogRepository(
+    () => widget.session.api.verifiedSdk,
+  );
   CancelToken? _export;
   Object? _exportChannel;
 

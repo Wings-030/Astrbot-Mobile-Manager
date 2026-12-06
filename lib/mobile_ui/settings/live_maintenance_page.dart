@@ -30,7 +30,7 @@ Future<void> openLiveMaintenance(
     return;
   }
   final pages = _MaintenancePages(
-    LiveMaintenanceRepository(session.api.verifiedSdk),
+    LiveMaintenanceRepository(session.scopedSdk()),
   );
   await switch (area) {
     MaintenanceArea.backups => pages.backups(context),
@@ -173,7 +173,10 @@ class _MaintenancePages {
       );
       name = adminId(result, 'filename');
     } on AstrBotApiException catch (failure) {
-      if (!cancel.isCancelled) error = failure.problem.message;
+      if (!cancel.isCancelled ||
+          failure.problem == AstrBotApiProblem.resultUnknown) {
+        error = failure.problem.message;
+      }
     } on FileSystemException {
       if (!cancel.isCancelled) error = '无法读取所选 ZIP。';
     } finally {

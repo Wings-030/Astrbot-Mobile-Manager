@@ -94,8 +94,9 @@ class DashboardDatabase extends _$DashboardDatabase {
     String subject,
     int page,
     Uint8List payload,
-    bool Function() isCurrent,
-  ) async {
+    bool Function() isCurrent, {
+    bool replaceTail = false,
+  }) async {
     try {
       await transaction(() async {
         if (!isCurrent()) return;
@@ -109,6 +110,16 @@ class DashboardDatabase extends _$DashboardDatabase {
             syncedAtMs: DateTime.now().millisecondsSinceEpoch,
           ),
         );
+        if (replaceTail) {
+          await (delete(chatCachePages)..where(
+                (row) =>
+                    row.instanceId.equals(scope.instanceId) &
+                    row.accountId.equals(scope.accountId) &
+                    row.subject.equals(subject) &
+                    row.page.isBiggerThanValue(page),
+              ))
+              .go();
+        }
         await customUpdate(
           '''
           DELETE FROM chat_cache_pages WHERE synced_at_ms < ? OR rowid IN (
@@ -171,17 +182,28 @@ class DashboardDatabase extends _$DashboardDatabase {
           .watch();
 
   /// Each entry is a complete result for its own query scope. Omitted scopes
-  /// remain untouched. An authoritative empty collection is still an entry.
+  /// remain untouched unless the caller has the complete resource snapshot.
   Future<void> replaceSnapshots(
     AccountScope scope,
     String resource,
     Map<String, String> snapshots, {
     required DateTime syncedAt,
     required bool Function() isCurrent,
+    bool complete = false,
   }) async {
     try {
       await transaction(() async {
         if (!isCurrent()) return;
+        if (complete) {
+          await (delete(resourceSnapshots)..where((table) {
+                final selected =
+                    _forAccount(table, scope) & table.resource.equals(resource);
+                return snapshots.isEmpty
+                    ? selected
+                    : selected & table.queryScope.isNotIn(snapshots.keys);
+              }))
+              .go();
+        }
         await batch((batch) {
           batch.insertAllOnConflictUpdate(resourceSnapshots, [
             for (final MapEntry(key: query, value: payload)

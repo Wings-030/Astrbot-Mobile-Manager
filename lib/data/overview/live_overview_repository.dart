@@ -78,11 +78,13 @@ class LiveOverviewRepository extends ChangeNotifier
             if (generation != _watchGeneration) return;
             try {
               final decoded = {
-                for (final row in rows)
-                  _Part.values.byName(row.queryScope): (
-                    syncedAt: row.syncedAtMs,
-                    value: jsonDecode(row.payload),
-                  ),
+                for (final part in _Part.values)
+                  for (final row in rows)
+                    if (row.queryScope == part.name)
+                      part: (
+                        syncedAt: row.syncedAtMs,
+                        value: jsonDecode(row.payload),
+                      ),
               };
               // Decode the complete read before publishing it.
               _decode(decoded);
@@ -131,6 +133,7 @@ class LiveOverviewRepository extends ChangeNotifier
             parts.map((part, value) => MapEntry(part.name, jsonEncode(value))),
             syncedAt: time,
             isCurrent: current,
+            complete: parts.length == _Part.values.length,
           );
           if (current()) _cacheFailed = false;
         } catch (_) {

@@ -22,12 +22,14 @@ class ChatPrivateCache {
   AccountScope? _scope;
   Object? _channel;
   int _identity = 0;
+  int _channelGeneration = 0;
 
   void bind(AccountScope? scope, Object? channel) {
     if (_scope != scope) {
       _identity++;
       _versions.clear();
     }
+    if (_scope != scope || _channel != channel) _channelGeneration++;
     _scope = scope;
     _channel = channel;
   }
@@ -65,18 +67,23 @@ class ChatPrivateCache {
     }
   }
 
-  Future<void> Function(Object? data) writer(String query, int page) {
+  Future<void> Function(Object? data) writer(
+    String query,
+    int page, {
+    bool replaceTail = false,
+  }) {
     final scope = _scope;
     final channel = _channel;
     final identity = _identity;
+    final generation = _channelGeneration;
     final subject = _subject(query);
-    final version = _versions[subject];
+    var version = _versions[subject];
     return (data) async {
       if (scope == null || channel == null) return;
       bool current() =>
           _identity == identity &&
           _scope == scope &&
-          _channel == channel &&
+          _channelGeneration == generation &&
           _versions[subject] == version;
       if (!current()) return;
       try {
@@ -88,6 +95,10 @@ class ChatPrivateCache {
           create: true,
         );
         if (!current() || key == null) return;
+        if (replaceTail) {
+          version = (version ?? 0) + 1;
+          _versions[subject] = version;
+        }
         final nonce = Uint8List.fromList(
           List.generate(_nonceSize, (_) => _random.nextInt(256)),
         );
@@ -102,6 +113,7 @@ class ChatPrivateCache {
                 ..add(sealed))
               .takeBytes(),
           current,
+          replaceTail: replaceTail,
         );
       } on Exception {
         // A cache failure does not discard an authenticated server result.

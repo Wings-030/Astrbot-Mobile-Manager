@@ -45,30 +45,57 @@ class DashboardFailure extends StatelessWidget {
   );
 }
 
-class DashboardData<T> extends StatelessWidget {
+class DashboardData<T> extends StatefulWidget {
   const DashboardData({
     super.key,
     required this.future,
     required this.onRetry,
     required this.builder,
+    this.keepDataOnError = false,
   });
 
   final Future<T> future;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final Widget Function(BuildContext, T) builder;
+  final bool keepDataOnError;
+
+  @override
+  State<DashboardData<T>> createState() => _DashboardDataState<T>();
+}
+
+class _DashboardDataState<T> extends State<DashboardData<T>> {
+  T? _lastData;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
-    future: future,
+    future: widget.future,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done &&
           !snapshot.hasData) {
+        if (_lastData case final T data when widget.keepDataOnError) {
+          return widget.builder(context, data);
+        }
         return const Center(child: CupertinoActivityIndicator());
       }
       if (snapshot.hasError) {
-        return DashboardFailure(snapshot.error, onRetry: onRetry);
+        final failure = DashboardFailure(
+          snapshot.error,
+          onRetry: widget.onRetry,
+        );
+        if (_lastData case final T data when widget.keepDataOnError) {
+          return Column(
+            children: [
+              failure,
+              const SizedBox(height: 8),
+              widget.builder(context, data),
+            ],
+          );
+        }
+        return failure;
       }
-      return builder(context, snapshot.data as T);
+      final data = snapshot.data as T;
+      if (widget.keepDataOnError) _lastData = data;
+      return widget.builder(context, data);
     },
   );
 }

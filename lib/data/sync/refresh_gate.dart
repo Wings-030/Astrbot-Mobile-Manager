@@ -6,6 +6,8 @@ class RefreshGate {
   int _generation = 0;
   Future<void>? _pending;
   DateTime? _success;
+  DateTime? _retryAfter;
+  int _failures = 0;
 
   bool get refreshing => _pending != null;
 
@@ -13,6 +15,8 @@ class RefreshGate {
     _generation++;
     _pending = null;
     _success = null;
+    _retryAfter = null;
+    _failures = 0;
   }
 
   Future<void> run({
@@ -23,7 +27,9 @@ class RefreshGate {
     required void Function() onChanged,
   }) {
     if (_pending case final pending?) return pending;
-    if (!force && _success != null && now.difference(_success!) < maxAge) {
+    if (!force &&
+        (_success != null && now.difference(_success!) < maxAge ||
+            _retryAfter != null && now.isBefore(_retryAfter!))) {
       return Future.value();
     }
 
@@ -31,8 +37,17 @@ class RefreshGate {
     bool isCurrent() => _generation == generation;
     final result = Future<void>.microtask(() async {
       try {
-        if (isCurrent() && await refresh(isCurrent) && isCurrent()) {
+        if (!isCurrent()) return;
+        final succeeded = await refresh(isCurrent);
+        if (!isCurrent()) return;
+        if (succeeded) {
           _success = now;
+          _retryAfter = null;
+          _failures = 0;
+        } else {
+          _success = null;
+          _retryAfter = now.add(Duration(seconds: 2 << _failures));
+          if (_failures < 5) _failures++;
         }
       } finally {
         if (isCurrent()) {

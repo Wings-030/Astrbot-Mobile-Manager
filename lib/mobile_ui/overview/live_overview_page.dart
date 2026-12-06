@@ -43,6 +43,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   bool _setupRequired = false;
   bool _signingIn = false;
   Timer? _refreshTimer;
+  bool _visible = false;
 
   DashboardSession get _session => widget.session;
 
@@ -51,10 +52,17 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
     super.initState();
     _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          _session.selectedTab == 0) {
+          _visible) {
         unawaited(_session.overviewRepository.refresh());
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
   }
 
   @override

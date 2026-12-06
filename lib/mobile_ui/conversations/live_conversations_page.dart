@@ -79,10 +79,13 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
   void _reload() => setState(() => _items = _fetch());
 
   Future<void> _create() => _operate(() async {
-    final entry = await _session.chat.createSession(
+    final result = await _session.chat.createSession(
       projectId: widget.projectId,
     );
-    if (mounted) await _open(entry);
+    if (result.placementProblem case final problem? when mounted) {
+      await dashboardMessage(context, '会话已创建。添加到项目时遇到问题。 ${problem.message}');
+    }
+    if (mounted && _session.authenticated) await _open(result.entry);
   });
 
   Future<void> _deleteSelected() => _operate(() async {
@@ -208,6 +211,7 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
             DashboardData(
               future: _items ??= _fetch(),
               onRetry: _reload,
+              keepDataOnError: true,
               builder: (context, entries) {
                 final matches = entries
                     .where(

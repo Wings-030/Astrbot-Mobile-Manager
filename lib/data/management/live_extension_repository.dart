@@ -3,9 +3,10 @@ import '../../core/api/astrbot_sdk.dart';
 import 'live_core_management_repository.dart';
 
 class LiveExtensionRepository {
-  const LiveExtensionRepository(this.sdk);
+  const LiveExtensionRepository(this._sdk);
 
-  final AstrBotSdk sdk;
+  final AstrBotSdk Function() _sdk;
+  AstrBotSdk get sdk => _sdk();
 
   Future<List<ConfigMap>> personas({String? folder}) async =>
       managementRows(await sdk.listPersonas(folderId: folder));

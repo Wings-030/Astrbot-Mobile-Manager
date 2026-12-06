@@ -26,8 +26,7 @@ Future<void> openCoreAdministration(
     await dashboardMessage(context, AstrBotApiProblem.unavailable.message);
     return;
   }
-  final pinned = session.api.verifiedSdk;
-  final repo = LiveCoreManagementRepository(() => pinned);
+  final repo = LiveCoreManagementRepository(session.scopedSdk());
   final pages = _CorePages(repo, session);
   switch (area) {
     case CoreAdmin.bots:

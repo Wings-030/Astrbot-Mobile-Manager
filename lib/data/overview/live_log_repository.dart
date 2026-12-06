@@ -35,6 +35,7 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
   StreamSubscription<DashboardSseEvent>? _subscription;
   Timer? _retry;
   Timer? _publish;
+  Timer? _stable;
 
   @override
   LogState get state => LogState(
@@ -80,6 +81,7 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
   }
 
   Future<void> _connect() async {
+    if (!_visible || !_authorized || _channel == null) return;
     final request = _request = CancelToken();
     _connection = LogConnection.connecting;
     _historyLoading = true;
@@ -87,36 +89,32 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     _liveProblem = null;
     notifyListeners();
 
-    try {
-      final document = await _sdk().getLogHistory(
-        options: ApiCallOptions(cancellation: request, retryOnReconnect: false),
-      );
-      if (!identical(_request, request)) return;
-      final body = document.json;
-      if (body case {'status': 'ok', 'data': {'logs': final List rows}}) {
-        _loadHistory(rows);
-      } else {
-        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-      }
-    } on AstrBotApiException catch (error) {
-      if (!identical(_request, request)) return;
-      _historyProblem = error.problem;
-    }
-    if (!identical(_request, request)) return;
-    _historyLoading = false;
-    notifyListeners();
+    await _readHistory(request, beforeSubscribe: true);
     if (!identical(_request, request)) return;
 
+    var joined = false;
     try {
       _subscription = _sdk()
           .streamLiveLogs(
-            lastEventID: _cursor ?? '0',
+            lastEventID: _cursor,
             options: ApiCallOptions(
               cancellation: request,
               onSseOpen: () {
                 if (!identical(_request, request)) return;
                 _connection = LogConnection.live;
+                _stable = Timer(const Duration(seconds: 20), () {
+                  if (identical(_request, request)) _retries = 0;
+                });
                 notifyListeners();
+              },
+              onSseComment: (comment) {
+                if (joined ||
+                    comment != 'connected' ||
+                    !identical(_request, request))
+                  return;
+                joined = true;
+                // v4.30.3 registers its queue after replaying the cache.
+                unawaited(_readHistory(request, beforeSubscribe: false));
               },
             ),
           )
@@ -130,7 +128,37 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     }
   }
 
-  void _loadHistory(List<Object?> rows) {
+  Future<void> _readHistory(
+    CancelToken request, {
+    required bool beforeSubscribe,
+  }) async {
+    _historyLoading = true;
+    if (!beforeSubscribe) notifyListeners();
+    try {
+      final document = await _sdk().getLogHistory(
+        options: ApiCallOptions(cancellation: request, retryOnReconnect: false),
+      );
+      if (!identical(_request, request)) return;
+      if (document.json case {
+        'status': 'ok',
+        'data': {'logs': final List rows},
+      }) {
+        _loadHistory(rows, beforeSubscribe: beforeSubscribe);
+        _historyProblem = null;
+      } else {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+    } on AstrBotApiException catch (error) {
+      if (identical(_request, request)) _historyProblem = error.problem;
+    } finally {
+      if (identical(_request, request)) {
+        _historyLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  void _loadHistory(List<Object?> rows, {required bool beforeSubscribe}) {
     double? newest;
     for (final row in rows) {
       final key = _read(row);
@@ -140,7 +168,8 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     }
     final previous = double.tryParse(_cursor ?? '');
     // A restarted server can have an empty cache or an earlier clock.
-    if (newest == null || previous == null || newest < previous) {
+    if (beforeSubscribe &&
+        (newest == null || previous == null || newest < previous)) {
       _cursor = newest?.toString();
     }
   }
@@ -158,7 +187,6 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     if (data is Map && data['type'] == 'trace') return;
     final key = _read(data);
     if (key == null) return;
-    _retries = 0;
     _liveProblem = null;
     final timestamp = double.tryParse(event.id ?? '');
     if (timestamp != null &&
@@ -178,8 +206,10 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
         : AstrBotApiProblem.unavailable;
     _connection = LogConnection.interrupted;
     _liveProblem = problem;
-    if (_retries < 4 && problem == AstrBotApiProblem.unavailable) {
-      _retry = Timer(Duration(seconds: 1 << _retries++), () {
+    if (problem == AstrBotApiProblem.unavailable) {
+      final delay = Duration(seconds: 1 << _retries);
+      if (_retries < 5) _retries++;
+      _retry = Timer(delay, () {
         unawaited(_connect());
       });
     }
@@ -236,6 +266,8 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     _retry = null;
     _publish?.cancel();
     _publish = null;
+    _stable?.cancel();
+    _stable = null;
     _historyLoading = false;
   }
 

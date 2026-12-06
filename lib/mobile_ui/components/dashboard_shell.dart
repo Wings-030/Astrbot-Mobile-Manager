@@ -15,7 +15,6 @@ class DashboardShell extends StatefulWidget {
     required this.theme,
     required this.glassMode,
     required this.reduceTransparency,
-    this.navigationKey,
     this.initialTab = 0,
     this.onTabSelected,
   });
@@ -24,7 +23,6 @@ class DashboardShell extends StatefulWidget {
   final PreviewTheme theme;
   final GlassMode glassMode;
   final bool reduceTransparency;
-  final Key? navigationKey;
   final int initialTab;
   final ValueChanged<int>? onTabSelected;
 
@@ -76,7 +74,6 @@ class _DashboardShellState extends State<DashboardShell> {
     localizationsDelegates: GlobalCupertinoLocalizations.delegates,
     theme: CupertinoThemeData(brightness: widget.theme.brightness),
     home: PreviewTabs(
-      key: widget.navigationKey,
       initialTab: widget.initialTab,
       onTabSelected: widget.onTabSelected,
       tabs: widget.tabs,

@@ -22,7 +22,7 @@ Future<void> openLiveAccount(
     PreviewRow(
       label: '修改用户名或密码',
       onTap: () => run(() async {
-        final repo = LiveAccountRepository(session.api.verifiedSdk);
+        final repo = LiveAccountRepository(session.scopedSdk());
         final action = await chatOptions(context, '账号修改', {
           'name': '修改用户名',
           'password': '修改密码',
@@ -63,15 +63,13 @@ Future<void> openLiveAccount(
     ),
     PreviewRow(
       label: '双因素认证',
-      onTap: () => run(
-        () => _totp(context, LiveAccountRepository(session.api.verifiedSdk)),
-      ),
+      onTap: () =>
+          run(() => _totp(context, LiveAccountRepository(session.scopedSdk()))),
     ),
     PreviewRow(
       label: '开发者 API Key',
-      onTap: () => run(
-        () => _keys(context, LiveAccountRepository(session.api.verifiedSdk)),
-      ),
+      onTap: () =>
+          run(() => _keys(context, LiveAccountRepository(session.scopedSdk()))),
     ),
     PreviewRow(label: '退出登录', onTap: () => run(session.signOutFromSettings)),
   ],

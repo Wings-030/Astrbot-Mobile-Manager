@@ -27,9 +27,8 @@ Future<void> openPluginAdministration(
     await dashboardMessage(context, AstrBotApiProblem.unavailable.message);
     return;
   }
-  final pinned = session.api.verifiedSdk;
   final pages = _PluginPages(
-    LivePluginManagementRepository(() => pinned),
+    LivePluginManagementRepository(session.scopedSdk()),
     openPluginView,
     () => unawaited(session.overviewRepository.refresh(force: true)),
   );

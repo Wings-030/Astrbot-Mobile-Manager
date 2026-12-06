@@ -9,10 +9,14 @@ class LiveChatRepository {
   LiveChatRepository(this._sdk, this._cache);
 
   static const _historySize = 60;
-  static const _write = ApiCallOptions(retryOnReconnect: false);
+  static const _write = ApiCallOptions(
+    retryOnReconnect: false,
+    trackWriteOutcome: true,
+  );
   final AstrBotSdk Function() _sdk;
   final ChatPrivateCache _cache;
   final _pending = <String, PendingChatMessage>{};
+  int _nextLocalId = 0;
   static const _sessionList = 'chat-session-list';
 
   PendingChatMessage? pending(ChatSessionSummary entry) =>
@@ -28,6 +32,8 @@ class LiveChatRepository {
   }
 
   void clearPending() => _pending.clear();
+
+  int nextLocalMessageId() => ++_nextLocalId;
 
   Future<List<ChatSessionSummary>> sessions({String? projectId}) async {
     final store = _cache.writer(_sessionList, 0);
@@ -49,21 +55,31 @@ class LiveChatRepository {
         : chatRows(raw).map(ChatSessionSummary.fromJson).toList();
   }
 
-  Future<ChatSessionSummary> createSession({String? projectId}) async {
+  Future<({ChatSessionSummary entry, AstrBotApiProblem? placementProblem})>
+  createSession({String? projectId}) async {
     final sdk = _sdk();
+    final forget = _cache.invalidator(_sessionList);
     final newSession = ChatSessionSummary.fromJson(
       chatObject(
         await sdk.createChatSession(platformId: 'webchat', options: _write),
       ),
     );
+    await forget();
     if (projectId != null) {
-      await sdk.addChatProjectSession(
-        projectId: projectId,
-        sessionId: newSession.id,
-        options: _write,
-      );
+      try {
+        await sdk.addChatProjectSession(
+          projectId: projectId,
+          sessionId: newSession.id,
+          options: _write,
+        );
+      } on AstrBotApiException catch (error) {
+        final problem = error.problem == AstrBotApiProblem.unavailable
+            ? AstrBotApiProblem.resultUnknown
+            : error.problem;
+        return (entry: newSession, placementProblem: problem);
+      }
     }
-    return newSession;
+    return (entry: newSession, placementProblem: null);
   }
 
   Future<void> renameSession(String id, String title) async {
@@ -118,27 +134,37 @@ class LiveChatRepository {
   Future<ChatHistoryPage> history(
     ChatSessionSummary entry, {
     int page = 1,
+    bool cache = true,
   }) async {
-    final store = _cache.writer(_historyKey(entry), page);
+    final query = _historyKey(entry);
+    final store = _cache.writer(query, page, replaceTail: page == 1);
+    final forget = _cache.invalidator(query);
     final sdk = _sdk();
-    final value = entry.isThread
-        ? await sdk.getChatThread(threadId: entry.id)
-        : await sdk.getChatSession(
-            sessionId: entry.id,
-            page: page,
-            pageSize: _historySize,
-          );
+    final Object? value;
+    try {
+      value = entry.isThread
+          ? await sdk.getChatThread(threadId: entry.id)
+          : await sdk.getChatSession(
+              sessionId: entry.id,
+              page: page,
+              pageSize: _historySize,
+            );
+    } on AstrBotApiException catch (error) {
+      if (error.problem == AstrBotApiProblem.notFound ||
+          error.problem == AstrBotApiProblem.denied) {
+        await forget();
+      }
+      rethrow;
+    }
     final result = ChatHistoryPage.fromJson(chatObject(value));
-    if (result.runs.isEmpty && page <= 4) {
-      unawaited(
-        store({
-          (entry.isThread ? 'thread' : 'session'): _sessionJson(result.session),
-          'history': result.messages.map(_messageJson).toList(),
-          'has_more': result.hasMore,
-          'threads': result.threads.map(_sessionJson).toList(),
-          if (result.projectId case final id?) 'project': {'project_id': id},
-        }),
-      );
+    if (cache && result.runs.isEmpty && page <= 4) {
+      await store({
+        (entry.isThread ? 'thread' : 'session'): _sessionJson(result.session),
+        'history': result.messages.map(_messageJson).toList(),
+        'has_more': result.hasMore,
+        'threads': result.threads.map(_sessionJson).toList(),
+        if (result.projectId case final id?) 'project': {'project_id': id},
+      });
     }
     return result;
   }
@@ -248,6 +274,7 @@ class LiveChatRepository {
     final options = ApiCallOptions(
       cancellation: cancellation,
       retryOnReconnect: false,
+      trackWriteOutcome: true,
     );
     final events = entry.isThread
         ? sdk.sendChatThreadMessage(
@@ -292,6 +319,7 @@ class LiveChatRepository {
       options: ApiCallOptions(
         cancellation: cancellation,
         retryOnReconnect: false,
+        trackWriteOutcome: true,
       ),
     );
     await for (final event in response) {

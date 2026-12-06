@@ -34,7 +34,10 @@ class ChatRecordsRepository {
   ChatRecordsRepository(this._sdk);
 
   final AstrBotSdk Function() _sdk;
-  static const _write = ApiCallOptions(retryOnReconnect: false);
+  static const _write = ApiCallOptions(
+    retryOnReconnect: false,
+    trackWriteOutcome: true,
+  );
 
   Future<List<ChatProject>> projects() async =>
       chatRows(await _sdk().listChatProjects()).map(_project).toList();

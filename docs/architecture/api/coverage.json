@@ -7519,7 +7519,7 @@
       "native": [
         "lib/data/conversations/live_chat_repository.dart:309"
       ],
-      "limitations": "从当前活跃生成的 run_snapshot 恢复并接收后续事件。已结束的生成通过历史消息确认。",
+      "limitations": "按已知 run_id 或 turn_id 恢复活跃生成。新订阅用 run_snapshot 替换本地回复片段，已结束的生成通过会话历史确认。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -7754,7 +7754,7 @@
       "native": [
         "lib/data/conversations/live_chat_repository.dart:126"
       ],
-      "limitations": null,
+      "limitations": "历史按页读取，连接恢复后回补已读窗口。通过正式消息 ID 或已知轮次确认用户消息，使用 active_runs 识别仍可订阅的生成。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -10231,7 +10231,7 @@
       "native": [
         "lib/data/overview/live_log_repository.dart:91"
       ],
-      "limitations": "读取服务端内存日志，按 time、level 和 data 灌入页面。确认路由缺失时回退到 /api/log-history。",
+      "limitations": "读取服务端内存日志。在首次订阅前及服务端完成 SSE 注册后读取历史，并按时间、级别和正文合并。确认路由缺失时回退到 /api/log-history。",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -10302,7 +10302,7 @@
       "native": [
         "lib/data/overview/live_log_repository.dart:112"
       ],
-      "limitations": "按页面及应用前台状态订阅，使用 Last-Event-ID 恢复服务端缓存内的记录。确认路由缺失时回退到 /api/live-log。",
+      "limitations": "按页面及应用前台状态订阅，使用 Last-Event-ID 连同订阅注册后的历史读取补回缓存范围内的日志。事件 ID 为时间戳。确认路由缺失时回退到 /api/live-log。",
       "verification": {
         "status": "unverified",
         "evidence": null

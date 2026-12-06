@@ -8,8 +8,9 @@ import 'live_content_repository.dart' show managementFile;
 import 'live_core_management_repository.dart';
 
 class LiveMaintenanceRepository {
-  const LiveMaintenanceRepository(this.sdk);
-  final AstrBotSdk sdk;
+  const LiveMaintenanceRepository(this._sdk);
+  final AstrBotSdk Function() _sdk;
+  AstrBotSdk get sdk => _sdk();
 
   Future<ConfigMap> backups(int page) async =>
       managementObject(await sdk.listBackups(page: page, pageSize: 25));
@@ -17,9 +18,8 @@ class LiveMaintenanceRepository {
       managementObject(await sdk.createBackup(options: managementWrite));
   Future<ConfigMap> backupState(String id) async =>
       managementObject(await sdk.getBackupProgress(taskId: id));
-  Future<ConfigMap> checkBackup(String filename) async => managementObject(
-    await sdk.checkBackup(filename: filename, options: managementWrite),
-  );
+  Future<ConfigMap> checkBackup(String filename) async =>
+      managementObject(await sdk.checkBackup(filename: filename));
   Future<ConfigMap> restoreBackup(String filename) async => managementObject(
     await sdk.importBackup(
       filename: filename,
@@ -43,12 +43,14 @@ class LiveMaintenanceRepository {
     CancelToken cancel,
     void Function(double) progress,
   ) async {
+    final sdk = _sdk();
     final length = await file.length();
     if (length <= 0)
       throw const AstrBotApiException(AstrBotApiProblem.rejected);
     final options = ApiCallOptions(
       cancellation: cancel,
       retryOnReconnect: false,
+      trackWriteOutcome: true,
     );
     if (length < 8 * 1024 * 1024) {
       return managementObject(
@@ -96,10 +98,13 @@ class LiveMaintenanceRepository {
           );
         } on AstrBotApiException catch (error) {
           if (cancel.isCancelled ||
-              error.problem != AstrBotApiProblem.unavailable)
+              error.problem != AstrBotApiProblem.resultUnknown)
             rethrow;
           final state = managementObject(
-            await sdk.statusBackupUpload(body: body, options: options),
+            await sdk.statusBackupUpload(
+              body: body,
+              options: ApiCallOptions(cancellation: cancel),
+            ),
           );
           final received = state['received_chunks'];
           if (received is! List || !received.contains(index)) rethrow;

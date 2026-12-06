@@ -72,6 +72,47 @@ void main() {
     expect(await database.watchResourceParts(account, 'test').first, isEmpty);
   });
 
+  test('only a complete current snapshot removes missing parts', () async {
+    final database = DashboardDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final time = DateTime.utc(2026, 12, 5);
+    Future<void> save(
+      AccountScope scope,
+      Map<String, String> values, {
+      bool complete = false,
+      bool Function()? current,
+    }) => database.replaceSnapshots(
+      scope,
+      'services',
+      values,
+      syncedAt: time,
+      isCurrent: current ?? () => true,
+      complete: complete,
+    );
+    Future<Set<String>> parts(AccountScope scope) async {
+      final rows = await database.watchResourceParts(scope, 'services').first;
+      return {for (final row in rows) row.queryScope};
+    }
+
+    await save(account, {'a': '[]', 'b': '[]'});
+    await save(differentAccount, {'b': '[]'});
+    await save(account, {'a': '[1]'});
+    expect(await parts(account), {'a', 'b'});
+
+    var checks = 0;
+    await save(
+      account,
+      {'a': '[2]'},
+      complete: true,
+      current: () => ++checks == 1,
+    );
+    expect(await parts(account), {'a', 'b'});
+
+    await save(account, {'a': '[2]'}, complete: true);
+    expect(await parts(account), {'a'});
+    expect(await parts(differentAccount), {'b'});
+  });
+
   test('Live restores a cold cache and preserves optional failures until an empty authoritative refresh', () async {
     final directory = await Directory.systemTemp.createTemp('phase3-cache-');
     addTearDown(() => directory.delete(recursive: true));

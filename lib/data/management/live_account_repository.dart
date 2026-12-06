@@ -3,8 +3,9 @@ import '../../core/api/astrbot_sdk.dart';
 import 'live_core_management_repository.dart';
 
 class LiveAccountRepository {
-  const LiveAccountRepository(this.sdk);
-  final AstrBotSdk sdk;
+  const LiveAccountRepository(this._sdk);
+  final AstrBotSdk Function() _sdk;
+  AstrBotSdk get sdk => _sdk();
 
   Future<Object?> updateAccount(
     String password, {
