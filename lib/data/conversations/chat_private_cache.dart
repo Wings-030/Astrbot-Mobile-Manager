@@ -96,8 +96,9 @@ class ChatPrivateCache {
         );
         if (!current() || key == null) return;
         if (replaceTail) {
-          version = (version ?? 0) + 1;
-          _versions[subject] = version;
+          final nextVersion = (version ?? 0) + 1;
+          _versions[subject] = nextVersion;
+          version = nextVersion;
         }
         final nonce = Uint8List.fromList(
           List.generate(_nonceSize, (_) => _random.nextInt(256)),

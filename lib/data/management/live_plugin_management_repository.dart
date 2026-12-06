@@ -137,7 +137,7 @@ class LivePluginManagementRepository {
     if (raw is List) return managementRows(raw).map(_marketEntry).toList();
     return [
       for (final entry in managementObject(raw).entries)
-        if (entry.key != '$meta')
+        if (entry.key != r'$meta')
           if (entry.value case final Map<String, dynamic> row)
             _marketEntry(row, fallback: entry.key),
     ];

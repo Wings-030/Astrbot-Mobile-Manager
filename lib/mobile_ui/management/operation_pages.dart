@@ -9,6 +9,7 @@ import '../demo/demo_store.dart';
 import '../overview/activity_metric.dart';
 import '../overview/activity_trend_page.dart';
 import '../overview/log_page.dart';
+import 'managed_form.dart' show ManagedSwitch;
 
 Future<void> openManagedStatistics(BuildContext context, DemoStore store) =>
     pushPreviewPage(
