@@ -7,6 +7,7 @@ import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
 import 'package:astrbot_mobile_manager/core/api/dashboard_network.dart';
 import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
+import 'package:astrbot_mobile_manager/data/management/live_core_management_repository.dart';
 import 'package:astrbot_mobile_manager/data/overview/live_log_repository.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
@@ -168,13 +169,19 @@ void main() {
             'logs': [first],
           });
         case '/api/v1/logs/live':
+          await _reply(request, null, status: 405);
+        case '/api/live-log':
           expect(request.headers.value('last-event-id'), '1780000000.125');
           expect(
             request.headers.value('authorization'),
             'Bearer fixture-token',
           );
           final response = request.response;
-          response.headers.contentType = ContentType('text', 'event-stream');
+          response.headers.contentType = ContentType(
+            'text',
+            'event-stream',
+            charset: 'utf-8',
+          );
           for (final row in [first, second]) {
             response.write(
               'id: ${row['time']}\ndata: ${jsonEncode({'type': 'log', ...row})}\n\n',
@@ -372,6 +379,116 @@ void main() {
       expect(await store.readDashboardCredential(profile.instanceId), isNull);
     },
   );
+
+  test(
+    'SDK scopes Developer API Keys and leaves the Dashboard token separate',
+    () async {
+      var calls = 0;
+      dashboard.listen((request) async {
+        if (request.uri.path != '/api/v1/config-profiles') {
+          await _loginFixture(request);
+          return;
+        }
+        calls++;
+        final key = request.headers.value('x-api-key');
+        final bearer = request.headers.value('authorization');
+        switch ((key, bearer)) {
+          case ('fixture-api-key', null):
+            await _reply(request, {'identity': 'developer'});
+          case (null, 'Bearer fixture-token'):
+            await _reply(request, {'identity': 'dashboard'});
+          default:
+            await _reply(request, {}, status: 401);
+        }
+      });
+      const options = ApiCallOptions(developerApiKey: 'fixture-api-key');
+      await auth.signIn('panel', 'test-only');
+      final sdk = api.verifiedSdk;
+      expect(await sdk.listConfigProfiles(options: options), {
+        'identity': 'developer',
+      });
+      await expectLater(
+        sdk.getStats(options: options),
+        throwsA(_problem(AstrBotApiProblem.denied)),
+      );
+      expect(await sdk.listConfigProfiles(), {'identity': 'dashboard'});
+      expect(calls, 2);
+      expect(auth.authenticated, isTrue);
+    },
+  );
+
+  test('Live management round trips dynamic config and retains login on a TOTP challenge', () async {
+    const original = {
+      'timezone': 'UTC',
+      'plugin_options': {
+        'revision': 4,
+        'custom': [true, null],
+      },
+    };
+    final attempts = <Map<String, dynamic>>[];
+    dashboard.listen((request) async {
+      if (request.uri.path != '/api/v1/system-config') {
+        await _loginFixture(request);
+        return;
+      }
+      expect(request.headers.value('authorization'), 'Bearer fixture-token');
+      if (request.method == 'GET') {
+        await _reply(request, {
+          'config': original,
+          'metadata': {
+            'system': {
+              'metadata': {
+                'general': {
+                  'items': {
+                    'plugin_options.revision': {'type': 'int'},
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        expect(request.method, 'PUT');
+        attempts.add(
+          jsonDecode(await utf8.decoder.bind(request).join())
+              as Map<String, dynamic>,
+        );
+        if (request.headers.value('x-2fa-code') != '123456') {
+          await _reply(request, {'totp_required': true}, status: 401);
+        } else {
+          await _reply(request, {});
+        }
+      }
+    });
+
+    await auth.signIn('panel', 'test-only');
+    final repository = LiveCoreManagementRepository(() => api.verifiedSdk);
+    final editor = await repository.system();
+    expect(editor.values, original);
+    expect(editor.schema, {
+      'plugin_options': {
+        'type': 'object',
+        'items': {
+          'revision': {'type': 'int'},
+        },
+      },
+    });
+    final edited = {...editor.values, 'timezone': 'Asia/Hong_Kong'};
+    await expectLater(
+      repository.writeConfig(edited),
+      throwsA(_problem(AstrBotApiProblem.verificationRequired)),
+    );
+    expect(attempts, [edited]);
+    expect(auth.authenticated, isTrue);
+    await api.verifiedSdk.json(
+      AstrBotOperation.updateSystemConfig,
+      body: edited,
+      contentType: 'application/json',
+      headers: const {'X-2FA-Code': '123456'},
+      options: managementWrite,
+    );
+    expect(attempts, [edited, edited]);
+  });
 
   test(
     'A new host fingerprint discards a saved token before any request',

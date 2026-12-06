@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
 import 'package:astrbot_mobile_manager/data/local/dashboard_database.dart';
@@ -13,6 +14,62 @@ void main() {
   final differentAccount = accountScope('server-a', 'guest', 'pin');
   final differentInstance = accountScope('server-b', 'panel', 'pin');
   final otherHostKey = accountScope('server-a', 'panel', 'different-pin');
+
+  test('A v1 database retains snapshots and gains the v2 chat table', () async {
+    final database = DashboardDatabase(
+      NativeDatabase.memory(
+        setup: (db) {
+          db.execute('''
+          CREATE TABLE resource_snapshots (
+            instance_id TEXT NOT NULL,
+            account_id TEXT NOT NULL,
+            resource TEXT NOT NULL,
+            query_scope TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            synced_at_ms INTEGER NOT NULL,
+            PRIMARY KEY (instance_id, account_id, resource, query_scope)
+          )
+        ''');
+          db.execute('PRAGMA user_version = 1');
+          db.execute(
+            'INSERT INTO resource_snapshots VALUES (?, ?, ?, ?, ?, ?)',
+            [
+              account.instanceId,
+              account.accountId,
+              'overview.v1',
+              'activity',
+              '{"messages":5}',
+              1,
+            ],
+          );
+        },
+      ),
+    );
+    addTearDown(database.close);
+
+    final saved = await database
+        .watchResourceParts(account, 'overview.v1')
+        .first;
+    expect(saved.single.payload, '{"messages":5}');
+    expect(await database.readChatPage(account, 'fixture-chat', 1), isNull);
+
+    final payload = Uint8List.fromList([0, 42, 255]);
+    await database.saveChatPage(
+      account,
+      'fixture-chat',
+      1,
+      payload,
+      () => true,
+    );
+    expect(
+      (await database.readChatPage(account, 'fixture-chat', 1))?.payload,
+      payload,
+    );
+    expect(
+      await database.readChatPage(differentInstance, 'fixture-chat', 1),
+      isNull,
+    );
+  });
 
   test(
     'SQLite streams preserve scope isolation and authoritative empty results',

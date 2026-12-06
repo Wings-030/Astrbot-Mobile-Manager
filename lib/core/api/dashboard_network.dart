@@ -403,6 +403,9 @@ class DashboardNetwork {
   static Uri _requestUri(Uri origin, String path, Map<String, Object?> query) {
     final relative = Uri.tryParse(path);
     final resolved = relative == null ? null : origin.resolveUri(relative);
+    final allowedPath =
+        RegExp(r'^/api/(v1|stat|auth|update)/').hasMatch(path) ||
+        const {'/api/log-history', '/api/live-log'}.contains(path);
     if (!const {'http', 'https'}.contains(origin.scheme) ||
         origin.host.isEmpty ||
         origin.authority.contains('@') ||
@@ -411,7 +414,7 @@ class DashboardNetwork {
         relative.hasScheme ||
         relative.hasQuery ||
         relative.hasFragment ||
-        !RegExp(r'^/api/(v1|stat|auth|update)/').hasMatch(path) ||
+        !allowedPath ||
         relative.pathSegments
             .expand((part) => part.split('/'))
             .any(

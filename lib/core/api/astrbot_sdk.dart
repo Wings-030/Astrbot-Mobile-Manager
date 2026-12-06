@@ -471,7 +471,12 @@ class AstrBotSdk {
         );
 
     try {
-      yield* request(_path(operation, path), operation.method);
+      await for (final value in request(
+        _path(operation, path),
+        operation.method,
+      )) {
+        yield value;
+      }
     } on AstrBotApiException catch (error) {
       final legacy = _legacyRequests[operation];
       if (legacy != null &&

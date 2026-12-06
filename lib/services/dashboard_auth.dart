@@ -171,6 +171,9 @@ class DashboardAuth extends ChangeNotifier {
       return Future.value();
     }
     if (_checking == channel && _validation != null) return _validation!;
+    if (network.connection.verifiedHostPin != credential.hostPin) {
+      return _discard(null);
+    }
     _retryValidation?.cancel();
     _retryValidation = null;
     if (_lastChecked != channel) _validationFailures = 0;
@@ -192,11 +195,6 @@ class DashboardAuth extends ChangeNotifier {
     if (!network.connection.foreground || _signingIn) {
       _checking = null;
       _validation = null;
-      return;
-    }
-    final hostPin = network.connection.verifiedHostPin;
-    if (hostPin != credential.hostPin) {
-      await _discard(null);
       return;
     }
     problem = null;
