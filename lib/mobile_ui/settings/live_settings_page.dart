@@ -8,9 +8,10 @@ import '../components/preview_tabs.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
-import '../management/live_management_page.dart';
 import '../management/live_core_management_page.dart';
 import '../overview/live_log_page.dart';
+import 'live_account_page.dart';
+import 'live_maintenance_page.dart';
 import 'material_preview_page.dart';
 
 class LiveSettingsPage extends StatelessWidget {
@@ -94,11 +95,7 @@ class LiveSettingsPage extends StatelessWidget {
                 label: '账号',
                 value: session.username ?? '未登录',
                 onTap: session.authenticated
-                    ? () => pushPreviewPage(
-                        context,
-                        title: '账号',
-                        builder: (_) => _AccountPage(session),
-                      )
+                    ? () => openLiveAccount(context, session)
                     : () => PreviewTabs.select(context, 0),
               ),
               PreviewRow(
@@ -124,26 +121,19 @@ class LiveSettingsPage extends StatelessWidget {
                       )
                     : null,
               ),
-              PreviewRow(
-                label: '备份',
-                onTap: canRead
-                    ? () => pushPreviewPage(
-                        context,
-                        title: '备份',
-                        builder: (_) => _BackupsPage(session),
-                      )
-                    : null,
-              ),
-              PreviewRow(
-                label: '重启',
-                onTap: canRead
-                    ? () => pushPreviewPage(
-                        context,
-                        title: '重启',
-                        builder: (_) => _RestartPage(session),
-                      )
-                    : null,
-              ),
+              for (final (area, title) in const [
+                (MaintenanceArea.backups, '备份与恢复'),
+                (MaintenanceArea.updates, '更新与依赖'),
+                (MaintenanceArea.storage, '服务器存储'),
+                (MaintenanceArea.network, '下载源诊断'),
+                (MaintenanceArea.changelog, '版本与公告'),
+              ])
+                PreviewRow(
+                  label: title,
+                  onTap: canRead
+                      ? () => openLiveMaintenance(context, session, area)
+                      : null,
+                ),
             ],
           ),
           PreviewSection(
@@ -153,37 +143,6 @@ class LiveSettingsPage extends StatelessWidget {
         ],
       );
     },
-  );
-}
-
-class _AccountPage extends StatelessWidget {
-  const _AccountPage(this.session);
-
-  final DashboardSession session;
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '账号',
-    sections: [
-      PreviewSection(
-        rows: [
-          PreviewRow(label: '面板账号', value: session.username ?? '未登录'),
-          if (session.authenticated)
-            PreviewRow(
-              label: '退出登录',
-              onTap: () async {
-                try {
-                  await session.signOut();
-                } on AstrBotApiException catch (error) {
-                  if (context.mounted) {
-                    await dashboardMessage(context, dashboardError(error));
-                  }
-                }
-              },
-            ),
-        ],
-      ),
-    ],
   );
 }
 
@@ -261,145 +220,6 @@ class _RuntimePageState extends State<_RuntimePage> {
             ],
           );
         },
-      ),
-    ],
-  );
-}
-
-class _BackupsPage extends StatefulWidget {
-  const _BackupsPage(this.session);
-
-  final DashboardSession session;
-
-  @override
-  State<_BackupsPage> createState() => _BackupsPageState();
-}
-
-class _BackupsPageState extends State<_BackupsPage> {
-  bool _busy = false;
-  String? _taskId;
-  Future<Map<String, dynamic>>? _progress;
-
-  Future<void> _export() async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final data = dashboardObject(await widget.session.api.sdk.createBackup());
-      final id = dashboardLabel(data['task_id']);
-      if (id == null) {
-        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-      }
-      if (!mounted) return;
-      _taskId = id;
-      _refresh();
-    } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, dashboardError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  void _refresh() {
-    final id = _taskId;
-    if (id == null) return;
-    setState(() => _progress = _fetch(id));
-  }
-
-  Future<Map<String, dynamic>> _fetch(String id) async => dashboardObject(
-    await widget.session.api.sdk.getBackupProgress(taskId: id),
-  );
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '备份',
-    sections: [
-      PreviewSection(
-        rows: [
-          PreviewRow(label: '创建服务器备份', onTap: _busy ? null : _export),
-          PreviewRow(
-            label: '备份档案',
-            onTap: () =>
-                openLiveResource(context, widget.session, LiveResource.backups),
-          ),
-        ],
-      ),
-      if (_progress case final progress?)
-        DashboardData(
-          future: progress,
-          onRetry: _refresh,
-          builder: (context, record) => PreviewSection(
-            title: '备份任务',
-            rows: [
-              PreviewRow(
-                label: switch (record['status']) {
-                  'completed' => '备份完成',
-                  'failed' => '备份失败',
-                  'processing' => '正在处理',
-                  _ => '等待处理',
-                },
-                detail: switch (record['result']) {
-                  {'filename': final String name} => name,
-                  _ => null,
-                },
-              ),
-              PreviewRow(label: '刷新任务', onTap: _refresh),
-            ],
-          ),
-        ),
-    ],
-  );
-}
-
-class _RestartPage extends StatefulWidget {
-  const _RestartPage(this.session);
-
-  final DashboardSession session;
-
-  @override
-  State<_RestartPage> createState() => _RestartPageState();
-}
-
-class _RestartPageState extends State<_RestartPage> {
-  bool _busy = false;
-
-  Future<void> _restart() async {
-    if (_busy) return;
-    final confirmed = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: const Text('重启 AstrBot？'),
-        content: const Text('重启期间，正在运行的任务和消息处理会中断。'),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('重启'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await widget.session.api.sdk.restartCore();
-      if (mounted) await dashboardMessage(context, '已向服务器发送重启请求。');
-    } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, dashboardError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '重启',
-    sections: [
-      PreviewSection(
-        rows: [PreviewRow(label: '重启 AstrBot', onTap: _busy ? null : _restart)],
       ),
     ],
   );

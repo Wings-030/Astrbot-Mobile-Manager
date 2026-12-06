@@ -268,6 +268,7 @@ class AstrBotSdk {
           body: _requestBody(body, contentType),
           contentType: contentType,
           cancellation: options.cancellation,
+          rawJson: operation.protocol == ApiProtocol.rawJson,
         );
       }
       throw _versionError(operation, error);

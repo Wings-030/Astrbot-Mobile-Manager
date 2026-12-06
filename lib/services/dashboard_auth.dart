@@ -190,7 +190,12 @@ class DashboardAuth extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn(String name, String password, {String? code}) async {
+  Future<void> signIn(
+    String name,
+    String password, {
+    String? code,
+    String? setupConfirmation,
+  }) async {
     if (_disposed ||
         restoring ||
         _signingIn ||
@@ -212,14 +217,32 @@ class DashboardAuth extends ChangeNotifier {
       if (setup is! Map<String, dynamic>) {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
       }
-      if (setup['setup_required'] == true ||
-          setup['password_upgrade_required'] == true) {
+      if (setupConfirmation == null &&
+          (setup['setup_required'] == true ||
+              setup['password_upgrade_required'] == true)) {
         throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
       }
-
-      final data = await sdk.login(
-        body: LoginRequest(username: name, password: password, code: code),
-      );
+      if (setupConfirmation != null &&
+          (setup['setup_required'] != true ||
+              setup['skip_default_password_auth'] != true)) {
+        throw const AstrBotApiException(AstrBotApiProblem.setupRequired);
+      }
+      final data = setupConfirmation == null
+          ? await sdk.login(
+              body: LoginRequest(
+                username: name,
+                password: password,
+                code: code,
+              ),
+            )
+          : await sdk.setupAuth(
+              body: SetupAuthRequest(
+                username: name,
+                password: password,
+                confirmPassword: setupConfirmation,
+              ),
+              options: const ApiCallOptions(retryOnReconnect: false),
+            );
       if (!_current(operation)) return;
       if (data is! Map<String, dynamic>) {
         throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
@@ -262,6 +285,101 @@ class DashboardAuth extends ChangeNotifier {
   Future<void> signOut() {
     if (_disposed) return Future.value();
     return _delete(_clear(null));
+  }
+
+  Future<void> notifyLogout() async {
+    final channel = _channel;
+    if (channel == null || !verifiedOnChannel) return;
+    await _onChannel(channel)
+        .logout(options: const ApiCallOptions(retryOnReconnect: false));
+  }
+
+  Future<void> upgradePassword(
+    String name,
+    String password,
+    String next, {
+    String? code,
+  }) async {
+    if (_disposed ||
+        authenticated ||
+        restoring ||
+        _signingIn ||
+        _deletionPending)
+      return;
+    final channel = network.requireChannel(instanceId);
+    final pin = network.connection.verifiedHostPin;
+    if (pin == null)
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    final operation = ++_operation;
+    bool current() =>
+        _current(operation) &&
+        _channel == channel &&
+        network.connection.verifiedHostPin == pin;
+
+    _signingIn = true;
+    try {
+      final sdk = _onChannel(channel);
+      final setup = await sdk.getAuthSetupStatus();
+      if (!current())
+        throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+      if (setup is! Map<String, dynamic>) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      if (setup['setup_required'] != true &&
+          setup['password_upgrade_required'] != true) {
+        throw const AstrBotApiException(AstrBotApiProblem.rejected);
+      }
+      const write = ApiCallOptions(retryOnReconnect: false);
+      final login = await sdk.login(
+        body: LoginRequest(username: name, password: password, code: code),
+        options: write,
+      );
+      if (!current())
+        throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+      final token = login is Map<String, dynamic> ? login['token'] : null;
+      if (token is! String || !DashboardCredential.validToken(token)) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      var authorized = true;
+      final upgrade = AstrBotSdk(
+        network,
+        instanceId,
+        channel: channel,
+        authorization: () => (
+          token: token,
+          isCurrent: () => authorized && current(),
+          expire: () => authorized = false,
+        ),
+      );
+      if (setup['setup_required'] == true) {
+        await upgrade.setupAuth(
+          body: SetupAuthRequest(
+            username: name,
+            password: next,
+            confirmPassword: next,
+          ),
+          options: const ApiCallOptions(
+            retryOnReconnect: false,
+            authenticateSetup: true,
+          ),
+        );
+      } else {
+        await upgrade.updateAuthAccount(
+          body: UpdateAccountRequest(
+            password: password,
+            newPassword: next,
+            confirmPassword: next,
+          ),
+          options: write,
+        );
+      }
+      authorized = false;
+    } finally {
+      if (_current(operation)) {
+        _signingIn = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> retryStorage({String? sshEndpoint}) async {

@@ -57,6 +57,14 @@
 
 迁移人格、Agent、知识库、MCP、Skills、计划任务、认证及 API Key 管理、适用权限、备份、恢复、更新、依赖管理、Trace、Changelog、T2I 和其余适用业务。汇总兼容别名、外部专用能力及动态插件网页的归属。
 
+#### 4D 实施记录 · 2026-12-06
+
+- 管理页接入人格及文件夹的维护、移动和排序，子代理配置及运行时，计划任务创建、编辑、启停与执行，MCP 服务、ModelScope 同步，以及文转图模板编辑和切换。动态表单复用 4C 的配置编辑器，MCP 请求头和环境变量使用遮盖输入。SDK 生成器从路径级 OpenAPI 参数补齐子代理详情、更新和删除所需的配置 ID。 [扩展管理 Repository](../../lib/data/management/live_extension_repository.dart)
+- 知识库支持编辑配置、查看索引统计、导入本地文档、链接或预切分 JSON、查询导入任务、浏览与删除文档和文本块、检索测试。Skills 支持 ZIP 导入与下载、启停、浏览和编辑文本文件，以及 Neo 候选评估、发布、同步和回滚。 [内容管理 Repository](../../lib/data/management/live_content_repository.dart)
+- 账号支持初始化、已有密码升级、修改账号、TOTP 启用及轮换、恢复码登录及更新。开发者 API Key 支持按权限和有效期创建、查看状态、吊销和删除，完整 Key 只在创建后展示。配置保存收到 TOTP 验证要求时保留本机登录。 [账号管理 Repository](../../lib/data/management/live_account_repository.dart)
+- 维护页接入备份创建、下载、上传、预检查和覆盖恢复。大备份按服务端分片大小上传，支持取消与分片状态检查。核心更新按用户选定版本创建任务，重启由独立入口触发。面板同步、Python 依赖安装、Trace 明细和筛选、存储清理、下载源连通性与测速、版本和公告也有实际操作入口。 [维护 Repository](../../lib/data/management/live_maintenance_repository.dart)
+- [API 覆盖清单](api/coverage.json) 记录 135 项 4D 操作，其中 118 项有原生调用、15 项为等效路径、2 项属于平台提供方的 Webhook。原生任务进度可按任务 ID 查询和手动刷新。已核对固定上游契约、生成 SDK 和原生调用，Flutter 分析、自动化测试、构建、应用启动与真实服务器联调留待人工执行。
+
 ## 交接
 
 每个批次更新同一份覆盖清单，关联业务域、批次、Repository、UI 入口和有依据的验证状态。代码接入时按主方案第 5.2 节区分版本不支持、已确认的 Legacy 路径与实际接口缺失。四个批次全部完成、正式模式使用共享页面、所有适用业务有真实操作路径、过渡实现完成迁移后，Phase 4 才算完成。

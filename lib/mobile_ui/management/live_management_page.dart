@@ -1,64 +1,42 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'dart:async';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../core/api/astrbot_api.dart';
 import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
-import '../conversations/chat_controls.dart';
 import '../overview/activity_metric.dart';
 import '../overview/live_activity_trend_page.dart';
 import '../overview/live_log_page.dart';
 import '../overview/overview_page.dart';
+import '../settings/live_maintenance_page.dart';
+import 'live_content_page.dart';
 import 'live_core_management_page.dart';
+import 'live_extension_page.dart';
 import 'live_plugin_management_page.dart';
 import 'service_list_page.dart';
 
 enum LiveResource {
-  platforms('消息平台', null),
-  providers('模型提供商', null),
-  plugins('已安装插件', null),
-  profiles('配置档案', null),
-  routes('会话路由', null),
-  personas('人格', AstrBotOperation.listPersonas, id: 'persona_id'),
-  agents('子代理', AstrBotOperation.listAgentConfigs, id: 'id'),
-  knowledge(
-    '知识库',
-    AstrBotOperation.listKnowledgeBases,
-    field: 'items',
-    id: 'kb_id',
-  ),
-  jobs('计划任务', AstrBotOperation.listCronJobs, id: 'job_id', flag: 'enabled'),
-  templates('文转图', AstrBotOperation.listT2iTemplates, id: 'name'),
-  market('插件市场', null),
-  views('插件页面', null),
-  commands('命令', null),
-  tools('工具', null),
-  mcp('MCP', AstrBotOperation.listMcpServers, id: 'name', flag: 'active'),
-  skills(
-    'Skills',
-    AstrBotOperation.listSkills,
-    field: 'skills',
-    id: 'name',
-    flag: 'active',
-  ),
-  traces('Trace', AstrBotOperation.listTraces, field: 'traces', id: 'trace_id'),
-  backups('备份', AstrBotOperation.listBackups, field: 'items', id: 'filename');
+  platforms('消息平台'),
+  providers('模型提供商'),
+  plugins('已安装插件'),
+  profiles('配置档案'),
+  routes('会话路由'),
+  personas('人格'),
+  agents('子代理'),
+  knowledge('知识库'),
+  jobs('计划任务'),
+  templates('文转图'),
+  market('插件市场'),
+  views('插件页面'),
+  commands('命令'),
+  tools('工具'),
+  mcp('MCP'),
+  skills('Skills'),
+  traces('Trace'),
+  backups('备份');
 
-  const LiveResource(
-    this.title,
-    this.operation, {
-    this.field,
-    this.id = 'id',
-    this.flag,
-  });
+  const LiveResource(this.title);
   final String title;
-  final AstrBotOperation? operation;
-  final String? field;
-  final String id;
-  final String? flag;
 
   static LiveResource service(ServiceCategory category) => switch (category) {
     ServiceCategory.platforms => platforms,
@@ -121,10 +99,38 @@ Future<void> openLiveResource(
     PluginAdmin.pages,
     openPluginView: onOpenPluginView,
   ),
-  _ => pushPreviewPage(
+  LiveResource.personas => openLiveExtensions(
     context,
-    title: resource.title,
-    builder: (_) => LiveResourcePage(session: session, resource: resource),
+    session,
+    ExtensionAdmin.personas,
+  ),
+  LiveResource.agents => openLiveExtensions(
+    context,
+    session,
+    ExtensionAdmin.agents,
+  ),
+  LiveResource.jobs => openLiveExtensions(
+    context,
+    session,
+    ExtensionAdmin.jobs,
+  ),
+  LiveResource.templates => openLiveExtensions(
+    context,
+    session,
+    ExtensionAdmin.templates,
+  ),
+  LiveResource.mcp => openLiveExtensions(context, session, ExtensionAdmin.mcp),
+  LiveResource.knowledge => openLiveContent(context, session, skills: false),
+  LiveResource.skills => openLiveContent(context, session, skills: true),
+  LiveResource.traces => openLiveMaintenance(
+    context,
+    session,
+    MaintenanceArea.traces,
+  ),
+  LiveResource.backups => openLiveMaintenance(
+    context,
+    session,
+    MaintenanceArea.backups,
   ),
 };
 
@@ -254,285 +260,4 @@ class LiveManagementPage extends StatelessWidget {
       );
     },
   );
-}
-
-class LiveResourcePage extends StatefulWidget {
-  const LiveResourcePage({
-    super.key,
-    required this.session,
-    required this.resource,
-  });
-
-  final DashboardSession session;
-  final LiveResource resource;
-
-  @override
-  State<LiveResourcePage> createState() => _LiveResourcePageState();
-}
-
-class _LiveResourcePageState extends State<LiveResourcePage> {
-  late Future<List<_LiveItem>> _items = _fetch();
-  String _query = '';
-
-  Future<List<_LiveItem>> _fetch() async {
-    final resource = widget.resource;
-    final operation = resource.operation;
-    if (operation == null) throw StateError('Missing resource operation');
-    final data = await widget.session.api.sdk.json(operation);
-    Object? records = resource.field == null
-        ? data
-        : dashboardObject(data)[resource.field];
-    if (records is Map<String, dynamic>) {
-      final items = records['items'] ?? records['entries'];
-      if (items is List) records = items;
-    }
-    if (records is! List) {
-      throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
-    }
-    return [
-      for (final record in records)
-        if (record is Map<String, dynamic>) _itemFromRecord(resource, record),
-    ];
-  }
-
-  void _reload() => setState(() => _items = _fetch());
-
-  Future<void> _view(_LiveItem item) async {
-    await pushPreviewPage(
-      context,
-      title: item.title,
-      builder: (_) => _LiveResourceDetail(
-        item: item,
-        session: widget.session,
-        resource: widget.resource,
-        onChanged: () {
-          if (mounted) _reload();
-          unawaited(widget.session.overviewRepository.refresh(force: true));
-        },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: widget.resource.title,
-    trailing: ChatIconButton(
-      label: '刷新',
-      icon: CupertinoIcons.refresh,
-      onPressed: _reload,
-    ),
-    sections: [
-      CupertinoSearchTextField(
-        placeholder: '搜索${widget.resource.title}',
-        onChanged: (text) => setState(() => _query = text.trim().toLowerCase()),
-      ),
-      DashboardData(
-        future: _items,
-        onRetry: _reload,
-        builder: (context, entries) {
-          final visible = entries
-              .where(
-                (item) => '${item.title} ${item.detail ?? ''}'
-                    .toLowerCase()
-                    .contains(_query),
-              )
-              .toList();
-          return PreviewSection(
-            rows: [
-              if (visible.isEmpty)
-                PreviewRow(label: entries.isEmpty ? '暂无记录' : '找不到匹配的记录'),
-              for (final item in visible)
-                PreviewRow(
-                  label: item.title,
-                  detail: item.detail,
-                  value: item.enabled == null
-                      ? null
-                      : item.enabled!
-                      ? '启用'
-                      : '停用',
-                  onTap: () => _view(item),
-                ),
-            ],
-          );
-        },
-      ),
-    ],
-  );
-}
-
-typedef _LiveItem = ({String? id, String title, String? detail, bool? enabled});
-
-_LiveItem _itemFromRecord(LiveResource resource, Map<String, dynamic> data) {
-  final id = dashboardLabel(data[resource.id]) ?? dashboardLabel(data['id']);
-  return (
-    id: id,
-    title:
-        dashboardLabel(data['display_name']) ??
-        dashboardLabel(data['name']) ??
-        dashboardLabel(data['title']) ??
-        dashboardLabel(data['message']) ??
-        dashboardLabel(data['filename']) ??
-        dashboardLabel(data['kb_name']) ??
-        id ??
-        '未命名',
-    detail:
-        dashboardLabel(data['model']) ??
-        dashboardLabel(data['description']) ??
-        dashboardLabel(data['desc']) ??
-        dashboardLabel(data['cron_expression']) ??
-        dashboardLabel(data['version']) ??
-        dashboardLabel(data['platform_type']),
-    enabled: data[resource.flag] is bool ? data[resource.flag] as bool : null,
-  );
-}
-
-class _LiveResourceDetail extends StatefulWidget {
-  const _LiveResourceDetail({
-    required this.item,
-    required this.session,
-    required this.resource,
-    required this.onChanged,
-  });
-
-  final _LiveItem item;
-  final DashboardSession session;
-  final LiveResource resource;
-  final VoidCallback onChanged;
-
-  @override
-  State<_LiveResourceDetail> createState() => _LiveResourceDetailState();
-}
-
-class _LiveResourceDetailState extends State<_LiveResourceDetail> {
-  late String _title = widget.item.title;
-  late bool? _enabled = widget.item.enabled;
-  bool _busy = false;
-
-  Future<bool> _perform(Future<Object?> Function(AstrBotSdk) request) async {
-    if (_busy || !mounted) return false;
-    setState(() => _busy = true);
-    try {
-      await request(widget.session.api.sdk);
-      if (!mounted) return false;
-      widget.onChanged();
-      return true;
-    } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, dashboardError(error));
-      return false;
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _toggle(String id, bool enabled) async {
-    final applied = await _perform(
-      (sdk) => switch (widget.resource) {
-        LiveResource.mcp => sdk.setMcpServerEnabledByName(
-          body: SetMcpServerEnabledByNameBody(serverName: id, enabled: enabled),
-        ),
-        LiveResource.jobs => sdk.updateCronJob(
-          jobId: id,
-          body: CronJobPatchRequest(enabled: enabled),
-        ),
-        LiveResource.skills => sdk.updateSkillByName(
-          body: UpdateSkillByNameBody(skillName: id, active: enabled),
-        ),
-        _ => throw StateError('Unsupported toggle'),
-      },
-    );
-    if (applied && mounted) {
-      setState(() => _enabled = enabled);
-    }
-  }
-
-  Future<void> _rename(String id) async {
-    final name = await chatText(context, '重命名', initial: _title);
-    if (name == null || !mounted) return;
-    final success = await _perform(
-      (sdk) => sdk.renameBackup(
-        filename: id,
-        body: BackupRenameRequest(newName: name),
-      ),
-    );
-    if (success && mounted) setState(() => _title = name);
-  }
-
-  Future<void> _runTask(String id) async {
-    final confirmed = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: const Text('立即执行任务？'),
-        content: Text(_title),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
-          ),
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('执行'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    if (await _perform((sdk) => sdk.runCronJob(jobId: id)) && mounted) {
-      await dashboardMessage(context, '已提交执行请求。');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final id = widget.item.id;
-    final online = widget.session.online && !_busy;
-    return PreviewPage(
-      title: _title,
-      sections: [
-        PreviewSection(
-          rows: [
-            if (widget.item.detail case final detail?)
-              PreviewRow(label: '详情', detail: detail),
-            if (id != null && id != _title) PreviewRow(label: '标识', detail: id),
-            if (_enabled case final enabled?)
-              PreviewRow(
-                label: '启用',
-                trailing: CupertinoSwitch(
-                  value: enabled,
-                  onChanged: online && id != null
-                      ? (value) => unawaited(_toggle(id, value))
-                      : null,
-                ),
-              ),
-            if (id != null && widget.resource == LiveResource.backups)
-              PreviewRow(
-                label: '重命名',
-                onTap: online ? () => _rename(id) : null,
-              ),
-            if (id != null && widget.resource == LiveResource.jobs)
-              PreviewRow(
-                label: '立即执行',
-                onTap: online ? () => _runTask(id) : null,
-              ),
-            if (id != null && widget.resource == LiveResource.templates)
-              PreviewRow(
-                label: '设为当前模板',
-                onTap: online
-                    ? () async {
-                        final applied = await _perform(
-                          (sdk) => sdk.setActiveT2iTemplate(
-                            body: NameRequest(name: id),
-                          ),
-                        );
-                        if (applied && context.mounted) {
-                          await dashboardMessage(context, '已设为当前模板。');
-                        }
-                      }
-                    : null,
-              ),
-          ],
-        ),
-        if (_busy) const Center(child: CupertinoActivityIndicator()),
-      ],
-    );
-  }
 }

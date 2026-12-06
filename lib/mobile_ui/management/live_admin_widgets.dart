@@ -374,7 +374,9 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
           ? key
           : described;
       final type = managementText(meta['type']);
+      final secretMap = type == 'secret_dict';
       final secret =
+          secretMap ||
           meta['secret'] == true ||
           meta['obscure'] == true ||
           meta['input_type'] == 'password' ||
@@ -422,7 +424,8 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
         target[key] = next;
         _problem = null;
       });
-      if (locked || secret && value is Map || _containsSecret(value)) {
+      if (locked ||
+          !secretMap && (secret && value is Map || _containsSecret(value))) {
         yield PreviewRow(label: label, detail: dotted, value: '由服务端配置');
       } else if (!secret &&
           (type == 'bool' || type == 'boolean' || value is bool)) {
@@ -472,6 +475,7 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
                       value is List ||
                       const {'list', 'file', 'template_list'}.contains(type);
                   final dict = type == 'dict';
+                  final multiline = jsonField || dict || type == 'text';
                   final current = secret
                       ? ''
                       : jsonField || dict
@@ -483,8 +487,17 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
                     label,
                     initial: current,
                     secret: secret,
-                    multiline: (jsonField || dict) && !secret,
+                    multiline: multiline && !secret,
                     parse: (text) {
+                      if (secretMap) {
+                        if (text.trim().isEmpty) return <String, dynamic>{};
+                        final decoded = jsonDecode(text);
+                        if (decoded is! ConfigMap ||
+                            decoded.values.any((value) => value is! String)) {
+                          throw const FormatException();
+                        }
+                        return decoded;
+                      }
                       if (secret && text.isEmpty) {
                         if (jsonField) return <Object>[];
                         return '';
@@ -517,7 +530,10 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
                     },
                   );
                   if (next == null || !mounted) return;
-                  final clearing = next == '' || next is List && next.isEmpty;
+                  final clearing =
+                      next == '' ||
+                      next is List && next.isEmpty ||
+                      next is Map && next.isEmpty;
                   if (secret &&
                       clearing &&
                       value != null &&

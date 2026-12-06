@@ -127,15 +127,19 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:96"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/api-keys/{key_id}": {
@@ -190,15 +194,19 @@
       },
       "domain": "API Keys",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:42"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/backups/{filename}": {
@@ -255,15 +263,20 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:37",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:119"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/bots/by-id": {
@@ -955,15 +968,19 @@
       },
       "domain": "Cron",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:124"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/files/{attachment_id}": {
@@ -1085,15 +1102,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:25"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/knowledge-bases/{kb_id}/chunks/{chunk_id}": {
@@ -1159,15 +1180,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:70"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/knowledge-bases/{kb_id}/documents/{document_id}": {
@@ -1225,15 +1250,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:55"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/mcp/servers/by-name": {
@@ -1293,15 +1322,19 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:153"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/mcp/servers/{server_name}": {
@@ -1348,26 +1381,26 @@
       "sdk": {
         "entry": "deleteMcpServer",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/mcp/servers/by-name",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/mcp/servers/by-name"
       },
       "domain": "MCP",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "DELETE /api/v1/persona-folders/{folder_id}": {
       "source": "spec",
@@ -1423,15 +1456,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:58"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/personas/by-id": {
@@ -1491,15 +1528,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:42"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/personas/{persona_id}": {
@@ -1546,26 +1587,26 @@
       "sdk": {
         "entry": "deletePersona",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/personas/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/personas/by-id"
       },
       "domain": "Personas",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "DELETE /api/v1/plugin-sources/by-id": {
       "source": "spec",
@@ -2591,15 +2632,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:146"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/skills/{skill_name}": {
@@ -2646,26 +2691,26 @@
       "sdk": {
         "entry": "deleteSkill",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/skills/by-name",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/skills/by-name"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "DELETE /api/v1/t2i/templates/{name}": {
       "source": "spec",
@@ -2721,15 +2766,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:192"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/tools/saved": {
@@ -2869,7 +2918,8 @@
         "aliasOf": "GET /api/v1/auth/setup-status"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:210"
+        "lib/services/dashboard_auth.dart:215",
+        "lib/services/dashboard_auth.dart:322"
       ],
       "applicability": {
         "status": "alias",
@@ -2878,9 +2928,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/services/dashboard_auth.dart",
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5420,7 +5472,7 @@
         "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:204"
+        "lib/mobile_ui/settings/live_settings_page.dart:163"
       ],
       "applicability": {
         "status": "alias",
@@ -5459,7 +5511,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "GET /api/v1/stats/versions"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:218"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -5467,9 +5521,11 @@
       "reviewRequired": false,
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5737,7 +5793,11 @@
         "implementation": "legacyFallback",
         "aliasOf": "GET /api/v1/updates/check"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:155",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:343",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:344"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -5745,9 +5805,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5775,7 +5837,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "GET /api/v1/updates/progress/{task_id}"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:170"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -5783,9 +5847,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5813,7 +5879,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "GET /api/v1/updates/releases"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:160"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -5821,9 +5889,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -5877,9 +5947,9 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:26"
+        "lib/data/management/live_extension_repository.dart:76"
       ],
       "limitations": null,
       "verification": {
@@ -5888,7 +5958,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -5949,15 +6019,19 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:80"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/agent-runtimes": {
@@ -6008,15 +6082,19 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:78"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/api-keys": {
@@ -6067,15 +6145,19 @@
       },
       "domain": "API Keys",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:24"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/auth/setup-status": {
@@ -6122,9 +6204,10 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:210"
+        "lib/services/dashboard_auth.dart:215",
+        "lib/services/dashboard_auth.dart:322"
       ],
       "limitations": null,
       "verification": {
@@ -6192,9 +6275,9 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:48"
+        "lib/data/management/live_maintenance_repository.dart:15"
       ],
       "limitations": null,
       "verification": {
@@ -6203,7 +6286,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -6264,18 +6347,18 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:309"
+        "lib/data/management/live_maintenance_repository.dart:19"
       ],
-      "limitations": null,
+      "limitations": "The server owns the task lifetime. The app displays the ID and refreshes the task manually.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/settings/live_settings_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -6333,15 +6416,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": "backups.py uses a scoped download token, which is passed explicitly as token.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:39"
+      ],
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": "backups.py and backup_service.py validate a Dashboard JWT, accepted as a Bearer header or explicit token query argument."
     },
     "GET /api/v1/bot-types": {
@@ -6735,15 +6822,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:207"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/changelogs/{version}": {
@@ -6806,15 +6897,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:216"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/chat/configs": {
@@ -8956,9 +9051,9 @@
       },
       "domain": "Cron",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:33"
+        "lib/data/management/live_extension_repository.dart:99"
       ],
       "limitations": null,
       "verification": {
@@ -8967,7 +9062,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -9021,26 +9116,26 @@
       "sdk": {
         "entry": "downloadOpenApiFile",
         "implementation": "generatedWithAdapter",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/files/{attachment_id}/content",
         "protocol": "download"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/files/{attachment_id}/content"
       },
       "domain": "Open API",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "open_api.py and files.py use the same ChatService attachment operation. Mobile uses the /files API.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "open_api.py and files.py use the same ChatService attachment operation. Mobile uses the /files API."
     },
     "GET /api/v1/files/content": {
       "source": "spec",
@@ -9464,9 +9559,9 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:29"
+        "lib/data/management/live_content_repository.dart:19"
       ],
       "limitations": null,
       "verification": {
@@ -9475,7 +9570,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_content_page.dart"
       ],
       "contractCorrection": null
     },
@@ -9531,15 +9626,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:108"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases/{kb_id}": {
@@ -9594,15 +9693,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:21"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases/{kb_id}/chunks": {
@@ -9670,15 +9773,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:62"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases/{kb_id}/documents": {
@@ -9748,15 +9855,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:44"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases/{kb_id}/documents/{document_id}": {
@@ -9814,15 +9925,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:52"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/knowledge-bases/{kb_id}/stats": {
@@ -9877,15 +9992,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:23"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/live-chat/ws": {
@@ -10243,9 +10362,9 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:39"
+        "lib/data/management/live_extension_repository.dart:127"
       ],
       "limitations": null,
       "verification": {
@@ -10254,7 +10373,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -10314,15 +10433,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:14"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/personas": {
@@ -10381,9 +10504,9 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:25"
+        "lib/data/management/live_extension_repository.dart:11"
       ],
       "limitations": null,
       "verification": {
@@ -10392,7 +10515,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -10453,15 +10576,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:20"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/personas/tree": {
@@ -10512,15 +10639,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:17"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/personas/{persona_id}": {
@@ -10567,26 +10698,26 @@
       "sdk": {
         "entry": "getPersona",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/personas/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/personas/by-id"
       },
       "domain": "Personas",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "GET /api/v1/plugin-sources": {
       "source": "spec",
@@ -13941,9 +14072,9 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:42"
+        "lib/data/management/live_content_repository.dart:135"
       ],
       "limitations": null,
       "verification": {
@@ -13952,7 +14083,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_content_page.dart"
       ],
       "contractCorrection": null
     },
@@ -14021,15 +14152,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:148"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/file": {
@@ -14105,15 +14240,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:161"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/files": {
@@ -14188,15 +14327,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:152"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/neo/candidates": {
@@ -14262,15 +14405,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:198"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/neo/payload": {
@@ -14330,15 +14477,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:208"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/neo/releases": {
@@ -14404,15 +14555,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:203"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/skills/{skill_name}/archive": {
@@ -14467,26 +14622,26 @@
       "sdk": {
         "entry": "downloadSkill",
         "implementation": "generatedWithAdapter",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/skills/archive",
         "protocol": "download"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/skills/archive"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "GET /api/v1/skills/{skill_name}/files": {
       "source": "spec",
@@ -14539,26 +14694,26 @@
       "sdk": {
         "entry": "listSkillFiles",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/skills/files",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/skills/files"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "GET /api/v1/skills/{skill_name}/files/{file_path}": {
       "source": "spec",
@@ -14608,26 +14763,26 @@
       "sdk": {
         "entry": "getSkillFile",
         "implementation": "generatedWithAdapter",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/skills/file",
         "protocol": "document"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/skills/file"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "GET /api/v1/stats": {
       "source": "spec",
@@ -14813,15 +14968,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:220"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/stats/provider-tokens": {
@@ -15005,15 +15164,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:179"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/stats/version": {
@@ -15096,7 +15259,7 @@
         "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:204"
+        "lib/mobile_ui/settings/live_settings_page.dart:163"
       ],
       "limitations": null,
       "verification": {
@@ -15154,15 +15317,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:218"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/system-config": {
@@ -15215,8 +15382,9 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
+        "lib/data/management/live_account_repository.dart:45",
         "lib/data/management/live_core_management_repository.dart:220",
-        "lib/mobile_ui/settings/live_settings_page.dart:203"
+        "lib/mobile_ui/settings/live_settings_page.dart:162"
       ],
       "limitations": null,
       "verification": {
@@ -15226,6 +15394,7 @@
       "contractReviewed": true,
       "uiEntry": [
         "lib/mobile_ui/management/live_core_management_page.dart",
+        "lib/mobile_ui/settings/live_account_page.dart",
         "lib/mobile_ui/settings/live_settings_page.dart"
       ],
       "contractCorrection": null
@@ -15404,9 +15573,9 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:34"
+        "lib/data/management/live_extension_repository.dart:160"
       ],
       "limitations": null,
       "verification": {
@@ -15415,7 +15584,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -15467,15 +15636,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:162"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/t2i/templates/{name}": {
@@ -15532,15 +15705,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:164"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/tools": {
@@ -15744,18 +15921,18 @@
       },
       "domain": "Logs",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:47"
+        "lib/data/management/live_maintenance_repository.dart:134"
       ],
-      "limitations": null,
+      "limitations": "Supports server-side query, error/model/plugin filters and numbered pagination.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -15807,15 +15984,19 @@
       },
       "domain": "Logs",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:148"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/trace/{trace_id}": {
@@ -15879,15 +16060,19 @@
       },
       "domain": "Logs",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:146"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/unified-chat/ws": {
@@ -16001,7 +16186,7 @@
         "entry": "checkUpdate",
         "implementation": "generated",
         "aliasOf": null,
-        "protocol": "json"
+        "protocol": "rawJson"
       },
       "reviewRequired": false,
       "applicability": {
@@ -16010,16 +16195,22 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:155",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:343",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:344"
+      ],
+      "limitations": "The core check uses the upstream success envelope and the dashboard check uses the ok envelope.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
-      "contractCorrection": "updates.py supports the optional type filter on both v1 and Legacy routes."
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "contractCorrection": "updates.py supports the type filter and returns status=success for the core check and status=ok for the dashboard check."
     },
     "GET /api/v1/updates/progress/{task_id}": {
       "source": "spec",
@@ -16073,15 +16264,19 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:170"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/updates/releases": {
@@ -16144,15 +16339,19 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:160"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/webhooks/platforms/{webhook_uuid}": {
@@ -16199,13 +16398,13 @@
       "reviewRequired": false,
       "applicability": {
         "status": "external",
-        "reason": "Platform adapter or Developer API client protocol."
+        "reason": "HTTP callback invoked by the external platform provider."
       },
       "domain": "Webhooks",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": "platform.py delegates challenge verification, including provider-specific query and headers.",
+      "limitations": "Mobile configures the associated platform instance in Phase 4C.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -16305,15 +16504,21 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/services/dashboard_auth.dart:367",
+        "lib/data/management/live_account_repository.dart:13"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart",
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
       "contractCorrection": null
     },
     "PATCH /api/v1/backups/{filename}": {
@@ -16379,9 +16584,10 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:452"
+        "lib/data/management/live_maintenance_repository.dart:31",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:105"
       ],
       "limitations": null,
       "verification": {
@@ -16390,7 +16596,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17100,9 +17306,10 @@
       },
       "domain": "Cron",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:433"
+        "lib/data/management/live_extension_repository.dart:108",
+        "lib/data/management/live_extension_repository.dart:116"
       ],
       "limitations": null,
       "verification": {
@@ -17111,7 +17318,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17185,9 +17392,9 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:430"
+        "lib/data/management/live_extension_repository.dart:144"
       ],
       "limitations": null,
       "verification": {
@@ -17196,7 +17403,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17253,26 +17460,26 @@
       "sdk": {
         "entry": "setMcpServerEnabled",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PATCH /api/v1/mcp/servers/enabled",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PATCH /api/v1/mcp/servers/enabled"
       },
       "domain": "MCP",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "PATCH /api/v1/plugins/enabled": {
       "source": "spec",
@@ -17747,9 +17954,9 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:437"
+        "lib/data/management/live_content_repository.dart:137"
       ],
       "limitations": null,
       "verification": {
@@ -17758,7 +17965,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_content_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17815,26 +18022,26 @@
       "sdk": {
         "entry": "updateSkill",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PATCH /api/v1/skills/by-name",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PATCH /api/v1/skills/by-name"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "PATCH /api/v1/tools/{tool_id}/enabled": {
       "source": "spec",
@@ -18127,7 +18334,10 @@
         "implementation": "legacyFallback",
         "aliasOf": "PATCH /api/v1/auth/account"
       },
-      "native": [],
+      "native": [
+        "lib/services/dashboard_auth.dart:367",
+        "lib/data/management/live_account_repository.dart:13"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -18135,9 +18345,12 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_account_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart",
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -18166,7 +18379,8 @@
         "aliasOf": "POST /api/v1/auth/login"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:220"
+        "lib/services/dashboard_auth.dart:231",
+        "lib/services/dashboard_auth.dart:333"
       ],
       "applicability": {
         "status": "alias",
@@ -18175,9 +18389,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/services/dashboard_auth.dart",
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -18205,7 +18421,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/auth/logout"
       },
-      "native": [],
+      "native": [
+        "lib/services/dashboard_auth.dart:294"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -18213,9 +18431,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/services/dashboard_auth.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -18243,7 +18463,10 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/auth/setup"
       },
-      "native": [],
+      "native": [
+        "lib/services/dashboard_auth.dart:238",
+        "lib/services/dashboard_auth.dart:355"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -18251,9 +18474,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/services/dashboard_auth.dart",
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -18319,7 +18544,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/auth/totp/recovery"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_account_repository.dart:58"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -18327,9 +18554,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_account_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -18357,7 +18586,11 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/auth/totp/setup"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_account_repository.dart:52",
+        "lib/mobile_ui/settings/live_account_page.dart:108",
+        "lib/mobile_ui/settings/live_account_page.dart:115"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -18365,9 +18598,11 @@
       "reviewRequired": false,
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_account_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -21968,7 +22203,7 @@
         "aliasOf": "POST /api/v1/system/restart"
       },
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:388"
+        "lib/data/management/live_maintenance_repository.dart:176"
       ],
       "applicability": {
         "status": "alias",
@@ -21977,9 +22212,11 @@
       "reviewRequired": false,
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -22041,7 +22278,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/stats/ghproxy/test"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:191"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -22049,9 +22288,11 @@
       "reviewRequired": false,
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -22453,7 +22694,10 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/updates/dashboard"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:168",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:361"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -22461,9 +22705,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -22491,7 +22737,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/updates/core"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:162"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -22499,9 +22747,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -22529,7 +22779,9 @@
         "implementation": "legacyFallback",
         "aliasOf": "POST /api/v1/pip/install"
       },
-      "native": [],
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:172"
+      ],
       "applicability": {
         "status": "alias",
         "reason": "Compatibility route registered outside the fixed OpenAPI file."
@@ -22537,9 +22789,11 @@
       "reviewRequired": false,
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "uiEntry": null,
-      "limitations": "Compatibility route registered outside the fixed OpenAPI file.",
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
+      "limitations": "Fallback is attempted only after a confirmed missing v1 route.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -22602,15 +22856,19 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:85"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/api-keys": {
@@ -22670,15 +22928,19 @@
       },
       "domain": "API Keys",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:30"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/api-keys/{key_id}/revoke": {
@@ -22733,15 +22995,19 @@
       },
       "domain": "API Keys",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:40"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/auth/desktop-session": {
@@ -22834,9 +23100,10 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:220"
+        "lib/services/dashboard_auth.dart:231",
+        "lib/services/dashboard_auth.dart:333"
       ],
       "limitations": null,
       "verification": {
@@ -22897,15 +23164,19 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/services/dashboard_auth.dart",
+      "native": [
+        "lib/services/dashboard_auth.dart:294"
+      ],
+      "limitations": "Clears the server response cookie on the native request. Local session and cached account data are cleared independently.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/auth/setup": {
@@ -22961,15 +23232,20 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/services/dashboard_auth.dart",
+      "native": [
+        "lib/services/dashboard_auth.dart:238",
+        "lib/services/dashboard_auth.dart:355"
+      ],
+      "limitations": "Supports opt-in setup and authenticated legacy-password upgrade. Upgrade credentials are bound to the verified connection and not persisted.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/overview/live_overview_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/auth/totp/recovery": {
@@ -23020,15 +23296,19 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:58"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/auth/totp/setup": {
@@ -23088,15 +23368,21 @@
       },
       "domain": "Auth",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_account_repository.dart",
+      "native": [
+        "lib/data/management/live_account_repository.dart:52",
+        "lib/mobile_ui/settings/live_account_page.dart:108",
+        "lib/mobile_ui/settings/live_account_page.dart:115"
+      ],
+      "limitations": "Completes activation or rotation by saving the matching system configuration. Protected changes can require a fresh current or pending-secret code.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_account_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups": {
@@ -23156,9 +23442,10 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:287"
+        "lib/data/management/live_maintenance_repository.dart:17",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:63"
       ],
       "limitations": null,
       "verification": {
@@ -23167,7 +23454,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/settings/live_settings_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -23228,15 +23515,20 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:55",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:169"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/upload/abort": {
@@ -23296,15 +23588,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:118"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/upload/chunk": {
@@ -23364,15 +23660,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:85"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/upload/complete": {
@@ -23432,15 +23732,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:113"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/upload/init": {
@@ -23500,15 +23804,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:62"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/upload/status": {
@@ -23568,15 +23876,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:102"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/{filename}/check": {
@@ -23633,15 +23945,21 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:21",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:192",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:230"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/backups/{filename}/import": {
@@ -23707,15 +24025,19 @@
       },
       "domain": "Backups",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:24"
+      ],
+      "limitations": "Valid archive precheck is followed by explicit confirmation before replacing server data.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/bot-types/{bot_type}/registration": {
@@ -25104,15 +25426,19 @@
       },
       "domain": "Cron",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:103"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/cron/jobs/{job_id}/run": {
@@ -25172,9 +25498,9 @@
       },
       "domain": "Cron",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:479"
+        "lib/data/management/live_extension_repository.dart:122"
       ],
       "limitations": null,
       "verification": {
@@ -25183,7 +25509,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -25234,26 +25560,26 @@
       "sdk": {
         "entry": "uploadOpenApiFile",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/files",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/files"
       },
       "domain": "Open API",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "open_api.py and files.py use the same ChatService attachment operation. Mobile uses the /files API.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "open_api.py and files.py use the same ChatService attachment operation. Mobile uses the /files API."
     },
     "POST /api/v1/files": {
       "source": "spec",
@@ -25854,15 +26180,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:29"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/knowledge-bases/{kb_id}/documents": {
@@ -25926,15 +26256,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:80"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/knowledge-bases/{kb_id}/documents/import": {
@@ -25998,15 +26332,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:99"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/knowledge-bases/{kb_id}/documents/import-url": {
@@ -26070,15 +26408,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:91"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/knowledge-bases/{kb_id}/retrieve": {
@@ -26142,15 +26484,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:116"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/mcp/providers/modelscope/sync": {
@@ -26210,15 +26556,19 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:154"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/mcp/servers": {
@@ -26278,15 +26628,19 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:131"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/mcp/servers/test": {
@@ -26361,15 +26715,19 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:148"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/mcp/servers/{server_name}/test": {
@@ -26432,26 +26790,26 @@
       "sdk": {
         "entry": "testMcpServer",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/mcp/servers/test",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/mcp/servers/test"
       },
       "domain": "MCP",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "POST /api/v1/persona-folders": {
       "source": "spec",
@@ -26510,15 +26868,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:47"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/personas": {
@@ -26578,15 +26940,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:24"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/personas/move": {
@@ -26646,15 +27012,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:36"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/personas/reorder": {
@@ -26714,15 +27084,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:61"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/pip/install": {
@@ -26782,15 +27156,19 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:172"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugin-sources": {
@@ -28867,15 +29245,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:186"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/batch": {
@@ -28947,15 +29329,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:191"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/candidates/delete": {
@@ -29015,15 +29401,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:225"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/evaluate": {
@@ -29083,15 +29473,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:210"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/promote": {
@@ -29151,15 +29545,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:218"
+      ],
+      "limitations": "Promotion and synchronization are separate user actions. The server enforces available release stages.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/releases/delete": {
@@ -29219,15 +29617,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:237"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/rollback": {
@@ -29287,15 +29689,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:233"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/skills/neo/sync": {
@@ -29355,15 +29761,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:229"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/stats/ghproxy/speed": {
@@ -29423,15 +29833,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:187"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/stats/ghproxy/test": {
@@ -29491,15 +29905,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:191"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/stats/pypi-index/speed": {
@@ -29559,15 +29977,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:196"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/stats/pypi-index/test": {
@@ -29627,15 +30049,19 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:200"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/stats/storage/cleanup": {
@@ -29695,15 +30121,20 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:181",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:518"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/system/restart": {
@@ -29754,9 +30185,9 @@
       },
       "domain": "Stats",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:388"
+        "lib/data/management/live_maintenance_repository.dart:176"
       ],
       "limitations": null,
       "verification": {
@@ -29765,7 +30196,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/settings/live_settings_page.dart"
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
       ],
       "contractCorrection": null
     },
@@ -29826,15 +30257,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:172"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/t2i/templates/default/reset": {
@@ -29885,15 +30320,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:190"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/updates/core": {
@@ -29953,15 +30392,19 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:162"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/updates/dashboard": {
@@ -30021,15 +30464,20 @@
       },
       "domain": "Updates",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:168",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:361"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/webhooks/platforms/{webhook_uuid}": {
@@ -30091,13 +30539,13 @@
       "reviewRequired": false,
       "applicability": {
         "status": "external",
-        "reason": "Platform adapter or Developer API client protocol."
+        "reason": "HTTP callback invoked by the external platform provider."
       },
       "domain": "Webhooks",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": "platform.py delegates callback verification to the platform adapter, using the original headers and body.",
+      "limitations": "Mobile configures the associated platform instance in Phase 4C.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -30208,15 +30656,19 @@
       },
       "domain": "Agent Configurations",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:87"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/bots/by-id": {
@@ -30751,15 +31203,19 @@
       },
       "domain": "Knowledge Base",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:34"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/mcp/servers/by-name": {
@@ -30834,15 +31290,19 @@
       },
       "domain": "MCP",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:136"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/mcp/servers/{server_name}": {
@@ -30898,26 +31358,26 @@
       "sdk": {
         "entry": "updateMcpServer",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/mcp/servers/by-name",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/mcp/servers/by-name"
       },
       "domain": "MCP",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "PUT /api/v1/persona-folders/{folder_id}": {
       "source": "spec",
@@ -30982,15 +31442,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:49"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/personas/by-id": {
@@ -31059,15 +31523,19 @@
       },
       "domain": "Personas",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:29"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/personas/{persona_id}": {
@@ -31123,26 +31591,26 @@
       "sdk": {
         "entry": "updatePersona",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/personas/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/personas/by-id"
       },
       "domain": "Personas",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "PUT /api/v1/plugin-sources": {
       "source": "spec",
@@ -32030,15 +32498,19 @@
       },
       "domain": "Skills",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_content_repository.dart",
+      "native": [
+        "lib/data/management/live_content_repository.dart:174"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_content_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/skills/{skill_name}/files/{file_path}": {
@@ -32098,26 +32570,26 @@
       "sdk": {
         "entry": "updateSkillFile",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/skills/file",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/skills/file"
       },
       "domain": "Skills",
       "batch": "4D",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "Equivalent action in the pinned Dashboard API. Mobile uses the by-name or by-ID operation."
     },
     "PUT /api/v1/system-config": {
       "source": "spec",
@@ -32180,16 +32652,18 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
+        "lib/data/management/live_account_repository.dart:74",
         "lib/data/management/live_core_management_repository.dart:267"
       ],
-      "limitations": "Dashboard account credentials and TOTP fields retain their existing values. Identity management belongs to Phase 4D.",
+      "limitations": "Shared configuration editor retains dashboard credential fields. The separate account flow sets protected TOTP fields with verified authorization.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_core_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart",
+        "lib/mobile_ui/settings/live_account_page.dart"
       ],
       "contractCorrection": null
     },
@@ -32250,9 +32724,9 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
+      "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:522"
+        "lib/data/management/live_extension_repository.dart:185"
       ],
       "limitations": null,
       "verification": {
@@ -32261,7 +32735,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_extension_page.dart"
       ],
       "contractCorrection": null
     },
@@ -32328,15 +32802,19 @@
       },
       "domain": "T2I",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_extension_repository.dart",
+      "native": [
+        "lib/data/management/live_extension_repository.dart:177"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_extension_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/trace/settings": {
@@ -32396,15 +32874,19 @@
       },
       "domain": "Logs",
       "batch": "4D",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_maintenance_repository.dart",
+      "native": [
+        "lib/data/management/live_maintenance_repository.dart:149"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/settings/live_maintenance_page.dart"
+      ],
       "contractCorrection": null
     }
   },
@@ -34856,13 +35338,13 @@
     "specPaths": 250,
     "specOperations": 335,
     "sdkOperations": 335,
-    "nativeSpecOperations": 165,
-    "repositoryOperations": 144,
-    "uiRecordedOperations": 178,
+    "nativeSpecOperations": 263,
+    "repositoryOperations": 262,
+    "uiRecordedOperations": 276,
     "verifiedSpecOperations": 0,
     "legacyRoutes": 223,
     "otherRoutes": 4,
-    "legacyNativeOperations": 7,
+    "legacyNativeOperations": 20,
     "otherNativeOperations": 0
   },
   "baselineNativeSpecOperations": 57

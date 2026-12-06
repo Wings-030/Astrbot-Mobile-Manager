@@ -258,6 +258,10 @@ class DashboardNetwork {
         credentials,
         login: _isLogin(path),
         expectsJson: accept == 'application/json',
+        configurationSave:
+            method == DashboardMethod.put &&
+            (path == '/api/v1/system-config' ||
+                path.startsWith('/api/v1/config-profiles/')),
       );
       ensureCurrent();
       await for (final value in decode(result)) {
@@ -285,6 +289,7 @@ class DashboardNetwork {
     DashboardCredentials credentials, {
     required bool login,
     bool expectsJson = false,
+    bool configurationSave = false,
   }) async {
     final status = response.status;
     if (status >= 200 && status < 300 || (login && status == 401)) return;
@@ -297,9 +302,10 @@ class DashboardNetwork {
       >= 500 => AstrBotApiProblem.unavailable,
       _ => AstrBotApiProblem.rejected,
     };
-    if (error == AstrBotApiProblem.expired) credentials.dashboard!.expire();
     Object? details;
-    if (response.isJson && {400, 404, 409, 422}.contains(status)) {
+    if (response.isJson &&
+        ({400, 404, 409, 422}.contains(status) ||
+            configurationSave && status == 401)) {
       try {
         details = jsonDecode(
           utf8.decode(await readBytes(response.bytes.timeout(_timeout))),
@@ -310,6 +316,14 @@ class DashboardNetwork {
         // The HTTP error still applies if the details exceed the size limit.
       }
     }
+    if (details case {'data': {'totp_required': true}}
+        when configurationSave && status == 401) {
+      throw AstrBotApiException(
+        AstrBotApiProblem.verificationRequired,
+        httpStatus: status,
+      );
+    }
+    if (error == AstrBotApiProblem.expired) credentials.dashboard!.expire();
     final missingRoute =
         error == AstrBotApiProblem.notFound &&
         (expectsJson && response.mime == 'text/html' ||

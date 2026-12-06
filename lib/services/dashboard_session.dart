@@ -128,6 +128,31 @@ class DashboardSession extends ChangeNotifier {
   Future<void> signIn(String name, String password, {String? code}) =>
       restoring ? Future.value() : _auth.signIn(name, password, code: code);
 
+  Future<void> initializeAccount(
+    String name,
+    String password,
+    String confirmation,
+  ) => restoring
+      ? Future.value()
+      : _auth.signIn(name, password, setupConfirmation: confirmation);
+
+  Future<void> upgradeAccountPassword(
+    String name,
+    String current,
+    String next, {
+    String? code,
+  }) => _auth.upgradePassword(name, current, next, code: code);
+
+  Future<void> signOutFromSettings() async {
+    try {
+      await _auth.notifyLogout();
+    } on AstrBotApiException {
+      // Local sign-out also works if the verified connection has gone away.
+    } finally {
+      await signOut();
+    }
+  }
+
   Future<void> signOut() =>
       _signOutInProgress ??= Future<void>.microtask(_clearSession)
           .whenComplete(() {

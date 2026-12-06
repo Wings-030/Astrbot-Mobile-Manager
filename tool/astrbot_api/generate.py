@@ -394,7 +394,17 @@ def merge_manifest(spec, normalized, upstream, refresh_native):
         if route is None:
             raise ValueError(f'Audit the upstream route before generating: {key}')
         patch = PATCHES.get(key, {})
-        definition, code, name, mode, auth = render_operation(models, key, method, wire_path, normalized_ops[key], route)
+        inherited = normalized['paths'][wire_path].get('parameters', [])
+        own = normalized_ops[key].get('parameters', [])
+        merged_parameters = {
+            (param['in'], param['name']): parameter
+            for parameter in [*inherited, *own]
+            for param in [models.resolve(parameter)]
+        }
+        definition, code, name, mode, auth = render_operation(
+            models, key, method, wire_path,
+            {**normalized_ops[key], 'parameters': list(merged_parameters.values())}, route,
+        )
         if name in names:
             raise ValueError(f'Duplicate SDK method: {name}')
         names.add(name)

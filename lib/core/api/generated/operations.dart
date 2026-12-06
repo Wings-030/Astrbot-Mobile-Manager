@@ -71,7 +71,7 @@ enum AstrBotOperation {
     DashboardMethod.get,
     "/api/v1/updates/check",
     ApiAuthentication.dashboard,
-    ApiProtocol.json,
+    ApiProtocol.rawJson,
     {},
   ),
 
@@ -3020,8 +3020,13 @@ extension AstrBotV1Operations on AstrBotSdk {
   );
 
   Future<Object?> deleteAgentConfig({
+    required String configId,
     ApiCallOptions options = const ApiCallOptions(),
-  }) => json(AstrBotOperation.deleteAgentConfig, options: options);
+  }) => json(
+    AstrBotOperation.deleteAgentConfig,
+    path: {"config_id": configId},
+    options: options,
+  );
 
   Future<Object?> deleteApiKey({
     required String keyId,
@@ -3484,8 +3489,13 @@ extension AstrBotV1Operations on AstrBotSdk {
   }) => json(AstrBotOperation.getActiveT2iTemplate, options: options);
 
   Future<Object?> getAgentConfig({
+    required String configId,
     ApiCallOptions options = const ApiCallOptions(),
-  }) => json(AstrBotOperation.getAgentConfig, options: options);
+  }) => json(
+    AstrBotOperation.getAgentConfig,
+    path: {"config_id": configId},
+    options: options,
+  );
 
   Stream<List<int>> getAttachment({
     required String attachmentId,
@@ -5492,12 +5502,14 @@ extension AstrBotV1Operations on AstrBotSdk {
   );
 
   Future<Object?> updateAgentConfig({
+    required String configId,
     required AgentConfigRequest body,
     ApiCallOptions options = const ApiCallOptions(),
   }) => json(
     AstrBotOperation.updateAgentConfig,
     body: body,
     contentType: "application/json",
+    path: {"config_id": configId},
     options: options,
   );
 
