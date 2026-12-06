@@ -1,13 +1,13 @@
 # AstrBot Mobile Manager · 架构重构与实施方案
 
-> 状态：Phase 1–7 已进入维护者验收交接，构建、真实 API 联调及设备验收由维护者安排。参见 [Phase 7 交接](architecture/PHASE_7.md)。\
+> 状态：Phase 1–7 已完成代码实施和本地自动化回归。Beta 版继续进行真实 API 联调和设备验收。参见 [Phase 7 交接](architecture/PHASE_7.md)。\
 > 日期：2026-12-04  
 > 项目：[Wings-030/Astrbot-Mobile-Manager](https://github.com/Wings-030/Astrbot-Mobile-Manager)  
 > 本次客户端源码核对基线：`1c06c433fd5725b4c5355829c375dc6153d51a27`\
 > 文档归档提交：`657299f1323b928ff870eaacf7b767927dc1dfd2`  
 > 历史 API 静态核对基线：上游 `6dc6d31289bc30c058037fdb8cd3e63611ef74eb`，客户端 `b52a3ad6f3cb1dc63c22e5f7f0560bdbb4e8570a`\
 > 当前适配目标：[AstrBot v4.30.3](https://github.com/AstrBotDevs/AstrBot/releases/tag/v4.30.3)，正式版提交 `4942cf36c7f00f369486e58caff35780250d9b9f`  
-> 建议版本目标：`v0.3.0`（版本号由维护者最终决定）
+> 发布版本：[`v0.3.0-beta`](RELEASE_NOTES_0.3.0-beta.md)，项目版本 `0.3.0-beta+3`
 
 ## 1. 背景与重构目标
 
@@ -505,7 +505,7 @@ docs/
 ├── architecture/      # Phase 1–7 实施入口
 ├── archive/             # 已归档旧 UI 文档
 ├── screenshots/         # 现有截图
-└── RELEASE_NOTES_0.2.0-alpha.1.md
+└── RELEASE_NOTES_0.3.0-beta.md
 ```
 
 Phase 2 将原始规范、规范处理脚本及补丁、生成器配置、生成命令和机器可读覆盖清单作为工程产物纳入版本控制。阶段文档作为实施入口，详细架构及通用规则以本方案为准。GitHub Issues 继续记录具体问题、原因及预期行为。

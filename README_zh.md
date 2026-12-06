@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager
 
-[English](README.md) · AGPL-3.0-or-later
+[English](README.md) · [v0.3.0-beta](https://github.com/Wings-030/Astrbot-Mobile-Manager/releases/tag/v0.3.0-beta) · AGPL-3.0-or-later
 
 AstrBot Mobile Manager 是一个独立的非官方社区客户端，通过 SSH、HTTPS 或受控网络 HTTP，在 iOS 与 Android 上使用原生界面和 AstrBot 官方 API 管理已部署的 AstrBot。
 
@@ -57,7 +57,7 @@ SSH 连接可通过同一隧道打开内嵌 WebUI，由系统 WebView 管理登�
 4. 连接成功后在 **概览** 登录 AstrBot 面板账号，按需输入动态验证码。在 **设置 → 服务器** 可新增、编辑、删除或切换服务器。
 5. SSH 主机密钥变化时，先核对新指纹，再打开对应服务器详情并选择 **重置 SSH 主机指纹**。私有 HTTPS 证书变化时，核对后编辑对应配置中的 SHA-256 证书指纹。
 
-包含 Phase 1 的构建会将原生面板令牌保存在加密存储中。重连或重启 App 后，同一实例可以恢复仍有效的登录。通过 **设置 → 账号 → 退出登录** 可以清除该实例的原生登录凭据。[Phase 1 实施说明](docs/architecture/PHASE_1.md) · [隐私说明](PRIVACY.md)
+原生面板令牌保存在加密存储中。重连或重启 App 后，同一实例可以恢复仍有效的登录。通过 **设置 → 账号 → 退出登录** 可以清除该实例的原生登录凭据。 [隐私说明](PRIVACY.md)
 
 ## 隧道与会话
 
@@ -76,7 +76,7 @@ App 优先复用可用的本地端口。本地端口变化时，原生登录仍�
 - **Android 7.0 及以上（API 24）** — 发布页提供通用调试包 `app-debug.apk`。使用调试签名，覆盖安装需要签名一致且版本号符合 Android 的更新规则。
 - **iOS 15 及以上** — 发布页提供未签名 `astrbot-mobile-unsigned.ipa`，安装前可用 SideStore 或 Sideloadly 等工具签名。也可以打开 Xcode 工程配置签名后为设备构建。更改签名团队或 Bundle ID 可能影响已有 Keychain 数据的读取。
 
-推送 `v0.2.0-alpha.1` 这类版本标签后，双端均通过静态分析、测试和构建，工作流会创建该标签对应的 GitHub Release 并上传两个安装包。也可以用 `gh workflow run mobile-release.yml --ref v0.2.0-alpha.1` 为已有版本标签手动触发。
+`v0.3.0-beta` 标签对应项目版本 `0.3.0-beta+3`。标签工作流在双端通过静态分析、测试和构建后，将两个安装包及第三方声明发布为仓库最新版。 [发布说明与已知问题](docs/RELEASE_NOTES_0.3.0-beta.md)
 
 手动构建时，打开 **Actions → Mobile build and release → Run workflow**，选定分支，运行完成后从 **Artifacts** 下载两个安装包。
 
@@ -88,7 +88,7 @@ App 优先复用可用的本地端口。本地端口变化时，原生登录仍�
 
 ```sh
 flutter pub get --enforce-lockfile
-flutter analyze
+flutter analyze --no-pub --no-fatal-infos
 flutter test
 flutter build apk --release --split-per-abi
 ```

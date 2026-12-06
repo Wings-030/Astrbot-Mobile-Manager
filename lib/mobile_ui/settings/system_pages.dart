@@ -262,7 +262,7 @@ Future<void> openDemoAbout(BuildContext context, DemoSettingsStore store) =>
           sections: [
             PreviewSection(
               rows: [
-                const PreviewRow(label: 'Astrbot', value: '0.2.0'),
+                const PreviewRow(label: 'Astrbot', value: '0.3.0-beta'),
                 PreviewRow(label: '核心版本', value: store.coreVersion),
                 PreviewRow(label: '面板版本', value: store.dashboardVersion),
                 PreviewRow(

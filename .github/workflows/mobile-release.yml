@@ -132,11 +132,7 @@ jobs:
           ipa=release-assets/astrbot-mobile-unsigned.ipa
           test -s "$apk"
           test -s "$ipa"
-          # Pre-release versions carry a suffix such as -alpha.1 or -rc.2.
-          args=(--verify-tag)
-          if [[ "$RELEASE_TAG" =~ -[0-9A-Za-z] ]]; then
-            args+=(--prerelease)
-          fi
+          args=(--verify-tag --latest)
           notes="docs/RELEASE_NOTES_${RELEASE_TAG#v}.md"
           if [[ -f "$notes" ]]; then
             args+=(--notes-file "$notes")

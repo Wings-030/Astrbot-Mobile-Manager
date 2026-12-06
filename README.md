@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager
 
-[简体中文](README_zh.md) · AGPL-3.0-or-later
+[简体中文](README_zh.md) · [v0.3.0-beta](https://github.com/Wings-030/Astrbot-Mobile-Manager/releases/tag/v0.3.0-beta) · AGPL-3.0-or-later
 
 AstrBot Mobile Manager is an independent, unofficial iOS and Android client. It manages existing AstrBot deployments through a native Cupertino interface using the official AstrBot API over SSH, HTTPS, or private-network HTTP.
 
@@ -57,7 +57,7 @@ SSH connections can open the embedded WebUI over the same tunnel with a separate
 4. Sign in with your dashboard account from **概览** (Overview). Add, edit, remove or switch servers from **设置 → 服务器** (Settings → Servers).
 5. If an SSH host key changes, verify the new fingerprint before choosing **重置 SSH 主机指纹** (Reset SSH host fingerprint) in the server details. If a pinned HTTPS certificate changes, verify the new fingerprint and edit the saved configuration.
 
-Builds that include Phase 1 store the native dashboard token in encrypted storage. The app resumes a valid sign-in for the same instance after reconnecting or restarting. Use **设置 → 账号 → 退出登录** (Settings → Account → Sign out) to remove that instance’s saved native sign-in. [Phase 1 implementation](docs/architecture/PHASE_1.md) · [Privacy notice](PRIVACY.md)
+The app stores the native dashboard token in encrypted storage and resumes a valid sign-in for the same instance after reconnecting or restarting. Use **设置 → 账号 → 退出登录** (Settings → Account → Sign out) to remove that instance’s saved native sign-in. [Privacy notice](PRIVACY.md)
 
 ## Tunnel and session
 
@@ -76,7 +76,7 @@ The phone-to-SSH-server leg is encrypted. If AstrBot runs on another host, the c
 - **Android 7.0+ (API 24)** — The release page ships the universal `app-debug.apk`. It uses debug signing keys, so updating an existing installation needs the same key and a compatible version code.
 - **iOS 15+** — The release page ships `astrbot-mobile-unsigned.ipa`. Sign it with a tool such as SideStore or Sideloadly before installing, or configure signing in Xcode and build for your device. Changing the signing team or bundle identifier can affect access to existing Keychain data.
 
-Pushing a tag such as `v0.2.0-alpha.1` runs analysis, tests and builds on both platforms, then creates the tag's GitHub Release with both packages. To dispatch for an existing tag, run `gh workflow run mobile-release.yml --ref v0.2.0-alpha.1`.
+The `v0.3.0-beta` tag corresponds to project version `0.3.0-beta+3`. The tag workflow runs analysis, tests and builds on both platforms, then publishes both packages and the third-party notices as the latest GitHub Release. [Release notes and known issues](docs/RELEASE_NOTES_0.3.0-beta.md)
 
 For a manual build, open **Actions → Mobile build and release → Run workflow**, pick a branch, and download both packages under **Artifacts**.
 
@@ -88,7 +88,7 @@ Use Flutter **3.50.1** (Dart 3.14), JDK 21, Android SDK platforms 35 and 36, Bui
 
 ```sh
 flutter pub get --enforce-lockfile
-flutter analyze
+flutter analyze --no-pub --no-fatal-infos
 flutter test
 flutter build apk --release --split-per-abi
 ```

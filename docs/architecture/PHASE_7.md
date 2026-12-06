@@ -44,8 +44,8 @@
 
 ### 发布与人工验收
 
-正式工作流显式构建 `lib/main.dart`，离线预览工作流构建 `lib/main_preview.dart`。正式工作流仍支持手动构建和 `v*` 标签发布，发布附带第三方声明。候选发布说明按主方案的建议版本 `v0.3.0` 准备，实际版本由维护者决定。 [发布工作流](../../.github/workflows/mobile-release.yml) · [候选发布说明](../RELEASE_NOTES_0.3.0.md) · [第三方声明](../../THIRD_PARTY_NOTICES.md)
+正式工作流构建 `lib/main.dart`，离线预览工作流构建 `lib/main_preview.dart`。正式工作流支持手动构建和 `v*` 标签发布。`v0.3.0-beta` 的项目版本为 `0.3.0-beta+3`，双端通过 CI 后以普通 Release 发布，并设为仓库最新版。 [发布工作流](../../.github/workflows/mobile-release.yml) · [发布说明](../RELEASE_NOTES_0.3.0-beta.md) · [第三方声明](../../THIRD_PARTY_NOTICES.md)
 
-本阶段完成源码审查、覆盖清单和 SDK 生成。Flutter 分析、自动化测试、Android/iOS 构建、旧版覆盖安装、真实 API 联调及双端设备验收由维护者安排。验收范围包括启动时恢复会话和缓存、切换及删除实例、局域网权限与证书、SSE/语音重连及 WebUI 数据隔离。签名、发布与部署由维护者授权。
+Phase 1–7 集中回归中，包含本地 SSH 夹具的 62 项 `flutter test` 全部通过。真实 API 联调、覆盖安装、局域网权限、证书、SSE 与语音重连及 WebUI 数据隔离继续由维护者在目标设备上验收。Beta 已知问题见发布说明。
 
 相关问题见 [#1 登录恢复](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/1)、[#3 资源监控](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/3)、[#4 服务器页](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/4)、[#5 历史与实时日志](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) 和 [#6 原生业务覆盖](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/6)。
