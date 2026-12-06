@@ -1,0 +1,599 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:convert';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../../core/api/dashboard_protocol.dart';
+import '../../data/management/live_core_management_repository.dart';
+import '../components/preview_page.dart';
+import '../components/preview_style.dart';
+import '../connected/dashboard_feedback.dart';
+import '../conversations/chat_controls.dart';
+import 'managed_form.dart';
+
+typedef AdminOperation = Future<void> Function();
+typedef AdminRunner = Future<void> Function(AdminOperation);
+typedef AdminRows = List<Widget> Function(
+  BuildContext,
+  AdminRunner,
+  VoidCallback,
+);
+
+class _AdminConfigConflict implements Exception {
+  const _AdminConfigConflict();
+  static const message = '服务器配置已更新。请重新打开页面并载入最新配置。';
+}
+
+Object? _sortedJson(Object? value) => switch (value) {
+  Map<String, dynamic>() => {
+    for (final key in (value.keys.toList()..sort()))
+      key: _sortedJson(value[key]),
+  },
+  List() => value.map(_sortedJson).toList(),
+  _ => value,
+};
+
+void requireSameConfig(Object? expected, Object? latest) {
+  if (jsonEncode(_sortedJson(expected)) != jsonEncode(_sortedJson(latest))) {
+    throw const _AdminConfigConflict();
+  }
+}
+
+class LiveAdminCatalog<T> extends StatefulWidget {
+  const LiveAdminCatalog({
+    super.key,
+    required this.title,
+    required this.load,
+    required this.name,
+    required this.open,
+    this.detail,
+    this.controls,
+    this.onChanged,
+  });
+
+  final String title;
+  final Future<List<T>> Function() load;
+  final String Function(T) name;
+  final String? Function(T)? detail;
+  final Future<void> Function(BuildContext, T) open;
+  final AdminRows? controls;
+  final VoidCallback? onChanged;
+
+  @override
+  State<LiveAdminCatalog<T>> createState() => _LiveAdminCatalogState<T>();
+}
+
+class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
+  late Future<List<T>> _items = widget.load();
+  bool _busy = false;
+  String _query = '';
+
+  void _reload() {
+    if (mounted) setState(() => _items = widget.load());
+    widget.onChanged?.call();
+  }
+
+  Future<void> _run(AdminOperation action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on AstrBotApiException catch (error) {
+      if (mounted) await dashboardMessage(context, error.problem.message);
+    } on FormatException {
+      if (mounted) await dashboardMessage(context, '输入格式无效。');
+    } on _AdminConfigConflict {
+      if (mounted)
+        await dashboardMessage(context, _AdminConfigConflict.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PreviewPage(
+    title: widget.title,
+    sections: [
+      if (widget.controls case final controls?)
+        PreviewSection(rows: controls(context, _run, _reload)),
+      CupertinoSearchTextField(
+        placeholder: '搜索${widget.title}',
+        onChanged: (text) => setState(() => _query = text.trim().toLowerCase()),
+      ),
+      if (_busy) const Center(child: CupertinoActivityIndicator()),
+      DashboardData(
+        future: _items,
+        onRetry: _reload,
+        builder: (context, entries) {
+          final visible = entries
+              .where(
+                (item) =>
+                    '${widget.name(item)} ${widget.detail?.call(item) ?? ''}'
+                        .toLowerCase()
+                        .contains(_query),
+              )
+              .toList();
+          return PreviewSection(
+            rows: [
+              if (visible.isEmpty)
+                PreviewRow(label: entries.isEmpty ? '暂无记录' : '没有匹配的记录'),
+              for (final item in visible)
+                PreviewRow(
+                  label: widget.name(item),
+                  detail: widget.detail?.call(item),
+                  onTap: _busy
+                      ? null
+                      : () => _run(() async {
+                          await widget.open(context, item);
+                          if (mounted) _reload();
+                        }),
+                ),
+              PreviewRow(label: '刷新', onTap: _busy ? null : _reload),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+}
+
+Future<void> openAdminActions(
+  BuildContext context,
+  String title,
+  AdminRows rows,
+) => pushPreviewPage(
+  context,
+  title: title,
+  builder: (_) => _AdminActions(title: title, rows: rows),
+);
+
+class _AdminActions extends StatefulWidget {
+  const _AdminActions({required this.title, required this.rows});
+  final String title;
+  final AdminRows rows;
+
+  @override
+  State<_AdminActions> createState() => _AdminActionsState();
+}
+
+class _AdminActionsState extends State<_AdminActions> {
+  bool _busy = false;
+
+  Future<void> _run(AdminOperation action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on AstrBotApiException catch (error) {
+      if (mounted) await dashboardMessage(context, error.problem.message);
+    } on FormatException {
+      if (mounted) await dashboardMessage(context, '输入格式无效。');
+    } on _AdminConfigConflict {
+      if (mounted)
+        await dashboardMessage(context, _AdminConfigConflict.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PreviewPage(
+    title: widget.title,
+    sections: [
+      if (_busy) const Center(child: CupertinoActivityIndicator()),
+      PreviewSection(
+        rows: widget.rows(context, _run, () {
+          if (mounted) setState(() {});
+        }),
+      ),
+    ],
+  );
+}
+
+Future<T?> adminInput<T>(
+  BuildContext context,
+  String title, {
+  String initial = '',
+  bool secret = false,
+  bool multiline = false,
+  T Function(String)? parse,
+}) => showCupertinoDialog<T>(
+  context: context,
+  builder: (_) => _AdminInput<T>(
+    title: title,
+    initial: initial,
+    secret: secret,
+    multiline: multiline,
+    parse: parse,
+  ),
+);
+
+class _AdminInput<T> extends StatefulWidget {
+  const _AdminInput({
+    required this.title,
+    required this.initial,
+    required this.secret,
+    required this.multiline,
+    this.parse,
+  });
+  final String title;
+  final String initial;
+  final bool secret;
+  final bool multiline;
+  final T Function(String)? parse;
+
+  @override
+  State<_AdminInput<T>> createState() => _AdminInputState<T>();
+}
+
+class _AdminInputState<T> extends State<_AdminInput<T>> {
+  late final _input = TextEditingController(text: widget.initial);
+  bool _error = false;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    try {
+      final parser = widget.parse;
+      final value = parser == null ? _input.text as T : parser(_input.text);
+      Navigator.of(context).pop(value);
+    } on FormatException {
+      setState(() => _error = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => CupertinoAlertDialog(
+    title: Text(widget.title),
+    content: Column(
+      children: [
+        const SizedBox(height: 8),
+        CupertinoTextField(
+          controller: _input,
+          autofocus: true,
+          obscureText: widget.secret,
+          autocorrect: !widget.secret,
+          enableSuggestions: !widget.secret,
+          enableIMEPersonalizedLearning: !widget.secret,
+          minLines: widget.multiline ? 3 : 1,
+          maxLines: widget.multiline ? 10 : 1,
+          onChanged: (_) {
+            if (_error) setState(() => _error = false);
+          },
+          onSubmitted: widget.multiline ? null : (_) => _save(),
+        ),
+        if (_error) const Text('请输入有效的值。'),
+      ],
+    ),
+    actions: [
+      CupertinoDialogAction(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('取消'),
+      ),
+      CupertinoDialogAction(onPressed: _save, child: const Text('确定')),
+    ],
+  );
+}
+
+typedef AdminSave = Future<void> Function(ConfigMap);
+typedef AdminFilePicker = Future<List<String>?> Function(
+  BuildContext,
+  String,
+  Object?,
+);
+
+Future<bool> editLiveConfiguration(
+  BuildContext context,
+  String title,
+  ConfigEditorData config,
+  AdminSave save, {
+  AdminFilePicker? files,
+  bool core = false,
+}) async =>
+    await Navigator.of(context).push<bool>(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => _LiveConfigEditor(
+          title: title,
+          config: config,
+          save: save,
+          files: files,
+          core: core,
+        ),
+      ),
+    ) ??
+    false;
+
+class _LiveConfigEditor extends StatefulWidget {
+  const _LiveConfigEditor({
+    required this.title,
+    required this.config,
+    required this.save,
+    required this.core,
+    this.files,
+  });
+  final String title;
+  final ConfigEditorData config;
+  final AdminSave save;
+  final AdminFilePicker? files;
+  final bool core;
+
+  @override
+  State<_LiveConfigEditor> createState() => _LiveConfigEditorState();
+}
+
+class _LiveConfigEditorState extends State<_LiveConfigEditor> {
+  late final ConfigMap _draft = _copy(widget.config.values);
+  bool _saving = false;
+  String? _problem;
+  String _query = '';
+
+  static ConfigMap _copy(ConfigMap data) =>
+      managementObject(jsonDecode(jsonEncode(data)));
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _problem = null;
+    });
+    try {
+      await widget.save(_copy(_draft));
+      if (mounted) Navigator.of(context).pop(true);
+    } on AstrBotApiException catch (error) {
+      if (mounted) setState(() => _problem = error.problem.message);
+    } on _AdminConfigConflict {
+      if (mounted) setState(() => _problem = _AdminConfigConflict.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Iterable<Widget> _fields(
+    ConfigMap values,
+    ConfigMap schema,
+    List<String> parent,
+  ) sync* {
+    final keys = {...values.keys, ...schema.keys};
+    for (final key in keys) {
+      final meta = managementOptional(schema[key]);
+      if (meta['invisible'] == true || key == 'logo_token') continue;
+      final path = [...parent, key];
+      final dotted = path.join('.');
+      final value = values[key];
+      final described = managementText(meta['description']);
+      final label =
+          described == null ||
+              described.contains('config-metadata') ||
+              described.contains('config.metadata') ||
+              described == dotted
+          ? key
+          : described;
+      final type = managementText(meta['type']);
+      final secret =
+          meta['secret'] == true ||
+          meta['obscure'] == true ||
+          meta['input_type'] == 'password' ||
+          _sensitive(dotted);
+      final locked =
+          meta['readonly'] == true ||
+          meta['read_only'] == true ||
+          widget.core &&
+              (const {
+                    'dashboard.totp',
+                    'dashboard.username',
+                    'dashboard.password',
+                    'dashboard.jwt_secret',
+                    'platform',
+                    'provider',
+                    'provider_sources',
+                  }.contains(dotted) ||
+                  dotted.startsWith('dashboard.totp.') ||
+                  meta['_special'] == 'dashboard_totp_manager');
+      final childSchema = managementOptional(meta['items']);
+      if (!locked &&
+          !secret &&
+          type != 'dict' &&
+          (type == 'object' ||
+              value is ConfigMap ||
+              childSchema.isNotEmpty && value == null)) {
+        final child = value is ConfigMap ? value : <String, dynamic>{};
+        yield* _fields(child, childSchema, path);
+        continue;
+      }
+      if (_query.isNotEmpty && !'$dotted $label'.toLowerCase().contains(_query))
+        continue;
+
+      void change(Object? next) => setState(() {
+        var target = _draft;
+        for (final step in parent) {
+          if (target[step] is! ConfigMap) target[step] = <String, dynamic>{};
+          target = target[step] as ConfigMap;
+        }
+        if (meta['_special'] == 'agent_runtime' && target[key] != next) {
+          final defaults = managementOptional(meta['runtime_defaults']);
+          if (defaults[next] case final ConfigMap config)
+            target['config'] = _copy(config);
+        }
+        target[key] = next;
+        _problem = null;
+      });
+      if (locked || secret && value is Map || _containsSecret(value)) {
+        yield PreviewRow(label: label, detail: dotted, value: '由服务端配置');
+      } else if (!secret &&
+          (type == 'bool' || type == 'boolean' || value is bool)) {
+        yield ManagedSwitch(
+          label: label,
+          value: value == true,
+          onChanged: _saving ? null : change,
+        );
+      } else {
+        yield PreviewRow(
+          label: label,
+          detail: dotted == label ? managementText(meta['hint']) : dotted,
+          value: secret
+              ? (value == null || value == '' ? '未设置' : '已设置')
+              : _summary(value),
+          onTap: _saving
+              ? null
+              : () async {
+                  if (type == 'file' && widget.files != null) {
+                    try {
+                      final next = await widget.files!(context, dotted, value);
+                      if (next != null && mounted) change(next);
+                    } on AstrBotApiException catch (error) {
+                      if (mounted)
+                        setState(() => _problem = error.problem.message);
+                    }
+                    return;
+                  }
+                  final options = meta['options'];
+                  if (!secret &&
+                      options is List &&
+                      options.isNotEmpty &&
+                      value is! List &&
+                      type != 'list' &&
+                      type != 'file') {
+                    final selected = await chatOptions(context, label, {
+                      for (final (index, item) in options.indexed)
+                        index: _optionLabel(meta['labels'], index, item),
+                    });
+                    if (selected != null && mounted) {
+                      final item = options[selected];
+                      change(item is Map ? item['value'] : item);
+                    }
+                    return;
+                  }
+                  final jsonField =
+                      value is List ||
+                      const {'list', 'file', 'template_list'}.contains(type);
+                  final dict = type == 'dict';
+                  final current = secret
+                      ? ''
+                      : jsonField || dict
+                      ? const JsonEncoder.withIndent('  ')
+                            .convert(value ?? (dict ? const {} : const []))
+                      : value?.toString() ?? '';
+                  final next = await adminInput<Object>(
+                    context,
+                    label,
+                    initial: current,
+                    secret: secret,
+                    multiline: (jsonField || dict) && !secret,
+                    parse: (text) {
+                      if (secret && text.isEmpty) {
+                        if (jsonField) return <Object>[];
+                        return '';
+                      }
+                      if (jsonField) {
+                        if (secret)
+                          return text
+                              .split(',')
+                              .map((value) => value.trim())
+                              .where((value) => value.isNotEmpty)
+                              .toList();
+                        final decoded = jsonDecode(text);
+                        if (decoded is! List) throw const FormatException();
+                        return decoded;
+                      }
+                      if (dict) {
+                        final decoded = jsonDecode(text);
+                        if (decoded is! ConfigMap)
+                          throw const FormatException();
+                        return decoded;
+                      }
+                      if (type == 'int' || type == null && value is int)
+                        return int.parse(text);
+                      if (type == 'float' || type == 'number' || value is num) {
+                        final parsed = num.parse(text);
+                        if (!parsed.isFinite) throw const FormatException();
+                        return parsed;
+                      }
+                      return text;
+                    },
+                  );
+                  if (next == null || !mounted) return;
+                  final clearing = next == '' || next is List && next.isEmpty;
+                  if (secret &&
+                      clearing &&
+                      value != null &&
+                      value != '' &&
+                      !await confirmChatDelete(
+                        context,
+                        '清除现有值？',
+                        label,
+                        confirmLabel: '清除',
+                      ))
+                    return;
+                  if (mounted) change(next);
+                },
+        );
+      }
+    }
+  }
+
+  static String _optionLabel(Object? labels, int index, Object? item) {
+    if (labels is List && index < labels.length && labels[index] is String)
+      return labels[index] as String;
+    return item is Map
+        ? '${item['title'] ?? item['label'] ?? item['value']}'
+        : '$item';
+  }
+
+  static bool _sensitive(String path) => RegExp(
+    r'(^|[._-])(api[_-]?keys?|access[_-]?keys?|key|token|secret|password|passwd|private[_-]?key|authorization|credentials?|cookie|recovery[_-]?code)([._-]|$)',
+    caseSensitive: false,
+  ).hasMatch(path);
+
+  static bool _containsSecret(Object? value) => switch (value) {
+    Map() => value.entries.any(
+      (item) => _sensitive('${item.key}') || _containsSecret(item.value),
+    ),
+    List() => value.any(_containsSecret),
+    _ => false,
+  };
+
+  static String? _summary(Object? value) => switch (value) {
+    null => null,
+    List() => '${value.length} 项',
+    String() =>
+      value.length <= 30
+          ? value
+          : '${String.fromCharCodes(value.runes.take(27))}…',
+    _ => '$value',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _fields(_draft, widget.config.schema, const []).toList();
+    return PreviewPage(
+      title: widget.title,
+      leading: CupertinoButton(
+        onPressed: _saving ? null : () => Navigator.of(context).pop(),
+        padding: EdgeInsets.zero,
+        child: const Text('关闭'),
+      ),
+      trailing: CupertinoButton(
+        onPressed: _saving ? null : _save,
+        padding: EdgeInsets.zero,
+        child: const Text('保存'),
+      ),
+      sections: [
+        CupertinoSearchTextField(
+          placeholder: '搜索配置字段',
+          onChanged: (value) =>
+              setState(() => _query = value.trim().toLowerCase()),
+        ),
+        if (_saving) const Center(child: CupertinoActivityIndicator()),
+        if (_problem case final problem?) ManagedFeedback(problem),
+        if (rows.isEmpty)
+          const PreviewSection(rows: [PreviewRow(label: '没有可编辑的字段')]),
+        if (rows.isNotEmpty) PreviewSection(rows: rows),
+      ],
+    );
+  }
+}

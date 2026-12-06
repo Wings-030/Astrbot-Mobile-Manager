@@ -326,15 +326,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:99"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/bots/{bot_id}": {
@@ -384,13 +388,13 @@
       "sdk": {
         "entry": "deleteBot",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/bots/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/bots/by-id"
       },
       "domain": "Bots",
       "batch": "4C",
@@ -403,7 +407,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "DELETE /api/v1/chat/projects/sessions/{session_id}": {
       "source": "spec",
@@ -735,15 +739,19 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:262"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/config-routes/{umo}": {
@@ -798,15 +806,19 @@
       },
       "domain": "Bot Config Routes",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:290"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/conversations/{conversation_id}": {
@@ -1612,15 +1624,19 @@
       },
       "domain": "Plugin Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:180"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/plugin-sources/{source_id}": {
@@ -1665,13 +1681,13 @@
       "sdk": {
         "entry": "deletePluginSource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/plugin-sources/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/plugin-sources/by-id"
       },
       "domain": "Plugin Sources",
       "batch": "4C",
@@ -1684,7 +1700,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "DELETE /api/v1/plugins/by-id": {
       "source": "spec",
@@ -1761,15 +1777,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:89"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/plugins/config-files": {
@@ -1838,15 +1858,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:272"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/plugins/extensions/{plugin_path}": {
@@ -1903,20 +1927,23 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py dispatches plugin-provided responses.",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py dispatches plugin-provided responses."
     },
     "DELETE /api/v1/plugins/failed/{plugin_id}": {
@@ -1989,15 +2016,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:81"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/plugins/{plugin_id}": {
@@ -2060,13 +2091,13 @@
       "sdk": {
         "entry": "uninstallPlugin",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/plugins/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/plugins/by-id"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -2079,7 +2110,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "DELETE /api/v1/plugins/{plugin_id}/config-files": {
       "source": "spec",
@@ -2132,13 +2163,13 @@
       "sdk": {
         "entry": "deletePluginConfigFile",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/plugins/config-files",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/plugins/config-files"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -2151,7 +2182,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "DELETE /api/v1/provider-sources/by-id": {
       "source": "spec",
@@ -2210,15 +2241,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:199"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/provider-sources/{source_id}": {
@@ -2265,13 +2300,13 @@
       "sdk": {
         "entry": "deleteProviderSource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/provider-sources/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/provider-sources/by-id"
       },
       "domain": "Provider Sources",
       "batch": "4C",
@@ -2284,7 +2319,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "DELETE /api/v1/providers/by-id": {
       "source": "spec",
@@ -2343,15 +2378,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:197"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "DELETE /api/v1/providers/{provider_id}": {
@@ -2407,13 +2446,13 @@
       "sdk": {
         "entry": "deleteProvider",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "DELETE /api/v1/providers/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "DELETE /api/v1/providers/by-id"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -2426,7 +2465,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "DELETE /api/v1/session-groups/{group_id}": {
       "source": "spec",
@@ -2758,15 +2797,19 @@
       },
       "domain": "Tools",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:332"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/apikey/list": {
@@ -5377,7 +5420,7 @@
         "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:203"
+        "lib/mobile_ui/settings/live_settings_page.dart:204"
       ],
       "applicability": {
         "status": "alias",
@@ -5836,7 +5879,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:29"
+        "lib/mobile_ui/management/live_management_page.dart:26"
       ],
       "limitations": null,
       "verification": {
@@ -6151,7 +6194,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:57"
+        "lib/mobile_ui/management/live_management_page.dart:48"
       ],
       "limitations": null,
       "verification": {
@@ -6223,7 +6266,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:293"
+        "lib/mobile_ui/settings/live_settings_page.dart:309"
       ],
       "limitations": null,
       "verification": {
@@ -6349,15 +6392,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:66"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/bots": {
@@ -6423,9 +6470,9 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:18"
+        "lib/data/management/live_core_management_repository.dart:64"
       ],
       "limitations": null,
       "verification": {
@@ -6434,7 +6481,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -6495,15 +6542,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:72"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/bots/stats": {
@@ -6554,9 +6605,10 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": "lib/data/overview/live_overview_repository.dart",
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:99"
+        "lib/core/api/astrbot_api.dart:99",
+        "lib/data/management/live_core_management_repository.dart:69"
       ],
       "limitations": null,
       "verification": {
@@ -6565,6 +6617,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart",
         "lib/mobile_ui/overview/live_overview_page.dart"
       ],
       "contractCorrection": null
@@ -6613,13 +6666,13 @@
       "sdk": {
         "entry": "getBot",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/bots/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/bots/by-id"
       },
       "domain": "Bots",
       "batch": "4C",
@@ -6632,7 +6685,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "GET /api/v1/changelogs": {
       "source": "spec",
@@ -8144,9 +8197,9 @@
       },
       "domain": "Commands",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:42"
+        "lib/data/management/live_core_management_repository.dart:298"
       ],
       "limitations": null,
       "verification": {
@@ -8155,7 +8208,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -8207,15 +8260,19 @@
       },
       "domain": "Commands",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:299"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/config-profiles": {
@@ -8266,9 +8323,9 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:26"
+        "lib/data/management/live_core_management_repository.dart:211"
       ],
       "limitations": null,
       "verification": {
@@ -8277,7 +8334,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -8329,15 +8386,19 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:216"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/config-profiles/{config_id}": {
@@ -8392,15 +8453,19 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:214"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/config-routes": {
@@ -8451,9 +8516,9 @@
       },
       "domain": "Bot Config Routes",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:27"
+        "lib/data/management/live_core_management_repository.dart:277"
       ],
       "limitations": null,
       "verification": {
@@ -8462,7 +8527,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -8893,7 +8958,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:36"
+        "lib/mobile_ui/management/live_management_page.dart:33"
       ],
       "limitations": null,
       "verification": {
@@ -9401,7 +9466,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:32"
+        "lib/mobile_ui/management/live_management_page.dart:29"
       ],
       "limitations": null,
       "verification": {
@@ -10180,7 +10245,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:48"
+        "lib/mobile_ui/management/live_management_page.dart:39"
       ],
       "limitations": null,
       "verification": {
@@ -10318,7 +10383,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:28"
+        "lib/mobile_ui/management/live_management_page.dart:25"
       ],
       "limitations": null,
       "verification": {
@@ -10571,15 +10636,19 @@
       },
       "domain": "Plugin Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:158"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins": {
@@ -10673,11 +10742,10 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": "lib/data/overview/live_overview_repository.dart",
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:101",
-        "lib/mobile_ui/management/live_management_page.dart:25",
-        "lib/mobile_ui/management/live_management_page.dart:39"
+        "lib/data/management/live_plugin_management_repository.dart:13"
       ],
       "limitations": null,
       "verification": {
@@ -10686,7 +10754,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart",
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
         "lib/mobile_ui/overview/live_overview_page.dart"
       ],
       "contractCorrection": null
@@ -10748,15 +10816,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:31"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/changelog": {
@@ -10816,15 +10888,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:116"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/config": {
@@ -10884,15 +10960,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:39"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/config-files": {
@@ -10960,15 +11040,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:249"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/config/schema": {
@@ -11028,15 +11112,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:46"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/extensions/{plugin_path}": {
@@ -11094,20 +11182,23 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py dispatches plugin-provided responses; query, media type and response body depend on the handler.",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py dispatches plugin-provided responses; query, media type and response body depend on the handler."
     },
     "GET /api/v1/plugins/failed": {
@@ -11158,15 +11249,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:18"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/market": {
@@ -11265,9 +11360,9 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:38"
+        "lib/data/management/live_plugin_management_repository.dart:133"
       ],
       "limitations": null,
       "verification": {
@@ -11276,7 +11371,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -11323,14 +11418,14 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "notApplicable",
+        "reason": "Pinned upstream returns an empty categories array unconditionally."
       },
       "domain": "Plugins",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Pinned upstream returns an empty categories array unconditionally.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -11394,26 +11489,26 @@
       "sdk": {
         "entry": "getPluginPageById",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/view",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/view"
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py returns plugin entry config through ok().",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": "plugins.py returns plugin entry config through ok()."
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/page-bridge-sdk.js": {
       "source": "spec",
@@ -11472,13 +11567,16 @@
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py forwards asset_token, locale and theme to serve_bridge_sdk.",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py forwards asset_token, locale and theme to serve_bridge_sdk."
     },
     "GET /api/v1/plugins/pages": {
@@ -11528,13 +11626,13 @@
       "sdk": {
         "entry": "listPluginPagesById",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/views",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/views"
       },
       "domain": "Plugin Views",
       "batch": "4C",
@@ -11547,7 +11645,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/readme": {
       "source": "spec",
@@ -11606,15 +11704,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:117"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/plugins/view": {
@@ -11672,26 +11774,29 @@
       "sdk": {
         "entry": "getPluginViewById",
         "implementation": "generated",
-        "aliasOf": "GET /api/v1/plugins/page",
+        "aliasOf": null,
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "alias",
-        "reason": "GET /api/v1/plugins/page"
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py returns plugin entry config through ok().",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
-      "contractCorrection": "plugins.py returns plugin entry config through ok()."
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
+      "contractCorrection": "plugins.py identifies this route as canonical and deprecates the corresponding pages route."
     },
     "GET /api/v1/plugins/views": {
       "source": "spec",
@@ -11740,26 +11845,30 @@
       "sdk": {
         "entry": "listPluginViewsById",
         "implementation": "generated",
-        "aliasOf": "GET /api/v1/plugins/pages",
+        "aliasOf": null,
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "alias",
-        "reason": "GET /api/v1/plugins/pages"
+        "status": "applicable",
+        "reason": null
       },
       "domain": "Plugin Views",
       "batch": "4C",
-      "repository": null,
-      "native": [],
-      "limitations": "plugins.py registers both paths on list_plugin_pages_by_id.",
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:280"
+      ],
+      "limitations": "The endpoint returns plugin details. Installed pages are components whose type is page. Execution is delegated to the same-origin official Dashboard route.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
-      "contractCorrection": "plugins.py registers both paths on list_plugin_pages_by_id."
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
+      "contractCorrection": "plugins.py identifies this route as canonical and deprecates the corresponding pages route."
     },
     "GET /api/v1/plugins/{plugin_id}": {
       "source": "spec",
@@ -11821,13 +11930,13 @@
       "sdk": {
         "entry": "getPlugin",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/by-id"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -11840,7 +11949,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/changelog": {
       "source": "spec",
@@ -11884,13 +11993,13 @@
       "sdk": {
         "entry": "getPluginChangelog",
         "implementation": "generatedWithAdapter",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/changelog",
         "protocol": "document"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/changelog"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -11903,7 +12012,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/config": {
       "source": "spec",
@@ -11947,13 +12056,13 @@
       "sdk": {
         "entry": "getPluginConfig",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/config",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/config"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -11966,7 +12075,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/config-files/{config_key}": {
       "source": "spec",
@@ -12021,13 +12130,13 @@
       "sdk": {
         "entry": "listPluginConfigFiles",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/config-files",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/config-files"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -12040,7 +12149,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/config/schema": {
       "source": "spec",
@@ -12084,13 +12193,13 @@
       "sdk": {
         "entry": "getPluginConfigSchema",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/config/schema",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/config/schema"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -12103,7 +12212,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/pages": {
       "source": "spec",
@@ -12147,13 +12256,13 @@
       "sdk": {
         "entry": "listPluginPages",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/views",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/views"
       },
       "domain": "Plugin Views",
       "batch": "4C",
@@ -12166,7 +12275,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/pages/{view_name}": {
       "source": "spec",
@@ -12218,26 +12327,26 @@
       "sdk": {
         "entry": "getPluginPage",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/view",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/view"
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py returns plugin entry config through ok().",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": "plugins.py returns plugin entry config through ok()."
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/readme": {
       "source": "spec",
@@ -12281,13 +12390,13 @@
       "sdk": {
         "entry": "getPluginReadme",
         "implementation": "generatedWithAdapter",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/plugins/readme",
         "protocol": "document"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/plugins/readme"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -12300,7 +12409,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/views": {
       "source": "spec",
@@ -12344,26 +12453,26 @@
       "sdk": {
         "entry": "listPluginViews",
         "implementation": "generated",
-        "aliasOf": "GET /api/v1/plugins/{plugin_id}/pages",
+        "aliasOf": "GET /api/v1/plugins/views",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
         "status": "alias",
-        "reason": "GET /api/v1/plugins/{plugin_id}/pages"
+        "reason": "GET /api/v1/plugins/views"
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py registers both paths on list_plugin_pages.",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": "plugins.py registers both paths on list_plugin_pages."
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/views/{view_name}": {
       "source": "spec",
@@ -12415,26 +12524,26 @@
       "sdk": {
         "entry": "getPluginView",
         "implementation": "generated",
-        "aliasOf": "GET /api/v1/plugins/{plugin_id}/pages/{view_name}",
+        "aliasOf": "GET /api/v1/plugins/view",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
         "status": "alias",
-        "reason": "GET /api/v1/plugins/{plugin_id}/pages/{view_name}"
+        "reason": "GET /api/v1/plugins/view"
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py returns plugin entry config through ok().",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": "plugins.py returns plugin entry config through ok()."
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "GET /api/v1/plugins/{plugin_id}/views/{view_name}/_t/{token}/": {
       "source": "extra",
@@ -12559,13 +12668,16 @@
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py serves MIME-dependent asset bytes, including HTML. Empty asset_path selects the entry page.",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py serves MIME-dependent asset bytes, including HTML. Empty asset_path selects the entry page. The handler forwards asset_token, locale and theme."
     },
     "GET /api/v1/provider-sources": {
@@ -12616,15 +12728,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:142"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/provider-sources/by-id": {
@@ -12684,15 +12800,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:146"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/provider-sources/models": {
@@ -12759,15 +12879,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:150"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/provider-sources/providers": {
@@ -12834,15 +12958,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:127"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/provider-sources/{source_id}": {
@@ -12889,13 +13017,13 @@
       "sdk": {
         "entry": "getProviderSource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/provider-sources/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/provider-sources/by-id"
       },
       "domain": "Provider Sources",
       "batch": "4C",
@@ -12908,7 +13036,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "GET /api/v1/provider-sources/{source_id}/models": {
       "source": "spec",
@@ -12961,13 +13089,13 @@
       "sdk": {
         "entry": "listProviderSourceModels",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/provider-sources/models",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/provider-sources/models"
       },
       "domain": "Provider Sources",
       "batch": "4C",
@@ -12980,7 +13108,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "GET /api/v1/provider-sources/{source_id}/providers": {
       "source": "spec",
@@ -13033,13 +13161,13 @@
       "sdk": {
         "entry": "listProvidersBySource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/provider-sources/providers",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/provider-sources/providers"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -13052,7 +13180,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "GET /api/v1/providers": {
       "source": "spec",
@@ -13124,11 +13252,11 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": "lib/data/overview/live_overview_repository.dart",
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
         "lib/core/api/astrbot_api.dart:100",
         "lib/data/conversations/live_chat_repository.dart:328",
-        "lib/mobile_ui/management/live_management_page.dart:21"
+        "lib/data/management/live_core_management_repository.dart:126"
       ],
       "limitations": null,
       "verification": {
@@ -13137,8 +13265,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/conversations/live_chat_page.dart",
-        "lib/mobile_ui/management/live_management_page.dart",
+        "lib/mobile_ui/management/live_core_management_page.dart",
         "lib/mobile_ui/overview/live_overview_page.dart"
       ],
       "contractCorrection": null
@@ -13208,15 +13335,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:138"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/providers/schema": {
@@ -13267,15 +13398,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:133"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/providers/{provider_id}": {
@@ -13330,13 +13465,13 @@
       "sdk": {
         "entry": "getProvider",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "GET /api/v1/providers/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "GET /api/v1/providers/by-id"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -13349,7 +13484,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "GET /api/v1/session-groups": {
       "source": "spec",
@@ -13808,7 +13943,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:51"
+        "lib/mobile_ui/management/live_management_page.dart:42"
       ],
       "limitations": null,
       "verification": {
@@ -14961,7 +15096,7 @@
         "lib/core/api/astrbot_api.dart:65",
         "lib/services/dashboard_auth.dart:57",
         "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:203"
+        "lib/mobile_ui/settings/live_settings_page.dart:204"
       ],
       "limitations": null,
       "verification": {
@@ -15078,9 +15213,10 @@
       },
       "domain": "System Config",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:202"
+        "lib/data/management/live_core_management_repository.dart:220",
+        "lib/mobile_ui/settings/live_settings_page.dart:203"
       ],
       "limitations": null,
       "verification": {
@@ -15089,6 +15225,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart",
         "lib/mobile_ui/settings/live_settings_page.dart"
       ],
       "contractCorrection": null
@@ -15141,15 +15278,19 @@
       },
       "domain": "System Config",
       "batch": "4C",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:228"
+      ],
+      "limitations": "The endpoint returns aggregate configuration metadata. The UI reads adapter counts from the metadata.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/system-config/schema": {
@@ -15200,15 +15341,19 @@
       },
       "domain": "System Config",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:222"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "GET /api/v1/t2i/templates": {
@@ -15261,7 +15406,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:37"
+        "lib/mobile_ui/management/live_management_page.dart:34"
       ],
       "limitations": null,
       "verification": {
@@ -15474,9 +15619,9 @@
       },
       "domain": "Tools",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:47"
+        "lib/data/management/live_core_management_repository.dart:318"
       ],
       "limitations": null,
       "verification": {
@@ -15485,7 +15630,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -15601,7 +15746,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:56"
+        "lib/mobile_ui/management/live_management_page.dart:47"
       ],
       "limitations": null,
       "verification": {
@@ -16236,7 +16381,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:443"
+        "lib/mobile_ui/management/live_management_page.dart:452"
       ],
       "limitations": null,
       "verification": {
@@ -16319,9 +16464,9 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:403"
+        "lib/data/management/live_core_management_repository.dart:94"
       ],
       "limitations": null,
       "verification": {
@@ -16330,7 +16475,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -16387,13 +16532,13 @@
       "sdk": {
         "entry": "setBotEnabled",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PATCH /api/v1/bots/enabled",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PATCH /api/v1/bots/enabled"
       },
       "domain": "Bots",
       "batch": "4C",
@@ -16406,7 +16551,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "PATCH /api/v1/chat/projects/{project_id}": {
       "source": "spec",
@@ -16712,9 +16857,9 @@
       },
       "domain": "Commands",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:419"
+        "lib/data/management/live_core_management_repository.dart:306"
       ],
       "limitations": null,
       "verification": {
@@ -16723,7 +16868,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -16788,9 +16933,9 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:447"
+        "lib/data/management/live_core_management_repository.dart:256"
       ],
       "limitations": null,
       "verification": {
@@ -16799,7 +16944,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -16957,7 +17102,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:415"
+        "lib/mobile_ui/management/live_management_page.dart:433"
       ],
       "limitations": null,
       "verification": {
@@ -17042,7 +17187,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:412"
+        "lib/mobile_ui/management/live_management_page.dart:430"
       ],
       "limitations": null,
       "verification": {
@@ -17199,9 +17344,9 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:409"
+        "lib/data/management/live_plugin_management_repository.dart:65"
       ],
       "limitations": null,
       "verification": {
@@ -17210,7 +17355,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17277,20 +17422,23 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py dispatches plugin-provided responses.",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py dispatches plugin-provided responses."
     },
     "PATCH /api/v1/plugins/{plugin_id}/enabled": {
@@ -17344,13 +17492,13 @@
       "sdk": {
         "entry": "setPluginEnabled",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PATCH /api/v1/plugins/enabled",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PATCH /api/v1/plugins/enabled"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -17363,7 +17511,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "PATCH /api/v1/providers/enabled": {
       "source": "spec",
@@ -17435,9 +17583,9 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:406"
+        "lib/data/management/live_core_management_repository.dart:192"
       ],
       "limitations": null,
       "verification": {
@@ -17446,7 +17594,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17503,13 +17651,13 @@
       "sdk": {
         "entry": "setProviderEnabled",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PATCH /api/v1/providers/enabled",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PATCH /api/v1/providers/enabled"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -17522,7 +17670,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "PATCH /api/v1/skills/by-name": {
       "source": "spec",
@@ -17601,7 +17749,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:427"
+        "lib/mobile_ui/management/live_management_page.dart:437"
       ],
       "limitations": null,
       "verification": {
@@ -17762,9 +17910,9 @@
       },
       "domain": "Tools",
       "batch": "4C",
-      "repository": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:423"
+        "lib/data/management/live_core_management_repository.dart:320"
       ],
       "limitations": null,
       "verification": {
@@ -17773,7 +17921,7 @@
       },
       "contractReviewed": true,
       "uiEntry": [
-        "lib/mobile_ui/management/live_management_page.dart"
+        "lib/mobile_ui/management/live_core_management_page.dart"
       ],
       "contractCorrection": null
     },
@@ -17840,15 +17988,19 @@
       },
       "domain": "Tools",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:326"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/apikey/create": {
@@ -21816,7 +21968,7 @@
         "aliasOf": "POST /api/v1/system/restart"
       },
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:372"
+        "lib/mobile_ui/settings/live_settings_page.dart:388"
       ],
       "applicability": {
         "status": "alias",
@@ -23006,7 +23158,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:271"
+        "lib/mobile_ui/settings/live_settings_page.dart:287"
       ],
       "limitations": null,
       "verification": {
@@ -23632,15 +23784,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:108"
+      ],
+      "limitations": "Only exposed for the adapters supported by the pinned official Dashboard. The app applies returned fields to the form before saving the instance.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/bots": {
@@ -23700,15 +23856,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:81"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/bots/test": {
@@ -23772,14 +23932,14 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "notApplicable",
+        "reason": "Pinned upstream always returns status=unsupported. Use GET /api/v1/bots/stats to inspect adapter status."
       },
       "domain": "Bots",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Pinned upstream always returns status=unsupported. Use GET /api/v1/bots/stats to inspect adapter status.",
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -23832,26 +23992,26 @@
       "sdk": {
         "entry": "testBot",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/bots/test",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/bots/test"
       },
       "domain": "Bots",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": null,
+      "limitations": "Pinned upstream always returns status=unsupported. Use GET /api/v1/bots/stats to inspect adapter status.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "POST /api/v1/chat": {
       "source": "spec",
@@ -24728,15 +24888,19 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:251"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/conversations/batch-delete": {
@@ -25010,7 +25174,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:474"
+        "lib/mobile_ui/management/live_management_page.dart:479"
       ],
       "limitations": null,
       "verification": {
@@ -26686,15 +26850,19 @@
       },
       "domain": "Plugin Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:168"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/config-files": {
@@ -26772,15 +26940,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:263"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/extensions/{plugin_path}": {
@@ -26853,20 +27025,23 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py dispatches plugin-provided responses, supporting JSON and multipart.",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py dispatches plugin-provided responses, supporting JSON and multipart."
     },
     "POST /api/v1/plugins/failed/{plugin_id}/reload": {
@@ -26921,15 +27096,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:70"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/install/git": {
@@ -26989,15 +27168,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:219"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/install/github": {
@@ -27059,7 +27242,7 @@
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py registers both paths on install_plugin_from_repository.",
+      "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
@@ -27125,15 +27308,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:241"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/install/url": {
@@ -27193,15 +27380,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:228"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/reload": {
@@ -27270,15 +27461,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:71"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/update": {
@@ -27338,15 +27533,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:98"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/validate/repo": {
@@ -27406,15 +27605,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:196"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/version-support/check": {
@@ -27474,15 +27677,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:202"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/{plugin_id}/config-files/{config_key}": {
@@ -27548,13 +27755,13 @@
       "sdk": {
         "entry": "uploadPluginConfigFiles",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/plugins/config-files",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/plugins/config-files"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -27567,7 +27774,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "POST /api/v1/plugins/{plugin_id}/reload": {
       "source": "spec",
@@ -27611,13 +27818,13 @@
       "sdk": {
         "entry": "reloadPlugin",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/plugins/reload",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/plugins/reload"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -27630,7 +27837,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "POST /api/v1/plugins/{plugin_id}/source": {
       "source": "spec",
@@ -27693,15 +27900,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:186"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/plugins/{plugin_id}/update": {
@@ -27755,13 +27966,13 @@
       "sdk": {
         "entry": "updatePlugin",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/plugins/update",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/plugins/update"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -27774,7 +27985,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "plugins.py delegates to update_plugin when the batch route receives one plugin_id."
     },
     "POST /api/v1/provider-sources": {
       "source": "spec",
@@ -27833,15 +28044,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:179"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/provider-sources/providers": {
@@ -27914,15 +28129,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:164"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/provider-sources/{source_id}/providers": {
@@ -27978,13 +28197,13 @@
       "sdk": {
         "entry": "createProviderInSource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/provider-sources/providers",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/provider-sources/providers"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -27997,7 +28216,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "POST /api/v1/providers": {
       "source": "spec",
@@ -28056,15 +28275,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:169"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/providers/embedding-dimension": {
@@ -28136,15 +28359,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:205"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/providers/test": {
@@ -28213,15 +28440,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:200"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "POST /api/v1/providers/{provider_id}/embedding-dimension": {
@@ -28277,13 +28508,13 @@
       "sdk": {
         "entry": "getProviderEmbeddingDimension",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/providers/embedding-dimension",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/providers/embedding-dimension"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -28296,7 +28527,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "POST /api/v1/providers/{provider_id}/test": {
       "source": "spec",
@@ -28342,13 +28573,13 @@
       "sdk": {
         "entry": "testProvider",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "POST /api/v1/providers/test",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "POST /api/v1/providers/test"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -28361,7 +28592,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "POST /api/v1/session-groups": {
       "source": "spec",
@@ -29525,7 +29756,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/settings/live_settings_page.dart:372"
+        "lib/mobile_ui/settings/live_settings_page.dart:388"
       ],
       "limitations": null,
       "verification": {
@@ -30058,15 +30289,19 @@
       },
       "domain": "Bots",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:86"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/bots/{bot_id}": {
@@ -30122,13 +30357,13 @@
       "sdk": {
         "entry": "updateBot",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/bots/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/bots/by-id"
       },
       "domain": "Bots",
       "batch": "4C",
@@ -30141,7 +30376,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "PUT /api/v1/config-profiles/{config_id}": {
       "source": "spec",
@@ -30206,15 +30441,19 @@
       },
       "domain": "Config Profiles",
       "batch": "4C",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:268"
+      ],
+      "limitations": "Full configuration save compares a fresh server snapshot; the upstream API has no atomic revision precondition.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/config-routes": {
@@ -30274,15 +30513,19 @@
       },
       "domain": "Bot Config Routes",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:292"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/config-routes/{umo}": {
@@ -30346,15 +30589,19 @@
       },
       "domain": "Bot Config Routes",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:284"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/conversations/{conversation_id}/messages": {
@@ -30965,15 +31212,19 @@
       },
       "domain": "Plugin Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:173"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/plugins/config": {
@@ -31046,15 +31297,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:60"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/plugins/extensions/{plugin_path}": {
@@ -31120,20 +31375,23 @@
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "webui",
+        "reason": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin."
       },
       "domain": "Plugin Views",
       "batch": "4C",
       "repository": null,
       "native": [],
-      "limitations": "plugins.py dispatches plugin-provided responses.",
+      "limitations": "The official Dashboard loads the installed view and dispatches its plugin-defined API. Payloads and responses are determined by each plugin.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart",
+        "lib/screens/webui/webui_screen.dart"
+      ],
       "contractCorrection": "plugins.py dispatches plugin-provided responses."
     },
     "PUT /api/v1/plugins/{plugin_id}/config": {
@@ -31187,13 +31445,13 @@
       "sdk": {
         "entry": "updatePluginConfig",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/plugins/config",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/plugins/config"
       },
       "domain": "Plugins",
       "batch": "4C",
@@ -31206,7 +31464,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same management action through the canonical route."
     },
     "PUT /api/v1/plugins/{plugin_id}/log-level": {
       "source": "spec",
@@ -31285,15 +31543,19 @@
       },
       "domain": "Plugins",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_plugin_management_repository.dart",
+      "native": [
+        "lib/data/management/live_plugin_management_repository.dart:107"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_plugin_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/provider-sources/by-id": {
@@ -31366,15 +31628,19 @@
       },
       "domain": "Provider Sources",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:184"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/provider-sources/{source_id}": {
@@ -31430,13 +31696,13 @@
       "sdk": {
         "entry": "upsertProviderSource",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/provider-sources/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/provider-sources/by-id"
       },
       "domain": "Provider Sources",
       "batch": "4C",
@@ -31449,7 +31715,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "PUT /api/v1/providers/by-id": {
       "source": "spec",
@@ -31521,15 +31787,19 @@
       },
       "domain": "Providers",
       "batch": "4C",
-      "repository": null,
-      "native": [],
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:159"
+      ],
       "limitations": null,
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/providers/{provider_id}": {
@@ -31585,13 +31855,13 @@
       "sdk": {
         "entry": "updateProvider",
         "implementation": "generated",
-        "aliasOf": null,
+        "aliasOf": "PUT /api/v1/providers/by-id",
         "protocol": "json"
       },
       "reviewRequired": false,
       "applicability": {
-        "status": "applicable",
-        "reason": null
+        "status": "alias",
+        "reason": "PUT /api/v1/providers/by-id"
       },
       "domain": "Providers",
       "batch": "4C",
@@ -31604,7 +31874,7 @@
       },
       "contractReviewed": true,
       "uiEntry": null,
-      "contractCorrection": null
+      "contractCorrection": "The pinned Dashboard API exposes the same action through its by-ID query or body field."
     },
     "PUT /api/v1/session-groups/{group_id}": {
       "source": "spec",
@@ -31908,15 +32178,19 @@
       },
       "domain": "System Config",
       "batch": "4C",
-      "repository": null,
-      "native": [],
-      "limitations": null,
+      "repository": "lib/data/management/live_core_management_repository.dart",
+      "native": [
+        "lib/data/management/live_core_management_repository.dart:267"
+      ],
+      "limitations": "Dashboard account credentials and TOTP fields retain their existing values. Identity management belongs to Phase 4D.",
       "verification": {
         "status": "unverified",
         "evidence": null
       },
       "contractReviewed": true,
-      "uiEntry": null,
+      "uiEntry": [
+        "lib/mobile_ui/management/live_core_management_page.dart"
+      ],
       "contractCorrection": null
     },
     "PUT /api/v1/t2i/templates/active": {
@@ -31978,7 +32252,7 @@
       "batch": "4D",
       "repository": null,
       "native": [
-        "lib/mobile_ui/management/live_management_page.dart:519"
+        "lib/mobile_ui/management/live_management_page.dart:522"
       ],
       "limitations": null,
       "verification": {
@@ -34582,9 +34856,9 @@
     "specPaths": 250,
     "specOperations": 335,
     "sdkOperations": 335,
-    "nativeSpecOperations": 103,
-    "repositoryOperations": 69,
-    "uiRecordedOperations": 108,
+    "nativeSpecOperations": 165,
+    "repositoryOperations": 144,
+    "uiRecordedOperations": 178,
     "verifiedSpecOperations": 0,
     "legacyRoutes": 223,
     "otherRoutes": 4,

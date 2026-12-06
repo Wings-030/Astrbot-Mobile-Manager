@@ -105,6 +105,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
   bool _changing = false;
   bool _showWebUi = false;
   bool _webUiOpened = false;
+  ({int revision, String fragment})? _webUiEntry;
 
   @override
   void initState() {
@@ -302,6 +303,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
     setState(() {
       _showWebUi = false;
       _webUiOpened = false;
+      _webUiEntry = null;
     });
     return _connection.disconnect();
   }
@@ -325,6 +327,19 @@ class _ManagerHomeState extends State<_ManagerHome> {
     setState(() {
       _showWebUi = show;
       if (show) _webUiOpened = true;
+    });
+  }
+
+  void _openPluginView(String plugin, String view) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _webUiEntry = (
+        revision: (_webUiEntry?.revision ?? 0) + 1,
+        fragment:
+            '/plugin-view/${Uri.encodeComponent(plugin)}/${Uri.encodeComponent(view)}',
+      );
+      _showWebUi = true;
+      _webUiOpened = true;
     });
   }
 
@@ -370,6 +385,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   widget.onTheme(ThemeMode.values.byName(theme.name)),
               onOpenServer: _settings,
               onOpenWebUi: () => _switchToWebUi(true),
+              onOpenPluginView: _openPluginView,
               onOpenConnection: _openConnection,
             ),
           ),
@@ -441,6 +457,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   origin: origin,
                   online: connected,
                   refresh: _refresh,
+                  entry: _webUiEntry,
                 ),
               ),
             ),

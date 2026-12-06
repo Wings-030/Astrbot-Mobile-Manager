@@ -28,6 +28,7 @@ dependencies:
   drift: 2.35.3
   path_provider: 2.1.6
   pointycastle: ^4.0.0
+  qr: ^4.0.1
   record: ^7.2.0
 
 dev_dependencies:

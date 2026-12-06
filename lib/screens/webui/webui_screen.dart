@@ -15,11 +15,13 @@ class WebUiScreen extends StatefulWidget {
     required this.origin,
     required this.online,
     required this.refresh,
+    this.entry,
   });
 
   final Uri origin;
   final bool online;
   final ValueNotifier<int> refresh;
+  final ({int revision, String fragment})? entry;
 
   static Future<void> clearWebsiteData() async {
     final browser = WebViewController();
@@ -36,6 +38,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
   late final WebViewController _browser;
   AndroidDownloads? _downloads;
   Uri? _lastPage;
+  int? _openedEntryRevision;
   bool _ready = false;
   bool _failed = false;
   bool _loading = true;
@@ -134,7 +137,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
       }
       if (!mounted) return;
       _ready = true;
-      if (widget.online) await _browser.loadRequest(widget.origin);
+      if (widget.online) await _loadEntry();
     } catch (_) {
       _showPageFailure();
     }
@@ -171,8 +174,30 @@ class _WebUiScreenState extends State<WebUiScreen> {
   @override
   void didUpdateWidget(WebUiScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.online && !oldWidget.online && (_failed || _lastPage == null)) {
+    if (widget.online &&
+        _ready &&
+        widget.entry?.revision != _openedEntryRevision) {
+      unawaited(_loadEntry());
+    } else if (widget.online &&
+        !oldWidget.online &&
+        (_failed || _lastPage == null)) {
       _refresh();
+    }
+  }
+
+  Future<void> _loadEntry() async {
+    final entry = widget.entry;
+    final previous = _openedEntryRevision;
+    _openedEntryRevision = entry?.revision;
+    final url = entry == null
+        ? widget.origin
+        : widget.origin.replace(fragment: entry.fragment);
+    try {
+      await _browser.loadRequest(url);
+    } on PlatformException {
+      if (_openedEntryRevision == entry?.revision)
+        _openedEntryRevision = previous;
+      _showPageFailure();
     }
   }
 
@@ -191,6 +216,10 @@ class _WebUiScreenState extends State<WebUiScreen> {
 
   Future<void> _reload() async {
     try {
+      if (widget.entry?.revision != _openedEntryRevision) {
+        await _loadEntry();
+        return;
+      }
       final page = await _browser.currentUrl();
       final url = Uri.tryParse(page ?? '');
       if (!mounted || !widget.online) return;

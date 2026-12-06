@@ -17,6 +17,7 @@ class LiveDashboard extends StatefulWidget {
     required this.onThemeSelected,
     required this.onOpenServer,
     required this.onOpenWebUi,
+    required this.onOpenPluginView,
     required this.onOpenConnection,
   });
 
@@ -25,6 +26,7 @@ class LiveDashboard extends StatefulWidget {
   final ValueChanged<PreviewTheme> onThemeSelected;
   final VoidCallback onOpenServer;
   final VoidCallback onOpenWebUi;
+  final void Function(String plugin, String view) onOpenPluginView;
   final VoidCallback onOpenConnection;
 
   @override
@@ -53,6 +55,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
           builder: (_) => LiveOverviewPage(
             session: _session,
             onOpenWebUi: widget.onOpenWebUi,
+            onOpenPluginView: widget.onOpenPluginView,
             onOpenConnection: widget.onOpenConnection,
           ),
         ),
@@ -70,6 +73,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
           builder: (_) => LiveManagementPage(
             session: _session,
             onOpenWebUi: widget.onOpenWebUi,
+            onOpenPluginView: widget.onOpenPluginView,
           ),
         ),
         (

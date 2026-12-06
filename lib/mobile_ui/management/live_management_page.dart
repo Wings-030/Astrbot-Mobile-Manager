@@ -12,19 +12,16 @@ import '../overview/activity_metric.dart';
 import '../overview/live_activity_trend_page.dart';
 import '../overview/live_log_page.dart';
 import '../overview/overview_page.dart';
+import 'live_core_management_page.dart';
+import 'live_plugin_management_page.dart';
 import 'service_list_page.dart';
 
 enum LiveResource {
-  platforms('消息平台', AstrBotOperation.listBots, field: 'bots', flag: 'enable'),
-  providers(
-    '模型提供商',
-    AstrBotOperation.listProviders,
-    field: 'providers',
-    flag: 'enable',
-  ),
-  plugins('已安装插件', AstrBotOperation.listPlugins, id: 'name', flag: 'activated'),
-  profiles('配置文件', AstrBotOperation.listConfigProfiles, field: 'info_list'),
-  routes('会话映射', AstrBotOperation.listConfigRoutes, field: 'routing'),
+  platforms('消息平台', null),
+  providers('模型提供商', null),
+  plugins('已安装插件', null),
+  profiles('配置档案', null),
+  routes('会话路由', null),
   personas('人格', AstrBotOperation.listPersonas, id: 'persona_id'),
   agents('子代理', AstrBotOperation.listAgentConfigs, id: 'id'),
   knowledge(
@@ -35,16 +32,10 @@ enum LiveResource {
   ),
   jobs('计划任务', AstrBotOperation.listCronJobs, id: 'job_id', flag: 'enabled'),
   templates('文转图', AstrBotOperation.listT2iTemplates, id: 'name'),
-  market('插件市场', AstrBotOperation.listPluginMarket),
-  views('插件视图', AstrBotOperation.listPlugins, id: 'name'),
-  commands(
-    '命令',
-    AstrBotOperation.listCommands,
-    field: 'items',
-    id: 'handler_full_name',
-    flag: 'enabled',
-  ),
-  tools('工具', AstrBotOperation.listTools, id: 'name', flag: 'active'),
+  market('插件市场', null),
+  views('插件页面', null),
+  commands('命令', null),
+  tools('工具', null),
   mcp('MCP', AstrBotOperation.listMcpServers, id: 'name', flag: 'active'),
   skills(
     'Skills',
@@ -64,7 +55,7 @@ enum LiveResource {
     this.flag,
   });
   final String title;
-  final AstrBotOperation operation;
+  final AstrBotOperation? operation;
   final String? field;
   final String id;
   final String? flag;
@@ -79,22 +70,75 @@ enum LiveResource {
 Future<void> openLiveResource(
   BuildContext context,
   DashboardSession session,
-  LiveResource resource,
-) => pushPreviewPage(
-  context,
-  title: resource.title,
-  builder: (_) => LiveResourcePage(session: session, resource: resource),
-);
+  LiveResource resource, {
+  void Function(String plugin, String view)? onOpenPluginView,
+}) => switch (resource) {
+  LiveResource.platforms => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.bots,
+  ),
+  LiveResource.providers => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.providers,
+  ),
+  LiveResource.profiles => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.profiles,
+  ),
+  LiveResource.routes => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.routes,
+  ),
+  LiveResource.commands => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.commands,
+  ),
+  LiveResource.tools => openCoreAdministration(
+    context,
+    session,
+    CoreAdmin.tools,
+  ),
+  LiveResource.plugins => openPluginAdministration(
+    context,
+    session,
+    PluginAdmin.installed,
+    openPluginView: onOpenPluginView,
+  ),
+  LiveResource.market => openPluginAdministration(
+    context,
+    session,
+    PluginAdmin.market,
+    openPluginView: onOpenPluginView,
+  ),
+  LiveResource.views => openPluginAdministration(
+    context,
+    session,
+    PluginAdmin.pages,
+    openPluginView: onOpenPluginView,
+  ),
+  _ => pushPreviewPage(
+    context,
+    title: resource.title,
+    builder: (_) => LiveResourcePage(session: session, resource: resource),
+  ),
+};
 
 class LiveManagementPage extends StatelessWidget {
   const LiveManagementPage({
     super.key,
     required this.session,
     required this.onOpenWebUi,
+    this.onOpenPluginView,
   });
 
   final DashboardSession session;
   final VoidCallback onOpenWebUi;
+  final void Function(String plugin, String view)? onOpenPluginView;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -105,7 +149,12 @@ class LiveManagementPage extends StatelessWidget {
       }
       PreviewRow row(LiveResource resource) => PreviewRow(
         label: resource.title,
-        onTap: () => openLiveResource(context, session, resource),
+        onTap: () => openLiveResource(
+          context,
+          session,
+          resource,
+          onOpenPluginView: onOpenPluginView,
+        ),
       );
       return PreviewPage(
         title: '管理',
@@ -122,6 +171,7 @@ class LiveManagementPage extends StatelessWidget {
                     context,
                     session,
                     LiveResource.service(category),
+                    onOpenPluginView: onOpenPluginView,
                   ),
                 ),
             ],
@@ -129,6 +179,11 @@ class LiveManagementPage extends StatelessWidget {
           PreviewSection(
             title: '配置与任务',
             rows: [
+              PreviewRow(
+                label: '系统配置',
+                onTap: () =>
+                    openCoreAdministration(context, session, CoreAdmin.system),
+              ),
               row(LiveResource.profiles),
               row(LiveResource.routes),
               row(LiveResource.personas),
@@ -221,43 +276,15 @@ class _LiveResourcePageState extends State<LiveResourcePage> {
 
   Future<List<_LiveItem>> _fetch() async {
     final resource = widget.resource;
-    final data = await widget.session.api.sdk.json(resource.operation);
+    final operation = resource.operation;
+    if (operation == null) throw StateError('Missing resource operation');
+    final data = await widget.session.api.sdk.json(operation);
     Object? records = resource.field == null
         ? data
         : dashboardObject(data)[resource.field];
-    if (resource == LiveResource.routes) {
-      records = [
-        for (final entry in dashboardObject(records).entries)
-          {'id': entry.key, 'name': entry.key, 'description': entry.value},
-      ];
-    }
-    if (resource == LiveResource.views) {
-      records = [
-        for (final plugin in dashboardRecords(data))
-          if (plugin['views'] case final List views)
-            for (final view in views)
-              if (view is Map<String, dynamic>)
-                {
-                  'name': view['name'],
-                  'display_name': view['display_name'] ?? view['title'],
-                  'description': plugin['display_name'] ?? plugin['name'],
-                },
-      ];
-    }
     if (records is Map<String, dynamic>) {
-      final items =
-          records['items'] ??
-          records['entries'] ??
-          records['plugins'] ??
-          records['views'];
+      final items = records['items'] ?? records['entries'];
       if (items is List) records = items;
-    }
-    if (resource == LiveResource.market && records is Map<String, dynamic>) {
-      records = [
-        for (final entry in records.entries)
-          if (entry.value case final Map<String, dynamic> plugin)
-            {'name': entry.key, ...plugin},
-      ];
     }
     if (records is! List) {
       throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
@@ -400,29 +427,12 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
   Future<void> _toggle(String id, bool enabled) async {
     final applied = await _perform(
       (sdk) => switch (widget.resource) {
-        LiveResource.platforms => sdk.setBotEnabledById(
-          body: SetBotEnabledByIdBody(botId: id, enabled: enabled),
-        ),
-        LiveResource.providers => sdk.setProviderEnabledById(
-          body: SetProviderEnabledByIdBody(providerId: id, enabled: enabled),
-        ),
-        LiveResource.plugins => sdk.setPluginEnabledById(
-          body: SetPluginEnabledByIdBody(pluginId: id, enabled: enabled),
-        ),
         LiveResource.mcp => sdk.setMcpServerEnabledByName(
           body: SetMcpServerEnabledByNameBody(serverName: id, enabled: enabled),
         ),
         LiveResource.jobs => sdk.updateCronJob(
           jobId: id,
           body: CronJobPatchRequest(enabled: enabled),
-        ),
-        LiveResource.commands => sdk.updateCommand(
-          commandId: id,
-          body: CommandPatchRequest(enabled: enabled),
-        ),
-        LiveResource.tools => sdk.setToolEnabled(
-          toolId: id,
-          body: SetToolEnabledBody(enabled: enabled),
         ),
         LiveResource.skills => sdk.updateSkillByName(
           body: UpdateSkillByNameBody(skillName: id, active: enabled),
@@ -439,15 +449,10 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
     final name = await chatText(context, '重命名', initial: _title);
     if (name == null || !mounted) return;
     final success = await _perform(
-      (sdk) => widget.resource == LiveResource.backups
-          ? sdk.renameBackup(
-              filename: id,
-              body: BackupRenameRequest(newName: name),
-            )
-          : sdk.renameConfigProfile(
-              configId: id,
-              body: RenameRequest(name: name),
-            ),
+      (sdk) => sdk.renameBackup(
+        filename: id,
+        body: BackupRenameRequest(newName: name),
+      ),
     );
     if (success && mounted) setState(() => _title = name);
   }
@@ -498,9 +503,7 @@ class _LiveResourceDetailState extends State<_LiveResourceDetail> {
                       : null,
                 ),
               ),
-            if (id != null &&
-                (widget.resource == LiveResource.profiles ||
-                    widget.resource == LiveResource.backups))
+            if (id != null && widget.resource == LiveResource.backups)
               PreviewRow(
                 label: '重命名',
                 onTap: online ? () => _rename(id) : null,

@@ -20,11 +20,13 @@ class LiveOverviewPage extends StatefulWidget {
     super.key,
     required this.session,
     required this.onOpenWebUi,
+    this.onOpenPluginView,
     required this.onOpenConnection,
   });
 
   final DashboardSession session;
   final VoidCallback onOpenWebUi;
+  final void Function(String plugin, String view)? onOpenPluginView;
   final VoidCallback onOpenConnection;
 
   @override
@@ -128,6 +130,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
                 context,
                 _session,
                 LiveResource.service(category),
+                onOpenPluginView: widget.onOpenPluginView,
               )
             : null,
         extraSections: [

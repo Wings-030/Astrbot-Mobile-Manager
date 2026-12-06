@@ -9,6 +9,7 @@ import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import '../management/live_management_page.dart';
+import '../management/live_core_management_page.dart';
 import '../overview/live_log_page.dart';
 import 'material_preview_page.dart';
 
@@ -209,6 +210,21 @@ class _RuntimePageState extends State<_RuntimePage> {
   Widget build(BuildContext context) => PreviewPage(
     title: '系统设置',
     sections: [
+      PreviewSection(
+        rows: [
+          PreviewRow(
+            label: '管理系统配置',
+            onTap: () async {
+              await openCoreAdministration(
+                context,
+                widget.session,
+                CoreAdmin.system,
+              );
+              if (mounted) _reload();
+            },
+          ),
+        ],
+      ),
       DashboardData(
         future: _settings,
         onRetry: _reload,
