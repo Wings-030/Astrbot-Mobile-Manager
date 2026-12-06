@@ -497,6 +497,7 @@ class _TestConnection extends ConnectionController {
           instanceId: profile!.instanceId,
           address: uri!,
           generation: _generation,
+          certificateFingerprint: null,
         )
       : null;
 

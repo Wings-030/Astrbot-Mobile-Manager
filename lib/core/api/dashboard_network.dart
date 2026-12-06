@@ -11,6 +11,7 @@ import 'package:dio/io.dart';
 
 import '../../services/connection_controller.dart';
 import 'dashboard_protocol.dart';
+import 'direct_connection.dart';
 
 typedef DashboardAuthorization = ({
   String token,
@@ -402,10 +403,9 @@ class DashboardNetwork {
   static Uri _requestUri(Uri origin, String path, Map<String, Object?> query) {
     final relative = Uri.tryParse(path);
     final resolved = relative == null ? null : origin.resolveUri(relative);
-    if (origin.scheme != 'http' ||
-        origin.host != '127.0.0.1' ||
-        !origin.hasPort ||
-        origin.userInfo.isNotEmpty ||
+    if (!const {'http', 'https'}.contains(origin.scheme) ||
+        origin.host.isEmpty ||
+        origin.authority.contains('@') ||
         relative == null ||
         relative.hasAuthority ||
         relative.hasScheme ||
@@ -417,6 +417,7 @@ class DashboardNetwork {
             .any(
               (part) => part == '.' || part == '..' || part.contains('\\'),
             ) ||
+        resolved?.origin != origin.origin ||
         resolved?.path != relative.path) {
       throw const AstrBotApiException(AstrBotApiProblem.unsupported);
     }
@@ -515,7 +516,10 @@ class DashboardNetwork {
     final url = _requestUri(channel.address, path, {
       if (tokenInQuery) 'token': credentials.dashboard!.token,
     });
-    final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    final client = dashboardHttpClient(
+      channel.address,
+      certificateFingerprint: channel.certificateFingerprint,
+    );
     client.connectionTimeout = _timeout;
     Socket? upgraded;
     void close() {
@@ -667,7 +671,7 @@ class _ChannelPool {
   final _waiting = Queue<Completer<void>>();
   int _activeReads = 0;
   bool _closed = false;
-  final dio =
+  late final dio =
       Dio(
           BaseOptions(
             connectTimeout: DashboardNetwork._timeout,
@@ -678,7 +682,10 @@ class _ChannelPool {
           ),
         )
         ..httpClientAdapter = IOHttpClientAdapter(
-          createHttpClient: () => HttpClient()..findProxy = (_) => 'DIRECT',
+          createHttpClient: () => dashboardHttpClient(
+            channel.address,
+            certificateFingerprint: channel.certificateFingerprint,
+          ),
         );
 
   Future<Object?> read(String? key, Future<Object?> Function() request) {

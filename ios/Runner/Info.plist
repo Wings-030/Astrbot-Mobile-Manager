@@ -27,11 +27,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connect to your configured SSH server when it is on the local network.</string>
+	<string>Connect to your configured AstrBot or SSH server on the local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Use the microphone when you start speaking in a live AstrBot conversation.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
 			<key>127.0.0.1</key>

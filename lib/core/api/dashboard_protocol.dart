@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 enum AstrBotApiProblem {
-  unavailable('无法访问 AstrBot，请检查 SSH 和面板连接后重试。'),
+  unavailable('无法访问 AstrBot，请检查服务器连接后重试。'),
   unsupported('服务器未提供所需的 AstrBot v1 接口，请核对服务端版本。'),
   versionUnsupported('当前 AstrBot 版本不支持此功能，请更新服务端。'),
   notFound('服务器找不到请求的资源。'),

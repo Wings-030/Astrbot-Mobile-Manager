@@ -103,7 +103,7 @@ class DashboardAuth extends ChangeNotifier {
     },
   );
 
-  Future<void> restore({String? sshEndpoint}) async {
+  Future<void> restore({String? sshEndpoint, String? directTrust}) async {
     if (_disposed ||
         _reading ||
         _signingIn ||
@@ -119,8 +119,10 @@ class DashboardAuth extends ChangeNotifier {
       final saved = await store.readDashboardCredential(instanceId);
       if (!_current(operation)) return;
       _credential = saved;
-      if (saved != null && sshEndpoint != null) {
-        final pin = await store.readPin(sshEndpoint);
+      if (saved != null) {
+        final pin = sshEndpoint == null
+            ? directTrust
+            : await store.readPin(sshEndpoint);
         if (_current(operation) && identical(_credential, saved)) {
           _trustedLocalCredential = pin == saved.hostPin;
         }
@@ -427,11 +429,11 @@ class DashboardAuth extends ChangeNotifier {
     }
   }
 
-  Future<void> retryStorage({String? sshEndpoint}) async {
+  Future<void> retryStorage({String? sshEndpoint, String? directTrust}) async {
     if (_deletionPending) {
       await _discard(null);
     } else {
-      await restore(sshEndpoint: sshEndpoint);
+      await restore(sshEndpoint: sshEndpoint, directTrust: directTrust);
     }
   }
 

@@ -23,8 +23,10 @@ class DashboardSession extends ChangeNotifier {
     this.connection,
     DashboardNetwork network,
     this.profile,
-    this._database,
-  ) : _auth = DashboardAuth(connection.store, network, profile.instanceId) {
+    this._database, {
+    ChatDrafts? drafts,
+  }) : _drafts = drafts ?? ChatDrafts(),
+       _auth = DashboardAuth(connection.store, network, profile.instanceId) {
     _api = AstrBotApi(network, _auth);
     _chatCache = ChatPrivateCache(_database, connection.store);
     chat = LiveChatRepository(() => api.verifiedSdk, _chatCache);
@@ -35,7 +37,12 @@ class DashboardSession extends ChangeNotifier {
     _overview.addListener(notifyListeners);
     _auth.addListener(_changed);
     connection.addListener(_changed);
-    unawaited(_auth.restore(sshEndpoint: profile.sshEndpoint));
+    unawaited(
+      _auth.restore(
+        sshEndpoint: profile.usesSsh ? profile.sshPinKey : null,
+        directTrust: profile.directTrust,
+      ),
+    );
   }
 
   final ConnectionController connection;
@@ -49,7 +56,7 @@ class DashboardSession extends ChangeNotifier {
   late final ChatRecordsRepository chatRecords;
   late final ChatFilesRepository chatFiles;
   late final ChatCommunicationRepository chatCommunication;
-  final _drafts = ChatDrafts();
+  final ChatDrafts _drafts;
   AccountScope? _scope;
   int _scopeGeneration = 0;
   bool _wasAuthenticated = false;
@@ -86,7 +93,7 @@ class DashboardSession extends ChangeNotifier {
   }
 
   bool get online => !_disposed && _foregroundReady && _channel != null;
-  bool get authenticated => connection.hostKey == null && _auth.authenticated;
+  bool get authenticated => !connection.trustBlocked && _auth.authenticated;
   ConnectionChannel? get verifiedChannel =>
       online && authenticated && _auth.verifiedOnChannel ? _channel : null;
   int? get refreshLease => _syncChannel == null ? null : _syncGeneration;
@@ -130,15 +137,19 @@ class DashboardSession extends ChangeNotifier {
   }
 
   void _changed() {
-    final identity = connection.hostKey == null ? _auth.cacheIdentity : null;
+    final identity = connection.trustBlocked ? null : _auth.cacheIdentity;
     final scope = identity == null
         ? null
         : accountScope(profile.instanceId, identity.username, identity.hostPin);
     if (_scope != scope || (_wasAuthenticated && !authenticated)) {
       _scopeGeneration++;
-      _drafts.clear();
       chat.clearPending();
       _selectedTab = 0;
+    }
+    if (scope != null) {
+      _drafts.bindAccount(scope.accountId);
+    } else if (!_auth.restoring) {
+      _drafts.clear();
     }
     _scope = scope;
     final channel = verifiedChannel;
@@ -190,6 +201,7 @@ class DashboardSession extends ChangeNotifier {
   Future<void> _clearSession() async {
     // Auth invalidation is synchronous, so an in-flight read loses its lease
     // before cache removal starts. Try both stores even if either fails.
+    _drafts.clear();
     final credentials = _auth.signOut();
     await Future.wait([credentials, _clearCache()]);
   }
@@ -227,12 +239,14 @@ class DashboardSession extends ChangeNotifier {
 
   Future<void> retryRestore() => _auth.hasSavedSession
       ? revalidate()
-      : _auth.retryStorage(sshEndpoint: profile.sshEndpoint);
+      : _auth.retryStorage(
+          sshEndpoint: profile.usesSsh ? profile.sshPinKey : null,
+          directTrust: profile.directTrust,
+        );
 
   @override
   void dispose() {
     _disposed = true;
-    _drafts.clear();
     chat.clearPending();
     _chatCache.bind(null, null);
     connection.removeListener(_changed);

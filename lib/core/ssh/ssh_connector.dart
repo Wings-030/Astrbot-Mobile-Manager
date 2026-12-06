@@ -37,7 +37,7 @@ class SshConnector {
     final endpoint = profile.sshEndpoint;
     final String? savedPin;
     try {
-      savedPin = await store.readPin(endpoint);
+      savedPin = await store.readPin(profile.sshPinKey);
     } catch (_) {
       throw const ConnectionFailure(ConnectionProblem.storage);
     }
@@ -91,7 +91,7 @@ class SshConnector {
             return false;
           }
           try {
-            await store.writePin(endpoint, received.pin);
+            await store.writePin(profile.sshPinKey, received.pin);
             verifiedPin = received.pin;
             return true;
           } catch (_) {

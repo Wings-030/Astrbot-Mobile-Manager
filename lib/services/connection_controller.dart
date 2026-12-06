@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/api/direct_connection.dart';
 import '../core/ssh/ssh_connector.dart';
 import '../core/storage/connection_store.dart';
 import '../core/tunnel/local_tunnel.dart';
@@ -12,7 +13,12 @@ import '../models/connection_profile.dart';
 
 enum ConnectionPhase { idle, connecting, connected, retrying, error }
 
-typedef ConnectionChannel = ({String instanceId, Uri address, int generation});
+typedef ConnectionChannel = ({
+  String instanceId,
+  Uri address,
+  int generation,
+  String? certificateFingerprint,
+});
 
 class ConnectionController extends ChangeNotifier {
   ConnectionController(this.store, this.connector);
@@ -28,13 +34,19 @@ class ConnectionController extends ChangeNotifier {
   bool get connectionRequested => _requested;
   bool get foreground => _foreground;
   int get connectionIntent => _intent;
-  String? get verifiedHostPin =>
-      phase == ConnectionPhase.connected ? _session?.hostPin : null;
+  bool get trustBlocked =>
+      hostKey != null ||
+      problem == ConnectionProblem.certificateChanged ||
+      problem == ConnectionProblem.certificateRejected;
+  String? get verifiedHostPin => phase == ConnectionPhase.connected
+      ? _session?.hostPin ?? profile?.directTrust
+      : null;
   ConnectionChannel? get channel => switch ((phase, profile, uri)) {
     (ConnectionPhase.connected, final profile?, final address?) => (
       instanceId: profile.instanceId,
       address: address,
       generation: _generation,
+      certificateFingerprint: profile.certificateFingerprint,
     ),
     _ => null,
   };
@@ -46,34 +58,51 @@ class ConnectionController extends ChangeNotifier {
   int _generation = 0;
   int _retries = 0;
   Future<void>? _checking;
+  Future<void>? _attempt;
+  Future<void>? _closing;
   Timer? _retry;
   Timer? _heartbeat;
   Completer<bool>? _trust;
   LocalTunnel? _tunnel;
   SshSession? _session;
+  DirectConnection? _direct;
   VoidCallback? _cancelSshAttempt;
 
-  Future<void> start(ConnectionProfile newProfile) async {
+  Future<void> start(
+    ConnectionProfile newProfile, {
+    bool connect = true,
+  }) async {
     if (_disposed) return;
     _intent++;
     profile = newProfile;
-    _requested = true;
+    _requested = connect;
     final closing = _resetChannel();
     final generation = _generation;
     await closing;
-    if (_current(generation)) await _connect();
+    if (connect && _current(generation)) await _connect();
   }
 
   Future<void> retry() async {
+    final intent = _intent;
+    await _closing;
+    if (_disposed || intent != _intent) return;
     _retry?.cancel();
     _retries = 0;
     _requested = true;
     await _connect();
   }
 
-  Future<void> _connect() async {
+  Future<void> _connect() {
+    if (_closing != null || _disposed) return Future<void>.value();
+    return _attempt ??= Future<void>.microtask(_establish).whenComplete(() {
+      _attempt = null;
+    });
+  }
+
+  Future<void> _establish() async {
     final selected = profile;
-    if (!_foreground ||
+    if (_closing != null ||
+        !_foreground ||
         !_requested ||
         selected == null ||
         phase == ConnectionPhase.connecting ||
@@ -89,7 +118,13 @@ class ConnectionController extends ChangeNotifier {
     SshSession? opened;
     LocalTunnel? created;
     try {
-      final credentials = await _loadCredentials();
+      if (!selected.usesSsh) {
+        final direct = _direct = DirectConnection(selected);
+        await direct.check();
+        if (_current(generation)) _connected(direct.address);
+        return;
+      }
+      final credentials = await _loadCredentials(selected);
       if (!_current(generation)) return;
       final session = opened = await connector.connect(
         selected,
@@ -135,13 +170,11 @@ class ConnectionController extends ChangeNotifier {
         // An active tunnel still works if the next launch cannot reuse its origin.
       }
       if (!_current(generation)) return;
-      _retries = 0;
-      uri = tunnel.uri;
-      phase = ConnectionPhase.connected;
-      _startHeartbeat();
-      _notify();
+      _connected(tunnel.uri);
     } on ConnectionFailure catch (error) {
       if (_current(generation)) _failed(error.problem);
+    } on FormatException {
+      if (_current(generation)) _failed(ConnectionProblem.invalidDashboard);
     } catch (_) {
       if (_current(generation)) _failed(ConnectionProblem.storage);
     } finally {
@@ -152,9 +185,17 @@ class ConnectionController extends ChangeNotifier {
     }
   }
 
-  Future<SshCredentials> _loadCredentials() async {
+  void _connected(Uri address) {
+    _retries = 0;
+    uri = address;
+    phase = ConnectionPhase.connected;
+    _startHeartbeat();
+    _notify();
+  }
+
+  Future<SshCredentials> _loadCredentials(ConnectionProfile selected) async {
     try {
-      final credentials = await store.readCredentials();
+      final credentials = await store.readCredentials(selected.instanceId);
       if (credentials != null) return credentials;
     } catch (_) {
       throw const ConnectionFailure(ConnectionProblem.storage);
@@ -196,6 +237,8 @@ class ConnectionController extends ChangeNotifier {
       _heartbeat = null;
       return;
     }
+    await _closing;
+    if (_disposed || !_foreground) return;
     if (_requested &&
         (phase == ConnectionPhase.retrying || phase == ConnectionPhase.idle)) {
       await _connect();
@@ -214,20 +257,25 @@ class ConnectionController extends ChangeNotifier {
   }
 
   Future<void> _check() {
-    final session = _session;
-    if (!_foreground || session == null || phase != ConnectionPhase.connected) {
+    if (!_foreground || phase != ConnectionPhase.connected) {
       return Future.value();
     }
-    return _checking ??= _ping(session);
+    return _checking ??= _ping(_generation);
   }
 
-  Future<void> _ping(SshSession session) async {
+  Future<void> _ping(int generation) async {
     try {
-      await session.ping().timeout(const Duration(seconds: 5));
+      if (_direct case final direct?) {
+        await direct.check();
+      } else {
+        await _session?.ping().timeout(const Duration(seconds: 5));
+      }
+    } on ConnectionFailure catch (error) {
+      if (_current(generation)) _failed(error.problem);
     } catch (_) {
-      _lost(session);
+      if (_current(generation)) _failed(ConnectionProblem.lost);
     } finally {
-      if (identical(_session, session)) _checking = null;
+      if (_current(generation)) _checking = null;
     }
   }
 
@@ -245,9 +293,11 @@ class ConnectionController extends ChangeNotifier {
 
   void _failed(ConnectionProblem failure) {
     _stopAttempt();
+    if (profile?.usesSsh == false) uri = null;
     problem = failure;
     final transient = switch (failure) {
       ConnectionProblem.unreachable ||
+      ConnectionProblem.directUnreachable ||
       ConnectionProblem.lost ||
       ConnectionProblem.localListener ||
       ConnectionProblem.dashboardUnavailable => true,
@@ -281,20 +331,25 @@ class ConnectionController extends ChangeNotifier {
     final cancel = _cancelSshAttempt;
     _cancelSshAttempt = null;
     cancel?.call();
+    _direct?.close();
+    _direct = null;
     _tunnel?.detach();
     final session = _session;
     _session = null;
     session?.close();
   }
 
-  Future<void> disconnect() {
+  Future<void> disconnect({bool clearSelection = false}) {
     _intent++;
     _requested = false;
+    if (clearSelection) profile = null;
     return _resetChannel();
   }
 
-  Future<void> _resetChannel() async {
+  Future<void> _resetChannel() {
     _retries = 0;
+    final attempt = _attempt;
+    final previous = _closing;
     _stopAttempt();
     final tunnel = _tunnel;
     _tunnel = null;
@@ -303,8 +358,16 @@ class ConnectionController extends ChangeNotifier {
     uri = null;
     hostKey = null;
     problem = null;
+    final closing = Future.wait<void>([
+      if (previous != null) previous,
+      if (attempt != null) attempt,
+      if (tunnel != null) tunnel.close(),
+    ]).then<void>((_) {});
+    _closing = closing;
     _notify();
-    await tunnel?.close();
+    return closing.whenComplete(() {
+      if (identical(_closing, closing)) _closing = null;
+    });
   }
 
   void _notify() {

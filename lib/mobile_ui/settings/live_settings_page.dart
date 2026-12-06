@@ -87,8 +87,9 @@ class LiveSettingsPage extends StatelessWidget {
             title: '服务器与账号',
             rows: [
               PreviewRow(
-                label: '服务器连接',
-                value: session.online ? 'SSH 已连接' : '连接中断',
+                label: '服务器',
+                detail: session.profile.displayName,
+                value: session.online ? '已连接' : '连接中断',
                 onTap: onOpenServer,
               ),
               PreviewRow(
@@ -100,7 +101,12 @@ class LiveSettingsPage extends StatelessWidget {
               ),
               PreviewRow(
                 label: '打开 WebUI',
-                onTap: session.online ? onOpenWebUi : null,
+                detail: session.profile.canOpenWebUi
+                    ? (session.profile.usesSsh ? null : '在系统浏览器中打开')
+                    : '此配置用于原生面板',
+                onTap: session.online && session.profile.canOpenWebUi
+                    ? onOpenWebUi
+                    : null,
               ),
             ],
           ),

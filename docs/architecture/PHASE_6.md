@@ -17,6 +17,14 @@
 
 ## 交接
 
-可保存和切换多个配置，任一时刻只有一个活动实例。各连接方式进入同一业务层，连接配置和错误反馈使用统一界面。记录旧配置迁移和切换行为，以及证书、ATS、Android 明文与双端设备上的待验收能力。
+首次连接、服务器列表和详情、编辑、连接状态及 SSH 指纹确认共用现有 Cupertino 组件。原单服务器配置会自动迁移，沿用实例 ID、SSH 凭据、主机指纹、原生面板会话、缓存和首选回环端口。切换先停止旧通道、请求、流和同步，再读取目标实例的会话和缓存。未发送的聊天草稿按实例和账号保留在本次 App 进程中。
+
+新配置使用独立实例 ID。修改名称或 SSH 登录凭据沿用原实例。变更远端目标、连接方式或证书信任策略时，确认后建立新身份。删除或替换实例会清理对应的凭据、指纹、缓存和草稿。清理遇到本机存储错误时会保留待清理记录，并在下次启动或回到前台时重试。
+
+HTTPS 默认校验证书链和主机名。可为单个配置填写经可信渠道核对的叶证书 SHA-256 指纹作为显式信任依据。HTTP 直连仅接受用户确认过的私有 IP，包括 IPv4 私有网段、CGNAT 网段及 IPv6 ULA。直连使用根地址，通过无认证的面板初始化状态接口确认入口。原生 HTTP、SSE 与 WebSocket 共用实例的网络策略，认证请求不跟随重定向。
+
+SSH WebUI 继续使用回环隧道。切换离开 SSH 实例或删除活动 SSH 实例会清除应用内 WebView 的站点数据。使用系统受信任证书的 HTTPS 通过外部浏览器打开 WebUI，浏览器独立管理登入状态。指纹信任的 HTTPS 和受控 HTTP 用于原生面板。
+
+待人工验收包括旧版覆盖安装、跨实例切换及数据隔离、Android 和 iOS 局域网权限与明文访问、自签名证书与证书更换、SSE 和 WebSocket 重连、WebUI 来源与插件入口。iOS 声明局域网用途及本地网络 ATS 设置，Android WebView 明文策略保留回环限制。Dart 原生受控 HTTP 的设备兼容性须实际确认。相关平台参考见 [Flutter 网络策略](https://docs.flutter.dev/release/breaking-changes/network-policy-ios-android)、[Apple 本地网络 ATS 设置](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking)。
 
 汇报实际改动、关联 Issue、已核对及待人工验收的内容。新对话只执行维护者指定的 Phase 或批次。

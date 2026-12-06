@@ -1,5 +1,5 @@
 name: astrbot_mobile_manager
-description: An independent mobile client for AstrBot over SSH.
+description: An independent mobile client for AstrBot over SSH or a direct connection.
 publish_to: none
 version: 0.2.0+2
 license: AGPL-3.0-or-later

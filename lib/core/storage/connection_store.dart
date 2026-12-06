@@ -8,6 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/connection_profile.dart';
 
+typedef SavedServers = ({
+  List<ConnectionProfile> profiles,
+  ConnectionProfile? active,
+});
+
 class DashboardCredential {
   const DashboardCredential({
     required this.username,
@@ -120,66 +125,178 @@ class ConnectionStore {
     return current() ? bytes : null;
   });
 
-  Future<ConnectionProfile?> readProfile() async {
-    final raw = await preferences.getString(profileKey);
-    if (raw == null) return null;
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    return ConnectionProfile.fromJson(data['profile'] as Map<String, dynamic>);
+  static const catalogKey = 'connection.servers';
+  Future<void> _catalogStorage = Future<void>.value();
+
+  Future<T> _withCatalog<T>(Future<T> Function() action) {
+    final operation = _catalogStorage.then((_) => action());
+    _catalogStorage = operation.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return operation;
   }
 
-  Future<SshCredentials?> readCredentials() async {
-    final raw = await preferences.getString(profileKey);
-    if (raw == null) return null;
-    final ref =
-        (jsonDecode(raw) as Map<String, dynamic>)['credentialsRef'] as String;
-    final secret = await secureStorage.read(key: '$_credentialsPrefix$ref');
-    if (secret == null) return null;
-    final data = jsonDecode(secret) as Map<String, dynamic>;
-    return SshCredentials(
-      data['secret'] as String,
-      passphrase: data['passphrase'] as String?,
-    );
+  Future<_ServerCatalog> _readCatalog() async {
+    final raw = await preferences.getString(catalogKey);
+    if (raw != null) return _ServerCatalog.fromJson(jsonDecode(raw));
+
+    final legacy = await preferences.getString(profileKey);
+    if (legacy == null) return _ServerCatalog();
+    final data = jsonDecode(legacy) as Map<String, dynamic>;
+    final server = _SavedServer.fromJson(data);
+    final id = server.profile.instanceId;
+    final catalog = _ServerCatalog(activeId: id, entries: {id: server});
+    // The legacy slot, SSH pin and instance ID still resolve to the same
+    // secure storage and database records after the catalog is committed.
+    await _writeCatalog(catalog);
+    await preferences.remove(profileKey);
+    return catalog;
   }
+
+  Future<void> _writeCatalog(_ServerCatalog catalog) =>
+      preferences.setString(catalogKey, jsonEncode(catalog.toJson()));
+
+  Future<SavedServers> readServers() => _withCatalog(() async {
+    final catalog = await _readCatalog();
+    return (
+      profiles: catalog.entries.values.map((entry) => entry.profile).toList(),
+      active: catalog.entries[catalog.activeId]?.profile,
+    );
+  });
+
+  Future<ConnectionProfile?> readProfile() async =>
+      (await readServers()).active;
+
+  Future<SshCredentials?> readCredentials([String? instanceId]) =>
+      _withCatalog(() async {
+        final catalog = await _readCatalog();
+        final ref =
+            catalog.entries[instanceId ?? catalog.activeId]?.credentialsRef;
+        if (ref == null) return null;
+        final secret = await secureStorage.read(key: '$_credentialsPrefix$ref');
+        if (secret == null) return null;
+        final data = jsonDecode(secret) as Map<String, dynamic>;
+        return SshCredentials(
+          data['secret'] as String,
+          passphrase: data['passphrase'] as String?,
+        );
+      });
 
   Future<void> save(
     ConnectionProfile profile,
-    SshCredentials credentials,
-  ) async {
-    final raw = await preferences.getString(profileKey);
-    final oldRef = raw == null
-        ? 'b'
-        : (jsonDecode(raw) as Map<String, dynamic>)['credentialsRef'] as String;
-    final newRef = oldRef == 'a' ? 'b' : 'a';
-
-    // Write the inactive slot first so a failed metadata write keeps the old login usable.
-    await secureStorage.write(
-      key: '$_credentialsPrefix$newRef',
-      value: jsonEncode({
-        'secret': credentials.secret,
-        'passphrase': credentials.passphrase,
-      }),
-    );
-    try {
-      await preferences.setString(
-        profileKey,
-        jsonEncode({'profile': profile.toJson(), 'credentialsRef': newRef}),
+    SshCredentials? credentials, {
+    bool activate = true,
+    ConnectionProfile? replacing,
+  }) => _withCatalog(() async {
+    final catalog = await _readCatalog();
+    final id = profile.instanceId;
+    if (catalog.retired.containsKey(id)) {
+      throw StateError('Server cleanup is pending');
+    }
+    final previousId = replacing?.instanceId ?? id;
+    final previous = catalog.entries[previousId];
+    final oldRef = previous?.credentialsRef;
+    final newRef = !profile.usesSsh
+        ? null
+        : credentials == null
+        ? (id == previousId ? oldRef : null)
+        : _credentialSlot(profile, oldRef);
+    if (profile.usesSsh && newRef == null) {
+      throw StateError('Missing SSH credentials');
+    }
+    if (credentials != null && newRef != null && newRef != oldRef) {
+      await secureStorage.write(
+        key: '$_credentialsPrefix$newRef',
+        value: jsonEncode({
+          'secret': credentials.secret,
+          'passphrase': credentials.passphrase,
+        }),
       );
+    }
+    if (previousId != id && previous != null) {
+      catalog.entries.remove(previousId);
+      catalog.retired[previousId] = previous;
+    }
+    catalog.entries[id] = _SavedServer(profile, newRef);
+    if (activate || catalog.activeId == previousId) catalog.activeId = id;
+    try {
+      await _writeCatalog(catalog);
     } catch (_) {
-      await secureStorage.delete(key: '$_credentialsPrefix$newRef');
+      if (newRef != null && newRef != oldRef) {
+        await secureStorage.delete(key: '$_credentialsPrefix$newRef');
+      }
       rethrow;
     }
-    // The new profile is committed. A later save will overwrite a stale slot.
-    try {
-      await secureStorage.delete(key: '$_credentialsPrefix$oldRef');
-    } on Exception {
-      // Erasing saved data also deletes both slots.
+    if (previousId == id && oldRef != null && oldRef != newRef) {
+      try {
+        await secureStorage.delete(key: '$_credentialsPrefix$oldRef');
+      } on Exception {
+        // A later save overwrites the inactive slot.
+      }
     }
+  });
+
+  static String _credentialSlot(ConnectionProfile profile, String? previous) {
+    final namespace = base64Url.encode(utf8.encode(profile.instanceId));
+    return previous == '$namespace.a' ? '$namespace.b' : '$namespace.a';
   }
 
-  Future<void> deleteProfile() async {
-    await preferences.remove(profileKey);
-    await secureStorage.delete(key: '${_credentialsPrefix}a');
-    await secureStorage.delete(key: '${_credentialsPrefix}b');
+  Future<void> selectServer(String instanceId) => _withCatalog(() async {
+    final catalog = await _readCatalog();
+    if (!catalog.entries.containsKey(instanceId)) {
+      throw StateError('Unknown server');
+    }
+    catalog.activeId = instanceId;
+    await _writeCatalog(catalog);
+  });
+
+  Future<void> deleteProfile([String? instanceId]) => _withCatalog(() async {
+    final catalog = await _readCatalog();
+    final id = instanceId ?? catalog.activeId;
+    final server = catalog.entries[id];
+    if (server == null) return;
+    catalog.entries.remove(id);
+    catalog.retired[id!] = server;
+    if (catalog.activeId == id) catalog.activeId = null;
+    await _writeCatalog(catalog);
+  });
+
+  Future<void> finishServerCleanup(
+    Future<void> Function(String instanceId) clearCache,
+  ) => _withCatalog(() async {
+    final catalog = await _readCatalog();
+    for (final entry in catalog.retired.entries.toList()) {
+      final id = entry.key;
+      final server = entry.value;
+      final profile = server.profile;
+      await Future.wait([
+        deleteDashboardCredential(id),
+        clearCache(id),
+        if (profile.usesSsh) ...[
+          _deleteSshCredentials(profile, server.credentialsRef),
+          removePin(profile.sshPinKey),
+          forgetPort(profile),
+        ],
+      ]);
+      catalog.retired.remove(id);
+      await _writeCatalog(catalog);
+    }
+  });
+
+  Future<void> _deleteSshCredentials(
+    ConnectionProfile profile,
+    String? legacyRef,
+  ) async {
+    if (!profile.usesSsh) return;
+    final first = _credentialSlot(profile, null);
+    for (final slot in [first, _credentialSlot(profile, first)]) {
+      await secureStorage.delete(key: '$_credentialsPrefix$slot');
+    }
+    if (profile.id == null || legacyRef == 'a' || legacyRef == 'b') {
+      await secureStorage.delete(key: '${_credentialsPrefix}a');
+      await secureStorage.delete(key: '${_credentialsPrefix}b');
+    }
   }
 
   Future<String?> readPin(String endpoint) =>
@@ -191,7 +308,12 @@ class ConnectionStore {
   Future<void> removePin(String endpoint) =>
       secureStorage.delete(key: '$_pinPrefix$endpoint');
 
+  String _portKey(ConnectionProfile profile) =>
+      'webui.port.${base64Url.encode(utf8.encode(profile.instanceId))}';
+
   Future<int?> preferredPort(ConnectionProfile profile) async {
+    final port = await preferences.getInt(_portKey(profile));
+    if (port != null || profile.id != null) return port;
     final raw = await preferences.getString('webui.origin');
     if (raw == null) return null;
     final data = jsonDecode(raw) as Map<String, dynamic>;
@@ -199,10 +321,65 @@ class ConnectionStore {
   }
 
   Future<void> savePort(ConnectionProfile profile, int port) =>
-      preferences.setString(
-        'webui.origin',
-        jsonEncode({'identity': profile.instanceId, 'port': port}),
-      );
+      preferences.setInt(_portKey(profile), port);
 
-  Future<void> forgetPort() => preferences.remove('webui.origin');
+  Future<void> forgetPort(ConnectionProfile profile) async {
+    await preferences.remove(_portKey(profile));
+    if (profile.id == null) await preferences.remove('webui.origin');
+  }
+}
+
+class _SavedServer {
+  const _SavedServer(this.profile, this.credentialsRef);
+
+  factory _SavedServer.fromJson(Map<String, dynamic> json) => _SavedServer(
+    ConnectionProfile.fromJson(json['profile'] as Map<String, dynamic>),
+    json['credentialsRef'] as String?,
+  );
+
+  final ConnectionProfile profile;
+  final String? credentialsRef;
+
+  Map<String, Object?> toJson() => {
+    'profile': profile.toJson(),
+    'credentialsRef': credentialsRef,
+  };
+}
+
+class _ServerCatalog {
+  _ServerCatalog({
+    this.activeId,
+    Map<String, _SavedServer>? entries,
+    Map<String, _SavedServer>? retired,
+  }) : entries = entries ?? {},
+       retired = retired ?? {};
+
+  factory _ServerCatalog.fromJson(Map<String, dynamic> json) {
+    Map<String, _SavedServer> decode(String key) => {
+      for (final data
+          in (json[key] as List? ?? []).cast<Map<String, dynamic>>())
+        (data['instanceId'] as String): _SavedServer.fromJson(data),
+    };
+    return _ServerCatalog(
+      activeId: json['active'] as String?,
+      entries: decode('servers'),
+      retired: decode('retired'),
+    );
+  }
+
+  String? activeId;
+  final Map<String, _SavedServer> entries;
+  final Map<String, _SavedServer> retired;
+
+  Map<String, Object?> toJson() {
+    List<Map<String, Object?>> encode(Map<String, _SavedServer> entries) => [
+      for (final entry in entries.entries)
+        {'instanceId': entry.key, ...entry.value.toJson()},
+    ];
+    return {
+      'active': activeId,
+      'servers': encode(entries),
+      'retired': encode(retired),
+    };
+  }
 }

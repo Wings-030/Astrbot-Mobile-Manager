@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'package:astrbot_mobile_manager/app.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/components/preview_style.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/screens/connection/connection_screen.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'test_store.dart';
 
@@ -18,7 +19,7 @@ void main() {
     expect(find.text('连接服务器'), findsOneWidget);
     expect(find.text('127.0.0.1'), findsOneWidget);
     expect(find.text('6185'), findsOneWidget);
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('server-settings')));
     await tester.pumpAndSettle();
     expect(find.text('跟随系统'), findsOneWidget);
     await tester.tap(find.text('关于'));
@@ -30,14 +31,20 @@ void main() {
   testWidgets('Connection form validates fields and submits one profile', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(450, 1000));
+    await tester.binding.setSurfaceSize(const Size(500, 1800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     ConnectionProfile? savedProfile;
     SshCredentials? savedCredentials;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConnectionScreen(
+      CupertinoApp(
+        home: PreviewChrome(
+          bottomInset: 0,
+          theme: PreviewTheme.system,
+          glassMode: GlassMode.automatic,
+          reduceTransparency: false,
+          systemReduceTransparency: false,
+          highContrast: false,
+          child: ConnectionScreen(
             onSave: (profile, credentials) async {
               savedProfile = profile;
               savedCredentials = credentials;
@@ -46,7 +53,7 @@ void main() {
         ),
       ),
     );
-    Finder field(String label) => find.widgetWithText(TextFormField, label);
+    Finder field(String label) => find.byKey(ValueKey(label));
     await tester.enterText(field('SSH 主机'), 'https://example.org');
     await tester.enterText(field('SSH 端口'), '65536');
     final submit = find.text('保存并连接');

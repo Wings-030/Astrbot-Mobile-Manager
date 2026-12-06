@@ -11,6 +11,12 @@ enum ConnectionProblem {
   lost,
   storage,
   localListener,
+  directUnreachable,
+  networkPermission,
+  cleartextBlocked,
+  certificateRejected,
+  certificateChanged,
+  invalidDashboard,
 }
 
 class ConnectionFailure implements Exception {

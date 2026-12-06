@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// Owned by the verified Dashboard session. Free-form text stays in memory.
+/// Retained in memory per server and bound to its verified account.
 class ChatDrafts {
   final _textByConversation = <String, String>{};
+  String? _account;
+
+  void bindAccount(String account) {
+    if (_account == account) return;
+    clear();
+    _account = account;
+  }
 
   String read(String conversationId) =>
       _textByConversation[conversationId] ?? '';
@@ -15,5 +22,8 @@ class ChatDrafts {
     }
   }
 
-  void clear() => _textByConversation.clear();
+  void clear() {
+    _account = null;
+    _textByConversation.clear();
+  }
 }

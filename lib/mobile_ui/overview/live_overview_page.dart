@@ -255,7 +255,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
                       : () => repository.refresh(force: true),
                 ),
               if (!_session.online)
-                PreviewRow(label: '查看 SSH 连接', onTap: widget.onOpenConnection),
+                PreviewRow(label: '查看连接状态', onTap: widget.onOpenConnection),
             ],
           ),
         ],
@@ -289,9 +289,9 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
         )
       else
         PreviewStatusCard(
-          status: 'SSH 连接中断',
+          status: '连接中断',
           color: CupertinoColors.systemRed,
-          detail: _session.profile.host,
+          detail: _session.profile.endpointLabel,
         ),
       if (_signingIn) const Center(child: CupertinoActivityIndicator()),
       if (_session.overviewRepository.state.cacheFailed)
@@ -316,9 +316,9 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
               onTap: _signingIn ? null : _session.retryRestore,
             ),
           if (_session.connection.phase == ConnectionPhase.error)
-            PreviewRow(label: '重新连接 SSH', onTap: _session.connection.retry),
+            PreviewRow(label: '重新连接', onTap: _session.connection.retry),
           if (!_session.online)
-            PreviewRow(label: '查看 SSH 连接', onTap: widget.onOpenConnection),
+            PreviewRow(label: '查看连接状态', onTap: widget.onOpenConnection),
           PreviewRow(
             label: '打开 WebUI',
             onTap: _session.online ? widget.onOpenWebUi : null,

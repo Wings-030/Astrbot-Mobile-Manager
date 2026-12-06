@@ -2,9 +2,9 @@
 
 [简体中文](README_zh.md) · v0.2.0-alpha.1 · AGPL-3.0-or-later
 
-AstrBot Mobile Manager is an independent, unofficial iOS and Android client that manages an existing AstrBot deployment over an SSH tunnel using the official AstrBot API. The interface is built with Flutter's Cupertino widgets rather than opening the WebUI in a browser.
+AstrBot Mobile Manager is an independent, unofficial iOS and Android client. It manages existing AstrBot deployments through a native Cupertino interface using the official AstrBot API over SSH, HTTPS, or private-network HTTP.
 
-The app reuses the SSH service your server already runs, opens a local port forward, and calls the AstrBot HTTP API through that tunnel. No server-side change, no publicly exposed WebUI port, and no domain, HTTPS reverse proxy, VPN, or extra process is required.
+In SSH mode the app reuses the server's SSH service and calls the AstrBot HTTP API through a loopback port forward. The dashboard port can stay private.
 
 ## Screenshots
 
@@ -37,25 +37,25 @@ Lists platforms, providers and plugins, and can toggle the ones the API supports
 
 ### Settings
 
-Appearance follows the system or switches between light and dark, with reduced transparency and a material comparison view. The page shows the SSH state and the dashboard account and can sign out. System and maintenance covers runtime information, a server backup, and restarting the instance. **Open WebUI** switches back to the original dashboard entry.
+Appearance follows the system or switches between light and dark, with reduced transparency and a material comparison view. Settings also covers saved servers, connection status, and the dashboard account. System and maintenance covers runtime information, server backups, and restarting the instance.
 
 ### WebUI compatibility entry
 
-The original WebUI stays available inside the same shell for attachments, live voice, dynamic plugin pages, and advanced configuration the native tabs do not cover yet. Both use the same SSH tunnel. The embedded WebUI manages its own sign-in.
+SSH connections can open the embedded WebUI over the same tunnel with a separate WebView sign-in. HTTPS profiles that use a system-trusted certificate open WebUI in the external browser. Fingerprint-based HTTPS and private-network HTTP profiles use the native dashboard.
 
 ## Server requirements
 
-- The phone must reach the server's SSH port. The SSH account must be allowed to open local TCP forwards to the destination. For OpenSSH, check `AllowTcpForwarding` and any `PermitOpen` restrictions that apply to the account.
-- The SSH server must reach AstrBot's HTTP service. The default destination is `127.0.0.1:6185` **as seen from the SSH server**. A Docker host mapping such as `127.0.0.1:6185:6185` keeps the port on the host loopback.
+- For SSH, the phone must reach the SSH port and the SSH account must be allowed to open local TCP forwards. In OpenSSH, check `AllowTcpForwarding` and `PermitOpen`. The default destination is `127.0.0.1:6185` as seen from the SSH server.
+- For a direct connection, the phone must reach the dashboard or its reverse proxy at the configured origin.
 - Set a strong dashboard password through AstrBot's normal setup and enable TOTP as needed. The dashboard account, password and six-digit code are entered on the app's sign-in page.
 
 ## Connect
 
-1. Enter the SSH host, port and username. Choose password authentication or import an OpenSSH or supported PEM private key and enter its passphrase when prompted.
-2. Enter AstrBot's destination host and port. Tap **保存并连接** (Save and connect).
-3. Compare the shown SHA256 host-key fingerprint with the fingerprint from a trusted server console or administrator. On the SSH server, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` shows the Ed25519 fingerprint. Use the corresponding public-key file for the algorithm displayed by the app.
-4. Once connected you land in **概览** (Overview). Sign in with your dashboard account and enter the six-digit authenticator code when prompted. The app supports one saved connection.
-5. If a host key changes, verify the replacement independently. In **设置** (Settings), choose **重置主机指纹** (Reset host fingerprint), reconnect, and confirm the verified fingerprint.
+1. Choose a connection method. SSH requires a host, port, username, and password or key. For HTTPS enter a dashboard origin such as `https://bot.example.com`. For private-network HTTP enter a literal private IP address such as `http://192.168.1.10:6185` and confirm that you control the network.
+2. For SSH, enter AstrBot's destination host and port. Tap **保存并连接** (Save and connect).
+3. For SSH, compare the displayed SHA-256 host-key fingerprint with a trusted server console or administrator. On the SSH server, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` shows the Ed25519 fingerprint. For HTTPS with a private certificate, enter its independently verified SHA-256 fingerprint in the connection form.
+4. Sign in with your dashboard account from **概览** (Overview). Add, edit, remove or switch servers from **设置 → 服务器** (Settings → Servers).
+5. If an SSH host key changes, verify the new fingerprint before choosing **重置 SSH 主机指纹** (Reset SSH host fingerprint) in the server details. If a pinned HTTPS certificate changes, verify the new fingerprint and edit the saved configuration.
 
 Builds that include Phase 1 store the native dashboard token in encrypted storage. The app resumes a valid sign-in for the same instance after reconnecting or restarting. Use **设置 → 账号 → 退出登录** (Settings → Account → Sign out) to remove that instance’s saved native sign-in. [Phase 1 implementation](docs/architecture/PHASE_1.md) · [Privacy notice](PRIVACY.md)
 
@@ -114,7 +114,7 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 
 ## Scope and upstream
 
-The client targets a single AstrBot instance. Embedded WebUI top-level navigation stays on the tunnel origin, and Android exports one file at a time up to 256 MiB. Some plugin pages can require browser capabilities beyond the embedded WebView.
+The client connects to one AstrBot instance at a time. Embedded WebUI top-level navigation stays on the tunnel origin, and Android exports one file at a time up to 256 MiB. Some plugin pages can require browser capabilities beyond the embedded WebView.
 
 The upstream projects and relevant documents are [AstrBot](https://github.com/AstrBotDevs/AstrBot), [AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop), the [official site](https://astrbot.app/), the upstream [EULA](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md) and [project notice](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md). This client is independent of AstrBotDevs. The upstream implementation was reviewed at [AstrBot f37e158](https://github.com/AstrBotDevs/AstrBot/tree/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce) and [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9).
 
