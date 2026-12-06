@@ -9,49 +9,16 @@ import '../demo/demo_management.dart';
 import 'managed_catalog.dart';
 import 'managed_form.dart';
 import 'plugin_pages.dart';
+import 'service_category.dart';
 
-enum ServiceCategory {
-  platforms(
-    '消息平台',
-    CupertinoIcons.antenna_radiowaves_left_right,
-    CupertinoColors.systemGreen,
-  ),
-  providers('模型提供商', CupertinoIcons.sparkles, CupertinoColors.systemBlue),
-  plugins('插件', CupertinoIcons.square_grid_2x2, CupertinoColors.systemPurple);
-
-  const ServiceCategory(this.title, this.icon, this.color);
-
-  final String title;
-  final IconData icon;
-  final CupertinoDynamicColor color;
-
+extension DemoServiceSummary on ServiceCategory {
   String summary(DemoSnapshot data) => !data.hasSnapshot
       ? '暂无数据'
       : switch (this) {
-          platforms => '${data.onlinePlatforms} 个在线',
-          providers => '${data.availableProviders} 个可用',
-          plugins => '${data.enabledPlugins} 个已启用',
+          ServiceCategory.platforms => '${data.onlinePlatforms} 个在线',
+          ServiceCategory.providers => '${data.availableProviders} 个可用',
+          ServiceCategory.plugins => '${data.enabledPlugins} 个已启用',
         };
-}
-
-class ServiceIcon extends StatelessWidget {
-  const ServiceIcon({super.key, required this.category});
-
-  final ServiceCategory category;
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = category.color.resolveFrom(context);
-    return ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tone.withValues(alpha: 0.17),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Center(child: Icon(category.icon, color: tone, size: 17)),
-      ),
-    );
-  }
 }
 
 class ServiceListPage extends StatelessWidget {

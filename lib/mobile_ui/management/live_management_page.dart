@@ -13,7 +13,8 @@ import 'live_content_page.dart';
 import 'live_core_management_page.dart';
 import 'live_extension_page.dart';
 import 'live_plugin_management_page.dart';
-import 'service_list_page.dart';
+import 'management_index.dart';
+import 'service_category.dart';
 
 enum LiveResource {
   platforms('消息平台'),
@@ -32,8 +33,7 @@ enum LiveResource {
   tools('工具'),
   mcp('MCP'),
   skills('Skills'),
-  traces('Trace'),
-  backups('备份');
+  traces('Trace');
 
   const LiveResource(this.title);
   final String title;
@@ -127,11 +127,6 @@ Future<void> openLiveResource(
     session,
     MaintenanceArea.traces,
   ),
-  LiveResource.backups => openLiveMaintenance(
-    context,
-    session,
-    MaintenanceArea.backups,
-  ),
 };
 
 class LiveManagementPage extends StatelessWidget {
@@ -162,101 +157,75 @@ class LiveManagementPage extends StatelessWidget {
           onOpenPluginView: onOpenPluginView,
         ),
       );
-      return PreviewPage(
-        title: '管理',
-        sections: [
-          PreviewSection(
-            title: '服务',
-            rows: [
-              for (final category in ServiceCategory.values)
-                PreviewRow(
-                  label: LiveResource.service(category).title,
-                  value: overviewServiceSummary(session.overview, category),
-                  leading: ServiceIcon(category: category),
-                  onTap: () => openLiveResource(
-                    context,
-                    session,
-                    LiveResource.service(category),
-                    onOpenPluginView: onOpenPluginView,
-                  ),
-                ),
-            ],
+      return ManagementIndex(
+        serviceSummary: (category) =>
+            overviewServiceSummary(session.overview, category),
+        onOpenService: (category) => openLiveResource(
+          context,
+          session,
+          LiveResource.service(category),
+          onOpenPluginView: onOpenPluginView,
+        ),
+        configuration: [
+          PreviewRow(
+            label: '系统配置',
+            onTap: () =>
+                openCoreAdministration(context, session, CoreAdmin.system),
           ),
-          PreviewSection(
-            title: '配置与任务',
-            rows: [
-              PreviewRow(
-                label: '系统配置',
-                onTap: () =>
-                    openCoreAdministration(context, session, CoreAdmin.system),
-              ),
-              row(LiveResource.profiles),
-              row(LiveResource.routes),
-              row(LiveResource.personas),
-              row(LiveResource.agents),
-              row(LiveResource.knowledge),
-              row(LiveResource.jobs),
-              row(LiveResource.templates),
-            ],
-          ),
-          PreviewSection(
-            title: '扩展',
-            rows: [
-              row(LiveResource.market),
-              row(LiveResource.views),
-              row(LiveResource.commands),
-              row(LiveResource.tools),
-              row(LiveResource.mcp),
-              row(LiveResource.skills),
-            ],
-          ),
-          PreviewSection(
-            title: '运行记录',
-            rows: [
-              PreviewRow(
-                label: '统计',
-                onTap: () => pushPreviewPage(
-                  context,
-                  title: '统计',
-                  builder: (context) => PreviewPage(
-                    title: '统计',
-                    sections: [
-                      PreviewSection(
-                        rows: [
-                          for (final metric in ActivityMetric.values)
-                            PreviewRow(
-                              label: metric.trendTitle,
-                              onTap: () => pushPreviewPage(
-                                context,
-                                title: metric.trendTitle,
-                                builder: (_) => LiveActivityTrendPage(
-                                  session: session,
-                                  metric: metric,
-                                ),
-                              ),
+          row(LiveResource.profiles),
+          row(LiveResource.routes),
+          row(LiveResource.personas),
+          row(LiveResource.agents),
+          row(LiveResource.knowledge),
+          row(LiveResource.jobs),
+          row(LiveResource.templates),
+        ],
+        extensions: [
+          row(LiveResource.market),
+          row(LiveResource.views),
+          row(LiveResource.commands),
+          row(LiveResource.tools),
+          row(LiveResource.mcp),
+          row(LiveResource.skills),
+        ],
+        records: [
+          PreviewRow(
+            label: '统计',
+            onTap: () => pushPreviewPage(
+              context,
+              title: '统计',
+              builder: (context) => PreviewPage(
+                title: '统计',
+                sections: [
+                  PreviewSection(
+                    rows: [
+                      for (final metric in ActivityMetric.values)
+                        PreviewRow(
+                          label: metric.trendTitle,
+                          onTap: () => pushPreviewPage(
+                            context,
+                            title: metric.trendTitle,
+                            builder: (_) => LiveActivityTrendPage(
+                              session: session,
+                              metric: metric,
                             ),
-                        ],
-                      ),
+                          ),
+                        ),
                     ],
                   ),
-                ),
+                ],
               ),
-              PreviewRow(
-                label: '日志',
-                onTap: () => openLiveLogs(context, session),
-              ),
-              row(LiveResource.traces),
-            ],
+            ),
           ),
-          PreviewSection(
-            rows: [
-              PreviewRow(
-                label: '打开 WebUI',
-                onTap: session.online ? onOpenWebUi : null,
-              ),
-            ],
-          ),
+          PreviewRow(label: '日志', onTap: () => openLiveLogs(context, session)),
+          row(LiveResource.traces),
         ],
+        webUi: PreviewRow(
+          label: '打开 WebUI',
+          onTap: session.online && session.profile.canOpenWebUi
+              ? onOpenWebUi
+              : null,
+        ),
       );
     },
   );

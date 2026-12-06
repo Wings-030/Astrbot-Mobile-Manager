@@ -8,10 +8,25 @@ import 'package:flutter/services.dart';
 import 'preview_style.dart';
 import 'preview_tabs.dart';
 
+enum DashboardTab {
+  overview('概览', CupertinoIcons.chart_bar),
+  conversations('会话', CupertinoIcons.chat_bubble_2),
+  management('管理', CupertinoIcons.square_grid_2x2),
+  settings('设置', CupertinoIcons.gear);
+
+  const DashboardTab(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
 class DashboardShell extends StatefulWidget {
   const DashboardShell({
     super.key,
-    required this.tabs,
+    required this.overview,
+    required this.conversations,
+    required this.management,
+    required this.settings,
     required this.theme,
     required this.glassMode,
     required this.reduceTransparency,
@@ -19,7 +34,10 @@ class DashboardShell extends StatefulWidget {
     this.onTabSelected,
   });
 
-  final List<PreviewTab> tabs;
+  final WidgetBuilder overview;
+  final WidgetBuilder conversations;
+  final WidgetBuilder management;
+  final WidgetBuilder settings;
   final PreviewTheme theme;
   final GlassMode glassMode;
   final bool reduceTransparency;
@@ -76,7 +94,19 @@ class _DashboardShellState extends State<DashboardShell> {
     home: PreviewTabs(
       initialTab: widget.initialTab,
       onTabSelected: widget.onTabSelected,
-      tabs: widget.tabs,
+      tabs: [
+        for (final tab in DashboardTab.values)
+          (
+            label: tab.label,
+            icon: tab.icon,
+            builder: switch (tab) {
+              DashboardTab.overview => widget.overview,
+              DashboardTab.conversations => widget.conversations,
+              DashboardTab.management => widget.management,
+              DashboardTab.settings => widget.settings,
+            },
+          ),
+      ],
       theme: widget.theme,
       glassMode: widget.glassMode,
       reduceTransparency: widget.reduceTransparency,

@@ -17,6 +17,35 @@
 
 ## 交接
 
-两套入口复用一套业务架构，范围、覆盖和未验证内容可追溯。发布、签名和部署需要维护者另行授权。
+### 正式与离线入口
 
-汇报实际改动、关联 Issue、已核对及待人工验收的内容。新对话只执行维护者指定的 Phase 或批次。
+两套入口共用标签定义、概览和日志页面及 Repository 契约、会话列表外壳与消息时间线、管理首页和设置首页。Live 子页通过按实例和账号绑定的会话与 Repository 访问 AstrBot；Demo 的样例操作和特有交互由内存 Store 驱动。系统设置读取复用核心管理 Repository，接口结构错误进入页面重试状态。已移除旧聊天 SSE 包装及隐式读取活动服务器的存储方法。 [正式入口](../../lib/main.dart) · [离线入口](../../lib/main_preview.dart)
+
+切换时先停止旧实例的通道、请求和订阅，再恢复所选实例。旧单服务器配置迁移后沿用原实例 ID、凭据、指纹和缓存，损坏的旧回环端口记录会使用系统重新分配的端口。配置目录提交后即可恢复连接，清理未移除的旧记录会随前台清理重试。概览缓存只保存派生指标，聊天缓存按实例和账号隔离并加密。退出 App 根组件时释放网络和数据库并清除进程内草稿。 [连接存储](../../lib/core/storage/connection_store.dart) · [隐私说明](../../PRIVACY.md)
+
+### API 与兼容性
+
+| 固定上游 AstrBot v4.30.3 | 静态记录 |
+| --- | ---: |
+| 规范路径 / 操作 | 250 / 335 |
+| SDK 调用入口 | 335 |
+| 正式原生调用 | 263 |
+| 规范内等价别名 | 54 |
+| WebUI / WebView 专用 | 13 |
+| 外部客户端或平台专用 | 3 |
+| 固定上游的占位接口 | 2 |
+| 已记录真实联调验证 | 0 |
+
+原始规范、生成配置、归一化与补丁均可追溯至固定提交。本阶段用固定上游 Git 对象重新提取实际路由、鉴权及原生引用，重新生成的两个 Dart 文件与已提交版本一致。 [生成与鉴权说明](PHASE_2.md#生成方法) · [机器可读覆盖清单](api/coverage.json)
+
+- 已知低于 v4.29.2 的服务端缺少日志导出和 Trace 路由时，客户端提示版本不支持。缺少已确认的 v1 路由时，SDK 可回退到对应的 Legacy 登录、统计、日志或维护路径。其他缺失路由提示服务端未提供接口；业务资源 404 单独报告。 [SDK 兼容逻辑](../../lib/core/api/astrbot_sdk.dart)
+- 插件动态页面、桥接脚本和插件自定义 HTML 交给官方 WebUI。SSH 使用内嵌 WebView，系统受信任证书的 HTTPS 使用外部浏览器。指纹信任的 HTTPS 和受控 HTTP 配置用于原生面板。
+- 平台连通测试固定返回 `unsupported`，插件市场分类固定返回空列表。Developer API Key 聊天 WebSocket 及平台 Webhook 归对应外部调用方。
+
+### 发布与人工验收
+
+正式工作流显式构建 `lib/main.dart`，离线预览工作流构建 `lib/main_preview.dart`。正式工作流仍支持手动构建和 `v*` 标签发布，发布附带第三方声明。候选发布说明按主方案的建议版本 `v0.3.0` 准备，实际版本由维护者决定。 [发布工作流](../../.github/workflows/mobile-release.yml) · [候选发布说明](../RELEASE_NOTES_0.3.0.md) · [第三方声明](../../THIRD_PARTY_NOTICES.md)
+
+本阶段完成源码审查、覆盖清单和 SDK 生成。Flutter 分析、自动化测试、Android/iOS 构建、旧版覆盖安装、真实 API 联调及双端设备验收由维护者安排。验收范围包括启动时恢复会话和缓存、切换及删除实例、局域网权限与证书、SSE/语音重连及 WebUI 数据隔离。签名、发布与部署由维护者授权。
+
+相关问题见 [#1 登录恢复](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/1)、[#3 资源监控](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/3)、[#4 服务器页](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/4)、[#5 历史与实时日志](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/5) 和 [#6 原生业务覆盖](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/6)。

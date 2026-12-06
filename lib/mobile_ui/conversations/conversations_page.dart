@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../components/preview_page.dart';
 import '../demo/demo_chat.dart';
 import 'chat_controls.dart';
+import 'conversation_list_page.dart';
 import 'chat_page.dart';
 
 class ConversationsPage extends StatefulWidget {
@@ -138,23 +139,16 @@ class _ConversationsPageState extends State<ConversationsPage> {
           .map((item) => item.id)
           .toList();
 
-      return PreviewPage(
+      return ConversationListPage(
         title: project?.title ?? (widget.history ? '历史会话' : '会话'),
-        trailing: widget.history
-            ? null
-            : ChatIconButton(
-                label: '新建会话',
-                icon: CupertinoIcons.square_pencil,
-                onPressed: () => _create(context),
-              ),
+        showCreate: !widget.history,
+        onCreate: () => _create(context),
+        searchPlaceholder: widget.history ? '搜索标题或消息' : '搜索会话',
+        onSearch: (value) => setState(() {
+          _query = value;
+          _selected.clear();
+        }),
         sections: [
-          CupertinoSearchTextField(
-            placeholder: widget.history ? '搜索标题或消息' : '搜索会话',
-            onChanged: (value) => setState(() {
-              _query = value;
-              _selected.clear();
-            }),
-          ),
           if (project != null)
             PreviewSection(
               rows: [

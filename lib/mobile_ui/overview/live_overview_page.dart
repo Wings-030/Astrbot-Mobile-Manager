@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/astrbot_api.dart';
 import '../../services/connection_controller.dart';
+import '../components/dashboard_shell.dart';
 import '../components/preview_page.dart';
 import '../components/preview_tabs.dart';
 import '../connected/dashboard_session.dart';
@@ -205,7 +206,8 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
       return OverviewPage(
         repository: repository,
         instanceLabel: _session.profile.host,
-        onOpenSettings: () => PreviewTabs.select(context, 3),
+        onOpenSettings: () =>
+            PreviewTabs.select(context, DashboardTab.settings.index),
         onOpenDiagnostics: state.online
             ? () => openLiveLogs(context, _session)
             : null,

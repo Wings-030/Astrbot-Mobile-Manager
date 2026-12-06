@@ -129,7 +129,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:96"
+        "lib/data/management/live_extension_repository.dart:97"
       ],
       "limitations": null,
       "verification": {
@@ -196,7 +196,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:42"
+        "lib/data/management/live_account_repository.dart:43"
       ],
       "limitations": null,
       "verification": {
@@ -341,7 +341,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:99"
+        "lib/data/management/live_core_management_repository.dart:106"
       ],
       "limitations": null,
       "verification": {
@@ -476,7 +476,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:75"
+        "lib/data/conversations/chat_records_repository.dart:78"
       ],
       "limitations": null,
       "verification": {
@@ -548,7 +548,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:69"
+        "lib/data/conversations/chat_records_repository.dart:72"
       ],
       "limitations": null,
       "verification": {
@@ -615,7 +615,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:88"
+        "lib/data/conversations/live_chat_repository.dart:104"
       ],
       "limitations": null,
       "verification": {
@@ -687,7 +687,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:86"
+        "lib/data/conversations/live_chat_repository.dart:102"
       ],
       "limitations": null,
       "verification": {
@@ -754,7 +754,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:262"
+        "lib/data/management/live_core_management_repository.dart:269"
       ],
       "limitations": null,
       "verification": {
@@ -821,7 +821,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:290"
+        "lib/data/management/live_core_management_repository.dart:297"
       ],
       "limitations": null,
       "verification": {
@@ -898,7 +898,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:210"
+        "lib/data/conversations/chat_records_repository.dart:213"
       ],
       "limitations": null,
       "verification": {
@@ -970,7 +970,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:124"
+        "lib/data/management/live_extension_repository.dart:125"
       ],
       "limitations": null,
       "verification": {
@@ -1037,7 +1037,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:135"
+        "lib/data/conversations/chat_files_repository.dart:139"
       ],
       "limitations": null,
       "verification": {
@@ -1104,7 +1104,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:25"
+        "lib/data/management/live_content_repository.dart:26"
       ],
       "limitations": null,
       "verification": {
@@ -1182,7 +1182,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:70"
+        "lib/data/management/live_content_repository.dart:71"
       ],
       "limitations": null,
       "verification": {
@@ -1252,7 +1252,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:55"
+        "lib/data/management/live_content_repository.dart:56"
       ],
       "limitations": null,
       "verification": {
@@ -1324,7 +1324,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:153"
+        "lib/data/management/live_extension_repository.dart:154"
       ],
       "limitations": null,
       "verification": {
@@ -1458,7 +1458,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:58"
+        "lib/data/management/live_extension_repository.dart:59"
       ],
       "limitations": null,
       "verification": {
@@ -1530,7 +1530,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:42"
+        "lib/data/management/live_extension_repository.dart:43"
       ],
       "limitations": null,
       "verification": {
@@ -2284,7 +2284,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:199"
+        "lib/data/management/live_core_management_repository.dart:206"
       ],
       "limitations": null,
       "verification": {
@@ -2421,7 +2421,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:197"
+        "lib/data/management/live_core_management_repository.dart:204"
       ],
       "limitations": null,
       "verification": {
@@ -2562,7 +2562,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:280"
+        "lib/data/conversations/chat_records_repository.dart:283"
       ],
       "limitations": null,
       "verification": {
@@ -2634,7 +2634,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:146"
+        "lib/data/management/live_content_repository.dart:148"
       ],
       "limitations": null,
       "verification": {
@@ -2768,7 +2768,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:192"
+        "lib/data/management/live_extension_repository.dart:193"
       ],
       "limitations": null,
       "verification": {
@@ -2848,7 +2848,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:332"
+        "lib/data/management/live_core_management_repository.dart:339"
       ],
       "limitations": null,
       "verification": {
@@ -2918,8 +2918,8 @@
         "aliasOf": "GET /api/v1/auth/setup-status"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:215",
-        "lib/services/dashboard_auth.dart:322"
+        "lib/services/dashboard_auth.dart:262",
+        "lib/services/dashboard_auth.dart:369"
       ],
       "applicability": {
         "status": "alias",
@@ -4253,7 +4253,7 @@
         "aliasOf": "GET /api/v1/logs/live"
       },
       "native": [
-        "lib/data/overview/live_log_repository.dart:112"
+        "lib/data/overview/live_log_repository.dart:98"
       ],
       "applicability": {
         "status": "alias",
@@ -4330,7 +4330,7 @@
         "aliasOf": "GET /api/v1/logs/history"
       },
       "native": [
-        "lib/data/overview/live_log_repository.dart:91"
+        "lib/data/overview/live_log_repository.dart:138"
       ],
       "applicability": {
         "status": "alias",
@@ -5395,7 +5395,7 @@
         "aliasOf": "GET /api/v1/stats/start-time"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:97"
+        "lib/core/api/astrbot_api.dart:96"
       ],
       "applicability": {
         "status": "alias",
@@ -5469,10 +5469,10 @@
         "aliasOf": "GET /api/v1/stats/version"
       },
       "native": [
-        "lib/core/api/astrbot_api.dart:65",
-        "lib/services/dashboard_auth.dart:57",
-        "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:163"
+        "lib/core/api/astrbot_api.dart:64",
+        "lib/services/dashboard_auth.dart:60",
+        "lib/services/dashboard_auth.dart:209",
+        "lib/mobile_ui/settings/live_settings_page.dart:121"
       ],
       "applicability": {
         "status": "alias",
@@ -5512,7 +5512,7 @@
         "aliasOf": "GET /api/v1/stats/versions"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:218"
+        "lib/data/management/live_maintenance_repository.dart:223"
       ],
       "applicability": {
         "status": "alias",
@@ -5794,9 +5794,9 @@
         "aliasOf": "GET /api/v1/updates/check"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:155",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:343",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:344"
+        "lib/data/management/live_maintenance_repository.dart:160",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:346",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:347"
       ],
       "applicability": {
         "status": "alias",
@@ -5838,7 +5838,7 @@
         "aliasOf": "GET /api/v1/updates/progress/{task_id}"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:170"
+        "lib/data/management/live_maintenance_repository.dart:175"
       ],
       "applicability": {
         "status": "alias",
@@ -5880,7 +5880,7 @@
         "aliasOf": "GET /api/v1/updates/releases"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:160"
+        "lib/data/management/live_maintenance_repository.dart:165"
       ],
       "applicability": {
         "status": "alias",
@@ -5949,7 +5949,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:76"
+        "lib/data/management/live_extension_repository.dart:77"
       ],
       "limitations": null,
       "verification": {
@@ -6021,7 +6021,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:80"
+        "lib/data/management/live_extension_repository.dart:81"
       ],
       "limitations": null,
       "verification": {
@@ -6084,7 +6084,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:78"
+        "lib/data/management/live_extension_repository.dart:79"
       ],
       "limitations": null,
       "verification": {
@@ -6147,7 +6147,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:24"
+        "lib/data/management/live_account_repository.dart:25"
       ],
       "limitations": null,
       "verification": {
@@ -6206,8 +6206,8 @@
       "batch": "4D",
       "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:215",
-        "lib/services/dashboard_auth.dart:322"
+        "lib/services/dashboard_auth.dart:262",
+        "lib/services/dashboard_auth.dart:369"
       ],
       "limitations": null,
       "verification": {
@@ -6277,7 +6277,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:15"
+        "lib/data/management/live_maintenance_repository.dart:16"
       ],
       "limitations": null,
       "verification": {
@@ -6349,7 +6349,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:19"
+        "lib/data/management/live_maintenance_repository.dart:20"
       ],
       "limitations": "The server owns the task lifetime. The app displays the ID and refreshes the task manually.",
       "verification": {
@@ -6481,7 +6481,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:66"
+        "lib/data/management/live_core_management_repository.dart:73"
       ],
       "limitations": null,
       "verification": {
@@ -6559,7 +6559,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:64"
+        "lib/data/management/live_core_management_repository.dart:71"
       ],
       "limitations": null,
       "verification": {
@@ -6631,7 +6631,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:72"
+        "lib/data/management/live_core_management_repository.dart:79"
       ],
       "limitations": null,
       "verification": {
@@ -6694,8 +6694,8 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:99",
-        "lib/data/management/live_core_management_repository.dart:69"
+        "lib/core/api/astrbot_api.dart:98",
+        "lib/data/management/live_core_management_repository.dart:76"
       ],
       "limitations": null,
       "verification": {
@@ -6824,7 +6824,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:207"
+        "lib/data/management/live_maintenance_repository.dart:212"
       ],
       "limitations": null,
       "verification": {
@@ -6899,7 +6899,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:216"
+        "lib/data/management/live_maintenance_repository.dart:221"
       ],
       "limitations": null,
       "verification": {
@@ -6962,7 +6962,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:338"
+        "lib/data/conversations/live_chat_repository.dart:366"
       ],
       "limitations": null,
       "verification": {
@@ -7025,7 +7025,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:40"
+        "lib/data/conversations/chat_records_repository.dart:43"
       ],
       "limitations": null,
       "verification": {
@@ -7097,7 +7097,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:43"
+        "lib/data/conversations/chat_records_repository.dart:46"
       ],
       "limitations": null,
       "verification": {
@@ -7169,7 +7169,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:37"
+        "lib/data/conversations/live_chat_repository.dart:43"
       ],
       "limitations": null,
       "verification": {
@@ -7258,7 +7258,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:114"
+        "lib/data/conversations/chat_records_repository.dart:117"
       ],
       "limitations": null,
       "verification": {
@@ -7355,7 +7355,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:160"
+        "lib/data/conversations/chat_files_repository.dart:167"
       ],
       "limitations": null,
       "verification": {
@@ -7445,7 +7445,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:91"
+        "lib/data/conversations/chat_records_repository.dart:94"
       ],
       "limitations": null,
       "verification": {
@@ -7517,7 +7517,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:309"
+        "lib/data/conversations/live_chat_repository.dart:337"
       ],
       "limitations": "按已知 run_id 或 turn_id 恢复活跃生成。新订阅用 run_snapshot 替换本地回复片段，已结束的生成通过会话历史确认。",
       "verification": {
@@ -7594,7 +7594,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:36"
+        "lib/data/conversations/live_chat_repository.dart:42"
       ],
       "limitations": null,
       "verification": {
@@ -7666,7 +7666,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:56"
+        "lib/data/conversations/live_chat_repository.dart:64"
       ],
       "limitations": null,
       "verification": {
@@ -7752,7 +7752,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:126"
+        "lib/data/conversations/live_chat_repository.dart:147"
       ],
       "limitations": "历史按页读取，连接恢复后回补已读窗口。通过正式消息 ID 或已知轮次确认用户消息，使用 active_runs 识别仍可订阅的生成。",
       "verification": {
@@ -7824,7 +7824,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:125"
+        "lib/data/conversations/live_chat_repository.dart:146"
       ],
       "limitations": null,
       "verification": {
@@ -8294,7 +8294,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:298"
+        "lib/data/management/live_core_management_repository.dart:305"
       ],
       "limitations": null,
       "verification": {
@@ -8357,7 +8357,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:299"
+        "lib/data/management/live_core_management_repository.dart:306"
       ],
       "limitations": null,
       "verification": {
@@ -8420,7 +8420,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:211"
+        "lib/data/management/live_core_management_repository.dart:218"
       ],
       "limitations": null,
       "verification": {
@@ -8483,7 +8483,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:216"
+        "lib/data/management/live_core_management_repository.dart:223"
       ],
       "limitations": null,
       "verification": {
@@ -8550,7 +8550,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:214"
+        "lib/data/management/live_core_management_repository.dart:221"
       ],
       "limitations": null,
       "verification": {
@@ -8613,7 +8613,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:277"
+        "lib/data/management/live_core_management_repository.dart:284"
       ],
       "limitations": null,
       "verification": {
@@ -8842,7 +8842,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:131"
+        "lib/data/conversations/chat_records_repository.dart:134"
       ],
       "limitations": null,
       "verification": {
@@ -8905,7 +8905,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:159"
+        "lib/data/conversations/chat_records_repository.dart:162"
       ],
       "limitations": null,
       "verification": {
@@ -8982,7 +8982,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:171"
+        "lib/data/conversations/chat_records_repository.dart:174"
       ],
       "limitations": null,
       "verification": {
@@ -9053,7 +9053,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:99"
+        "lib/data/management/live_extension_repository.dart:100"
       ],
       "limitations": null,
       "verification": {
@@ -9204,7 +9204,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:149"
+        "lib/data/conversations/chat_files_repository.dart:156"
       ],
       "limitations": null,
       "verification": {
@@ -9281,7 +9281,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:151"
+        "lib/data/conversations/chat_files_repository.dart:158"
       ],
       "limitations": "仅识别当前实例附件的站内 Token 路径。Token 不写入聊天缓存。",
       "verification": {
@@ -9420,7 +9420,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:147"
+        "lib/data/conversations/chat_files_repository.dart:154"
       ],
       "limitations": null,
       "verification": {
@@ -9561,7 +9561,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:19"
+        "lib/data/management/live_content_repository.dart:20"
       ],
       "limitations": null,
       "verification": {
@@ -9628,7 +9628,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:108"
+        "lib/data/management/live_content_repository.dart:109"
       ],
       "limitations": null,
       "verification": {
@@ -9695,7 +9695,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:21"
+        "lib/data/management/live_content_repository.dart:22"
       ],
       "limitations": null,
       "verification": {
@@ -9775,7 +9775,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:62"
+        "lib/data/management/live_content_repository.dart:63"
       ],
       "limitations": null,
       "verification": {
@@ -9857,7 +9857,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:44"
+        "lib/data/management/live_content_repository.dart:45"
       ],
       "limitations": null,
       "verification": {
@@ -9927,7 +9927,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:52"
+        "lib/data/management/live_content_repository.dart:53"
       ],
       "limitations": null,
       "verification": {
@@ -9994,7 +9994,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:23"
+        "lib/data/management/live_content_repository.dart:24"
       ],
       "limitations": null,
       "verification": {
@@ -10165,7 +10165,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_log_repository.dart",
       "native": [
-        "lib/data/overview/live_log_repository.dart:68"
+        "lib/data/overview/live_log_repository.dart:69"
       ],
       "limitations": "移动端导出服务端脱敏 ZIP，可选择时段。使用 Android/iOS 系统文件选择器。",
       "verification": {
@@ -10229,7 +10229,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_log_repository.dart",
       "native": [
-        "lib/data/overview/live_log_repository.dart:91"
+        "lib/data/overview/live_log_repository.dart:138"
       ],
       "limitations": "读取服务端内存日志。在首次订阅前及服务端完成 SSE 注册后读取历史，并按时间、级别和正文合并。确认路由缺失时回退到 /api/log-history。",
       "verification": {
@@ -10300,7 +10300,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_log_repository.dart",
       "native": [
-        "lib/data/overview/live_log_repository.dart:112"
+        "lib/data/overview/live_log_repository.dart:98"
       ],
       "limitations": "按页面及应用前台状态订阅，使用 Last-Event-ID 连同订阅注册后的历史读取补回缓存范围内的日志。事件 ID 为时间戳。确认路由缺失时回退到 /api/live-log。",
       "verification": {
@@ -10364,7 +10364,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:127"
+        "lib/data/management/live_extension_repository.dart:128"
       ],
       "limitations": null,
       "verification": {
@@ -10435,7 +10435,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:14"
+        "lib/data/management/live_extension_repository.dart:15"
       ],
       "limitations": null,
       "verification": {
@@ -10506,7 +10506,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:11"
+        "lib/data/management/live_extension_repository.dart:12"
       ],
       "limitations": null,
       "verification": {
@@ -10578,7 +10578,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:20"
+        "lib/data/management/live_extension_repository.dart:21"
       ],
       "limitations": null,
       "verification": {
@@ -10641,7 +10641,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:17"
+        "lib/data/management/live_extension_repository.dart:18"
       ],
       "limitations": null,
       "verification": {
@@ -10875,7 +10875,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_plugin_management_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:101",
+        "lib/core/api/astrbot_api.dart:100",
         "lib/data/management/live_plugin_management_repository.dart:13"
       ],
       "limitations": null,
@@ -12861,7 +12861,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:142"
+        "lib/data/management/live_core_management_repository.dart:149"
       ],
       "limitations": null,
       "verification": {
@@ -12933,7 +12933,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:146"
+        "lib/data/management/live_core_management_repository.dart:153"
       ],
       "limitations": null,
       "verification": {
@@ -13012,7 +13012,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:150"
+        "lib/data/management/live_core_management_repository.dart:157"
       ],
       "limitations": null,
       "verification": {
@@ -13091,7 +13091,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:127"
+        "lib/data/management/live_core_management_repository.dart:134"
       ],
       "limitations": null,
       "verification": {
@@ -13385,9 +13385,9 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:100",
-        "lib/data/conversations/live_chat_repository.dart:328",
-        "lib/data/management/live_core_management_repository.dart:126"
+        "lib/core/api/astrbot_api.dart:99",
+        "lib/data/conversations/live_chat_repository.dart:356",
+        "lib/data/management/live_core_management_repository.dart:133"
       ],
       "limitations": null,
       "verification": {
@@ -13468,7 +13468,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:138"
+        "lib/data/management/live_core_management_repository.dart:145"
       ],
       "limitations": null,
       "verification": {
@@ -13531,7 +13531,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:133"
+        "lib/data/management/live_core_management_repository.dart:140"
       ],
       "limitations": null,
       "verification": {
@@ -13667,7 +13667,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:246"
+        "lib/data/conversations/chat_records_repository.dart:249"
       ],
       "limitations": null,
       "verification": {
@@ -13739,7 +13739,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:256"
+        "lib/data/conversations/chat_records_repository.dart:259"
       ],
       "limitations": null,
       "verification": {
@@ -13822,7 +13822,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:309"
+        "lib/data/conversations/chat_records_repository.dart:312"
       ],
       "limitations": null,
       "verification": {
@@ -13899,7 +13899,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:289"
+        "lib/data/conversations/chat_records_repository.dart:292"
       ],
       "limitations": null,
       "verification": {
@@ -13996,7 +13996,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:304"
+        "lib/data/conversations/chat_records_repository.dart:307"
       ],
       "limitations": null,
       "verification": {
@@ -14074,7 +14074,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:135"
+        "lib/data/management/live_content_repository.dart:137"
       ],
       "limitations": null,
       "verification": {
@@ -14154,7 +14154,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:148"
+        "lib/data/management/live_content_repository.dart:150"
       ],
       "limitations": null,
       "verification": {
@@ -14242,7 +14242,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:161"
+        "lib/data/management/live_content_repository.dart:163"
       ],
       "limitations": null,
       "verification": {
@@ -14329,7 +14329,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:152"
+        "lib/data/management/live_content_repository.dart:154"
       ],
       "limitations": null,
       "verification": {
@@ -14407,7 +14407,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:198"
+        "lib/data/management/live_content_repository.dart:200"
       ],
       "limitations": null,
       "verification": {
@@ -14479,7 +14479,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:208"
+        "lib/data/management/live_content_repository.dart:210"
       ],
       "limitations": null,
       "verification": {
@@ -14557,7 +14557,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:203"
+        "lib/data/management/live_content_repository.dart:205"
       ],
       "limitations": null,
       "verification": {
@@ -14895,8 +14895,8 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:95",
-        "lib/core/api/astrbot_api.dart:102",
+        "lib/core/api/astrbot_api.dart:94",
+        "lib/core/api/astrbot_api.dart:101",
         "lib/core/api/astrbot_api.dart:179"
       ],
       "limitations": "活动统计与 system、process 资源采样分开获取。离线保留对应时点的数字样本，无法采样的磁盘容量显示为空。",
@@ -14970,7 +14970,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:220"
+        "lib/data/management/live_maintenance_repository.dart:225"
       ],
       "limitations": null,
       "verification": {
@@ -15042,7 +15042,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:98",
+        "lib/core/api/astrbot_api.dart:97",
         "lib/core/api/astrbot_api.dart:177"
       ],
       "limitations": null,
@@ -15103,7 +15103,7 @@
       "batch": "4A",
       "repository": "lib/data/overview/live_overview_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:97"
+        "lib/core/api/astrbot_api.dart:96"
       ],
       "limitations": null,
       "verification": {
@@ -15166,7 +15166,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:179"
+        "lib/data/management/live_maintenance_repository.dart:184"
       ],
       "limitations": null,
       "verification": {
@@ -15256,10 +15256,10 @@
       "batch": "4A",
       "repository": null,
       "native": [
-        "lib/core/api/astrbot_api.dart:65",
-        "lib/services/dashboard_auth.dart:57",
-        "lib/services/dashboard_auth.dart:173",
-        "lib/mobile_ui/settings/live_settings_page.dart:163"
+        "lib/core/api/astrbot_api.dart:64",
+        "lib/services/dashboard_auth.dart:60",
+        "lib/services/dashboard_auth.dart:209",
+        "lib/mobile_ui/settings/live_settings_page.dart:121"
       ],
       "limitations": null,
       "verification": {
@@ -15319,7 +15319,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:218"
+        "lib/data/management/live_maintenance_repository.dart:223"
       ],
       "limitations": null,
       "verification": {
@@ -15382,9 +15382,9 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:45",
-        "lib/data/management/live_core_management_repository.dart:220",
-        "lib/mobile_ui/settings/live_settings_page.dart:162"
+        "lib/data/management/live_account_repository.dart:46",
+        "lib/data/management/live_core_management_repository.dart:67",
+        "lib/data/management/live_core_management_repository.dart:227"
       ],
       "limitations": null,
       "verification": {
@@ -15449,7 +15449,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:228"
+        "lib/data/management/live_core_management_repository.dart:235"
       ],
       "limitations": "The endpoint returns aggregate configuration metadata. The UI reads adapter counts from the metadata.",
       "verification": {
@@ -15512,7 +15512,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:222"
+        "lib/data/management/live_core_management_repository.dart:229"
       ],
       "limitations": null,
       "verification": {
@@ -15575,7 +15575,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:160"
+        "lib/data/management/live_extension_repository.dart:161"
       ],
       "limitations": null,
       "verification": {
@@ -15638,7 +15638,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:162"
+        "lib/data/management/live_extension_repository.dart:163"
       ],
       "limitations": null,
       "verification": {
@@ -15707,7 +15707,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:164"
+        "lib/data/management/live_extension_repository.dart:165"
       ],
       "limitations": null,
       "verification": {
@@ -15798,7 +15798,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:318"
+        "lib/data/management/live_core_management_repository.dart:325"
       ],
       "limitations": null,
       "verification": {
@@ -15923,7 +15923,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:134"
+        "lib/data/management/live_maintenance_repository.dart:139"
       ],
       "limitations": "Supports server-side query, error/model/plugin filters and numbered pagination.",
       "verification": {
@@ -15986,7 +15986,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:148"
+        "lib/data/management/live_maintenance_repository.dart:153"
       ],
       "limitations": null,
       "verification": {
@@ -16062,7 +16062,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:146"
+        "lib/data/management/live_maintenance_repository.dart:151"
       ],
       "limitations": null,
       "verification": {
@@ -16197,9 +16197,9 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:155",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:343",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:344"
+        "lib/data/management/live_maintenance_repository.dart:160",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:346",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:347"
       ],
       "limitations": "The core check uses the upstream success envelope and the dashboard check uses the ok envelope.",
       "verification": {
@@ -16266,7 +16266,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:170"
+        "lib/data/management/live_maintenance_repository.dart:175"
       ],
       "limitations": null,
       "verification": {
@@ -16341,7 +16341,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:160"
+        "lib/data/management/live_maintenance_repository.dart:165"
       ],
       "limitations": null,
       "verification": {
@@ -16506,8 +16506,8 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:367",
-        "lib/data/management/live_account_repository.dart:13"
+        "lib/services/dashboard_auth.dart:414",
+        "lib/data/management/live_account_repository.dart:14"
       ],
       "limitations": null,
       "verification": {
@@ -16672,7 +16672,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:94"
+        "lib/data/management/live_core_management_repository.dart:101"
       ],
       "limitations": null,
       "verification": {
@@ -16827,7 +16827,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:64"
+        "lib/data/conversations/chat_records_repository.dart:67"
       ],
       "limitations": null,
       "verification": {
@@ -16903,7 +16903,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:72"
+        "lib/data/conversations/live_chat_repository.dart:88"
       ],
       "limitations": null,
       "verification": {
@@ -16987,7 +16987,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:212"
+        "lib/data/conversations/live_chat_repository.dart:238"
       ],
       "limitations": null,
       "verification": {
@@ -17065,7 +17065,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:306"
+        "lib/data/management/live_core_management_repository.dart:313"
       ],
       "limitations": null,
       "verification": {
@@ -17141,7 +17141,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:256"
+        "lib/data/management/live_core_management_repository.dart:263"
       ],
       "limitations": null,
       "verification": {
@@ -17227,7 +17227,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:201"
+        "lib/data/conversations/chat_records_repository.dart:204"
       ],
       "limitations": null,
       "verification": {
@@ -17308,8 +17308,8 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:108",
-        "lib/data/management/live_extension_repository.dart:116"
+        "lib/data/management/live_extension_repository.dart:109",
+        "lib/data/management/live_extension_repository.dart:117"
       ],
       "limitations": null,
       "verification": {
@@ -17394,7 +17394,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:144"
+        "lib/data/management/live_extension_repository.dart:145"
       ],
       "limitations": null,
       "verification": {
@@ -17792,7 +17792,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:192"
+        "lib/data/management/live_core_management_repository.dart:199"
       ],
       "limitations": null,
       "verification": {
@@ -17956,7 +17956,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:137"
+        "lib/data/management/live_content_repository.dart:139"
       ],
       "limitations": null,
       "verification": {
@@ -18119,7 +18119,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:320"
+        "lib/data/management/live_core_management_repository.dart:327"
       ],
       "limitations": null,
       "verification": {
@@ -18197,7 +18197,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:326"
+        "lib/data/management/live_core_management_repository.dart:333"
       ],
       "limitations": null,
       "verification": {
@@ -18335,8 +18335,8 @@
         "aliasOf": "PATCH /api/v1/auth/account"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:367",
-        "lib/data/management/live_account_repository.dart:13"
+        "lib/services/dashboard_auth.dart:414",
+        "lib/data/management/live_account_repository.dart:14"
       ],
       "applicability": {
         "status": "alias",
@@ -18379,8 +18379,8 @@
         "aliasOf": "POST /api/v1/auth/login"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:231",
-        "lib/services/dashboard_auth.dart:333"
+        "lib/services/dashboard_auth.dart:278",
+        "lib/services/dashboard_auth.dart:380"
       ],
       "applicability": {
         "status": "alias",
@@ -18422,7 +18422,7 @@
         "aliasOf": "POST /api/v1/auth/logout"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:294"
+        "lib/services/dashboard_auth.dart:341"
       ],
       "applicability": {
         "status": "alias",
@@ -18464,8 +18464,8 @@
         "aliasOf": "POST /api/v1/auth/setup"
       },
       "native": [
-        "lib/services/dashboard_auth.dart:238",
-        "lib/services/dashboard_auth.dart:355"
+        "lib/services/dashboard_auth.dart:285",
+        "lib/services/dashboard_auth.dart:402"
       ],
       "applicability": {
         "status": "alias",
@@ -18545,7 +18545,7 @@
         "aliasOf": "POST /api/v1/auth/totp/recovery"
       },
       "native": [
-        "lib/data/management/live_account_repository.dart:58"
+        "lib/data/management/live_account_repository.dart:59"
       ],
       "applicability": {
         "status": "alias",
@@ -18587,9 +18587,9 @@
         "aliasOf": "POST /api/v1/auth/totp/setup"
       },
       "native": [
-        "lib/data/management/live_account_repository.dart:52",
-        "lib/mobile_ui/settings/live_account_page.dart:108",
-        "lib/mobile_ui/settings/live_account_page.dart:115"
+        "lib/data/management/live_account_repository.dart:53",
+        "lib/mobile_ui/settings/live_account_page.dart:106",
+        "lib/mobile_ui/settings/live_account_page.dart:113"
       ],
       "applicability": {
         "status": "alias",
@@ -22203,7 +22203,7 @@
         "aliasOf": "POST /api/v1/system/restart"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:176"
+        "lib/data/management/live_maintenance_repository.dart:181"
       ],
       "applicability": {
         "status": "alias",
@@ -22279,7 +22279,7 @@
         "aliasOf": "POST /api/v1/stats/ghproxy/test"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:191"
+        "lib/data/management/live_maintenance_repository.dart:196"
       ],
       "applicability": {
         "status": "alias",
@@ -22695,8 +22695,8 @@
         "aliasOf": "POST /api/v1/updates/dashboard"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:168",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:361"
+        "lib/data/management/live_maintenance_repository.dart:173",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:364"
       ],
       "applicability": {
         "status": "alias",
@@ -22738,7 +22738,7 @@
         "aliasOf": "POST /api/v1/updates/core"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:162"
+        "lib/data/management/live_maintenance_repository.dart:167"
       ],
       "applicability": {
         "status": "alias",
@@ -22780,7 +22780,7 @@
         "aliasOf": "POST /api/v1/pip/install"
       },
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:172"
+        "lib/data/management/live_maintenance_repository.dart:177"
       ],
       "applicability": {
         "status": "alias",
@@ -22858,7 +22858,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:85"
+        "lib/data/management/live_extension_repository.dart:86"
       ],
       "limitations": null,
       "verification": {
@@ -22930,7 +22930,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:30"
+        "lib/data/management/live_account_repository.dart:31"
       ],
       "limitations": null,
       "verification": {
@@ -22997,7 +22997,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:40"
+        "lib/data/management/live_account_repository.dart:41"
       ],
       "limitations": null,
       "verification": {
@@ -23102,8 +23102,8 @@
       "batch": "4D",
       "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:231",
-        "lib/services/dashboard_auth.dart:333"
+        "lib/services/dashboard_auth.dart:278",
+        "lib/services/dashboard_auth.dart:380"
       ],
       "limitations": null,
       "verification": {
@@ -23166,7 +23166,7 @@
       "batch": "4D",
       "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:294"
+        "lib/services/dashboard_auth.dart:341"
       ],
       "limitations": "Clears the server response cookie on the native request. Local session and cached account data are cleared independently.",
       "verification": {
@@ -23234,8 +23234,8 @@
       "batch": "4D",
       "repository": "lib/services/dashboard_auth.dart",
       "native": [
-        "lib/services/dashboard_auth.dart:238",
-        "lib/services/dashboard_auth.dart:355"
+        "lib/services/dashboard_auth.dart:285",
+        "lib/services/dashboard_auth.dart:402"
       ],
       "limitations": "Supports opt-in setup and authenticated legacy-password upgrade. Upgrade credentials are bound to the verified connection and not persisted.",
       "verification": {
@@ -23298,7 +23298,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:58"
+        "lib/data/management/live_account_repository.dart:59"
       ],
       "limitations": null,
       "verification": {
@@ -23370,9 +23370,9 @@
       "batch": "4D",
       "repository": "lib/data/management/live_account_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:52",
-        "lib/mobile_ui/settings/live_account_page.dart:108",
-        "lib/mobile_ui/settings/live_account_page.dart:115"
+        "lib/data/management/live_account_repository.dart:53",
+        "lib/mobile_ui/settings/live_account_page.dart:106",
+        "lib/mobile_ui/settings/live_account_page.dart:113"
       ],
       "limitations": "Completes activation or rotation by saving the matching system configuration. Protected changes can require a fresh current or pending-secret code.",
       "verification": {
@@ -23444,7 +23444,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:17",
+        "lib/data/management/live_maintenance_repository.dart:18",
         "lib/mobile_ui/settings/live_maintenance_page.dart:63"
       ],
       "limitations": null,
@@ -23517,7 +23517,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:55",
+        "lib/data/management/live_maintenance_repository.dart:57",
         "lib/mobile_ui/settings/live_maintenance_page.dart:169"
       ],
       "limitations": null,
@@ -23590,7 +23590,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:118"
+        "lib/data/management/live_maintenance_repository.dart:123"
       ],
       "limitations": null,
       "verification": {
@@ -23662,7 +23662,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:85"
+        "lib/data/management/live_maintenance_repository.dart:87"
       ],
       "limitations": null,
       "verification": {
@@ -23734,7 +23734,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:113"
+        "lib/data/management/live_maintenance_repository.dart:118"
       ],
       "limitations": null,
       "verification": {
@@ -23806,7 +23806,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:62"
+        "lib/data/management/live_maintenance_repository.dart:64"
       ],
       "limitations": null,
       "verification": {
@@ -23878,7 +23878,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:102"
+        "lib/data/management/live_maintenance_repository.dart:104"
       ],
       "limitations": null,
       "verification": {
@@ -23947,9 +23947,9 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:21",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:192",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:230"
+        "lib/data/management/live_maintenance_repository.dart:22",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:195",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:233"
       ],
       "limitations": null,
       "verification": {
@@ -24108,7 +24108,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:108"
+        "lib/data/management/live_core_management_repository.dart:115"
       ],
       "limitations": "Only exposed for the adapters supported by the pinned official Dashboard. The app applies returned fields to the form before saving the instance.",
       "verification": {
@@ -24180,7 +24180,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:81"
+        "lib/data/management/live_core_management_repository.dart:88"
       ],
       "limitations": null,
       "verification": {
@@ -24396,8 +24396,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/core/api/astrbot_api.dart:209",
-        "lib/data/conversations/live_chat_repository.dart:262"
+        "lib/data/conversations/live_chat_repository.dart:289"
       ],
       "limitations": "open_api.py: _build_streaming_chat_response sends SSE or a JSON error.",
       "verification": {
@@ -24469,7 +24468,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:62"
+        "lib/data/conversations/chat_records_repository.dart:65"
       ],
       "limitations": null,
       "verification": {
@@ -24544,8 +24543,8 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:77",
-        "lib/data/conversations/live_chat_repository.dart:60"
+        "lib/data/conversations/chat_records_repository.dart:80",
+        "lib/data/conversations/live_chat_repository.dart:70"
       ],
       "limitations": null,
       "verification": {
@@ -24617,7 +24616,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:101"
+        "lib/data/conversations/live_chat_repository.dart:117"
       ],
       "limitations": null,
       "verification": {
@@ -24701,7 +24700,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:285"
+        "lib/data/conversations/live_chat_repository.dart:312"
       ],
       "limitations": "chat.py: regenerate_chat_message delegates to _send_chat.",
       "verification": {
@@ -24768,7 +24767,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:320"
+        "lib/data/conversations/live_chat_repository.dart:348"
       ],
       "limitations": "官方停止接口只接受主 WebChat 会话 ID。分支 SSE 支持停止本机接收及重新打开分支读取进度。",
       "verification": {
@@ -24840,7 +24839,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:194"
+        "lib/data/conversations/live_chat_repository.dart:220"
       ],
       "limitations": null,
       "verification": {
@@ -24921,7 +24920,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/live_chat_repository.dart",
       "native": [
-        "lib/data/conversations/live_chat_repository.dart:253"
+        "lib/data/conversations/live_chat_repository.dart:280"
       ],
       "limitations": "chat.py: send_chat_thread_message delegates to _send_chat.",
       "verification": {
@@ -25043,7 +25042,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:121"
+        "lib/data/conversations/chat_files_repository.dart:125"
       ],
       "limitations": null,
       "verification": {
@@ -25212,7 +25211,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:251"
+        "lib/data/management/live_core_management_repository.dart:258"
       ],
       "limitations": null,
       "verification": {
@@ -25284,7 +25283,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:219"
+        "lib/data/conversations/chat_records_repository.dart:222"
       ],
       "limitations": null,
       "verification": {
@@ -25356,7 +25355,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:236"
+        "lib/data/conversations/chat_records_repository.dart:239"
       ],
       "limitations": "conversations.py returns an attachment with its requested export format.",
       "verification": {
@@ -25428,7 +25427,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:103"
+        "lib/data/management/live_extension_repository.dart:104"
       ],
       "limitations": null,
       "verification": {
@@ -25500,7 +25499,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:122"
+        "lib/data/management/live_extension_repository.dart:123"
       ],
       "limitations": null,
       "verification": {
@@ -25640,7 +25639,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:33"
+        "lib/data/conversations/chat_files_repository.dart:34"
       ],
       "limitations": null,
       "verification": {
@@ -25712,7 +25711,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:100"
+        "lib/data/conversations/chat_files_repository.dart:104"
       ],
       "limitations": null,
       "verification": {
@@ -25784,7 +25783,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:67"
+        "lib/data/conversations/chat_files_repository.dart:68"
       ],
       "limitations": null,
       "verification": {
@@ -25856,7 +25855,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:91"
+        "lib/data/conversations/chat_files_repository.dart:96"
       ],
       "limitations": null,
       "verification": {
@@ -25928,7 +25927,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:42"
+        "lib/data/conversations/chat_files_repository.dart:43"
       ],
       "limitations": null,
       "verification": {
@@ -26000,7 +25999,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_files_repository.dart",
       "native": [
-        "lib/data/conversations/chat_files_repository.dart:84"
+        "lib/data/conversations/chat_files_repository.dart:85"
       ],
       "limitations": "上传分片回执丢失时核对 received_chunks，已接收的分片继续上传，未确认的上传可取消及重新发起。",
       "verification": {
@@ -26182,7 +26181,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:29"
+        "lib/data/management/live_content_repository.dart:30"
       ],
       "limitations": null,
       "verification": {
@@ -26258,7 +26257,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:80"
+        "lib/data/management/live_content_repository.dart:81"
       ],
       "limitations": null,
       "verification": {
@@ -26334,7 +26333,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:99"
+        "lib/data/management/live_content_repository.dart:100"
       ],
       "limitations": null,
       "verification": {
@@ -26410,7 +26409,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:91"
+        "lib/data/management/live_content_repository.dart:92"
       ],
       "limitations": null,
       "verification": {
@@ -26486,7 +26485,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:116"
+        "lib/data/management/live_content_repository.dart:117"
       ],
       "limitations": null,
       "verification": {
@@ -26558,7 +26557,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:154"
+        "lib/data/management/live_extension_repository.dart:155"
       ],
       "limitations": null,
       "verification": {
@@ -26630,7 +26629,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:131"
+        "lib/data/management/live_extension_repository.dart:132"
       ],
       "limitations": null,
       "verification": {
@@ -26717,7 +26716,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:148"
+        "lib/data/management/live_extension_repository.dart:149"
       ],
       "limitations": null,
       "verification": {
@@ -26870,7 +26869,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:47"
+        "lib/data/management/live_extension_repository.dart:48"
       ],
       "limitations": null,
       "verification": {
@@ -26942,7 +26941,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:24"
+        "lib/data/management/live_extension_repository.dart:25"
       ],
       "limitations": null,
       "verification": {
@@ -27014,7 +27013,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:36"
+        "lib/data/management/live_extension_repository.dart:37"
       ],
       "limitations": null,
       "verification": {
@@ -27086,7 +27085,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:61"
+        "lib/data/management/live_extension_repository.dart:62"
       ],
       "limitations": null,
       "verification": {
@@ -27158,7 +27157,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:172"
+        "lib/data/management/live_maintenance_repository.dart:177"
       ],
       "limitations": null,
       "verification": {
@@ -28424,7 +28423,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:179"
+        "lib/data/management/live_core_management_repository.dart:186"
       ],
       "limitations": null,
       "verification": {
@@ -28509,7 +28508,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:164"
+        "lib/data/management/live_core_management_repository.dart:171"
       ],
       "limitations": null,
       "verification": {
@@ -28655,7 +28654,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:169"
+        "lib/data/management/live_core_management_repository.dart:176"
       ],
       "limitations": null,
       "verification": {
@@ -28739,7 +28738,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:205"
+        "lib/data/management/live_core_management_repository.dart:212"
       ],
       "limitations": null,
       "verification": {
@@ -28820,7 +28819,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:200"
+        "lib/data/management/live_core_management_repository.dart:207"
       ],
       "limitations": null,
       "verification": {
@@ -29031,7 +29030,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:266"
+        "lib/data/conversations/chat_records_repository.dart:269"
       ],
       "limitations": null,
       "verification": {
@@ -29103,7 +29102,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:316"
+        "lib/data/conversations/chat_records_repository.dart:319"
       ],
       "limitations": null,
       "verification": {
@@ -29175,7 +29174,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:328"
+        "lib/data/conversations/chat_records_repository.dart:331"
       ],
       "limitations": null,
       "verification": {
@@ -29247,7 +29246,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:186"
+        "lib/data/management/live_content_repository.dart:188"
       ],
       "limitations": null,
       "verification": {
@@ -29331,7 +29330,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:191"
+        "lib/data/management/live_content_repository.dart:193"
       ],
       "limitations": null,
       "verification": {
@@ -29403,7 +29402,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:225"
+        "lib/data/management/live_content_repository.dart:227"
       ],
       "limitations": null,
       "verification": {
@@ -29475,7 +29474,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:210"
+        "lib/data/management/live_content_repository.dart:212"
       ],
       "limitations": null,
       "verification": {
@@ -29547,7 +29546,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:218"
+        "lib/data/management/live_content_repository.dart:220"
       ],
       "limitations": "Promotion and synchronization are separate user actions. The server enforces available release stages.",
       "verification": {
@@ -29619,7 +29618,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:237"
+        "lib/data/management/live_content_repository.dart:239"
       ],
       "limitations": null,
       "verification": {
@@ -29691,7 +29690,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:233"
+        "lib/data/management/live_content_repository.dart:235"
       ],
       "limitations": null,
       "verification": {
@@ -29763,7 +29762,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:229"
+        "lib/data/management/live_content_repository.dart:231"
       ],
       "limitations": null,
       "verification": {
@@ -29835,7 +29834,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:187"
+        "lib/data/management/live_maintenance_repository.dart:192"
       ],
       "limitations": null,
       "verification": {
@@ -29907,7 +29906,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:191"
+        "lib/data/management/live_maintenance_repository.dart:196"
       ],
       "limitations": null,
       "verification": {
@@ -29979,7 +29978,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:196"
+        "lib/data/management/live_maintenance_repository.dart:201"
       ],
       "limitations": null,
       "verification": {
@@ -30051,7 +30050,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:200"
+        "lib/data/management/live_maintenance_repository.dart:205"
       ],
       "limitations": null,
       "verification": {
@@ -30123,8 +30122,8 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:181",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:518"
+        "lib/data/management/live_maintenance_repository.dart:186",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:521"
       ],
       "limitations": null,
       "verification": {
@@ -30187,7 +30186,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:176"
+        "lib/data/management/live_maintenance_repository.dart:181"
       ],
       "limitations": null,
       "verification": {
@@ -30259,7 +30258,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:172"
+        "lib/data/management/live_extension_repository.dart:173"
       ],
       "limitations": null,
       "verification": {
@@ -30322,7 +30321,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:190"
+        "lib/data/management/live_extension_repository.dart:191"
       ],
       "limitations": null,
       "verification": {
@@ -30394,7 +30393,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:162"
+        "lib/data/management/live_maintenance_repository.dart:167"
       ],
       "limitations": null,
       "verification": {
@@ -30466,8 +30465,8 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:168",
-        "lib/mobile_ui/settings/live_maintenance_page.dart:361"
+        "lib/data/management/live_maintenance_repository.dart:173",
+        "lib/mobile_ui/settings/live_maintenance_page.dart:364"
       ],
       "limitations": null,
       "verification": {
@@ -30658,7 +30657,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:87"
+        "lib/data/management/live_extension_repository.dart:88"
       ],
       "limitations": null,
       "verification": {
@@ -30743,7 +30742,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:86"
+        "lib/data/management/live_core_management_repository.dart:93"
       ],
       "limitations": null,
       "verification": {
@@ -30895,7 +30894,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:268"
+        "lib/data/management/live_core_management_repository.dart:275"
       ],
       "limitations": "Full configuration save compares a fresh server snapshot; the upstream API has no atomic revision precondition.",
       "verification": {
@@ -30967,7 +30966,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:292"
+        "lib/data/management/live_core_management_repository.dart:299"
       ],
       "limitations": null,
       "verification": {
@@ -31043,7 +31042,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:284"
+        "lib/data/management/live_core_management_repository.dart:291"
       ],
       "limitations": null,
       "verification": {
@@ -31129,7 +31128,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:189"
+        "lib/data/conversations/chat_records_repository.dart:192"
       ],
       "limitations": null,
       "verification": {
@@ -31205,7 +31204,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:34"
+        "lib/data/management/live_content_repository.dart:35"
       ],
       "limitations": null,
       "verification": {
@@ -31292,7 +31291,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:136"
+        "lib/data/management/live_extension_repository.dart:137"
       ],
       "limitations": null,
       "verification": {
@@ -31444,7 +31443,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:49"
+        "lib/data/management/live_extension_repository.dart:50"
       ],
       "limitations": null,
       "verification": {
@@ -31525,7 +31524,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:29"
+        "lib/data/management/live_extension_repository.dart:30"
       ],
       "limitations": null,
       "verification": {
@@ -32098,7 +32097,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:184"
+        "lib/data/management/live_core_management_repository.dart:191"
       ],
       "limitations": null,
       "verification": {
@@ -32257,7 +32256,7 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_core_management_repository.dart:159"
+        "lib/data/management/live_core_management_repository.dart:166"
       ],
       "limitations": null,
       "verification": {
@@ -32407,7 +32406,7 @@
       "batch": "4B",
       "repository": "lib/data/conversations/chat_records_repository.dart",
       "native": [
-        "lib/data/conversations/chat_records_repository.dart:271"
+        "lib/data/conversations/chat_records_repository.dart:274"
       ],
       "limitations": null,
       "verification": {
@@ -32500,7 +32499,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_content_repository.dart",
       "native": [
-        "lib/data/management/live_content_repository.dart:174"
+        "lib/data/management/live_content_repository.dart:176"
       ],
       "limitations": null,
       "verification": {
@@ -32652,8 +32651,8 @@
       "batch": "4C",
       "repository": "lib/data/management/live_core_management_repository.dart",
       "native": [
-        "lib/data/management/live_account_repository.dart:74",
-        "lib/data/management/live_core_management_repository.dart:267"
+        "lib/data/management/live_account_repository.dart:75",
+        "lib/data/management/live_core_management_repository.dart:274"
       ],
       "limitations": "Shared configuration editor retains dashboard credential fields. The separate account flow sets protected TOTP fields with verified authorization.",
       "verification": {
@@ -32726,7 +32725,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:185"
+        "lib/data/management/live_extension_repository.dart:186"
       ],
       "limitations": null,
       "verification": {
@@ -32804,7 +32803,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_extension_repository.dart",
       "native": [
-        "lib/data/management/live_extension_repository.dart:177"
+        "lib/data/management/live_extension_repository.dart:178"
       ],
       "limitations": null,
       "verification": {
@@ -32876,7 +32875,7 @@
       "batch": "4D",
       "repository": "lib/data/management/live_maintenance_repository.dart",
       "native": [
-        "lib/data/management/live_maintenance_repository.dart:149"
+        "lib/data/management/live_maintenance_repository.dart:154"
       ],
       "limitations": null,
       "verification": {

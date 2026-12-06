@@ -7,6 +7,7 @@ import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import 'chat_controls.dart';
+import 'conversation_list_page.dart';
 import 'live_chat_page.dart';
 import 'live_chat_records.dart';
 import 'live_conversation_groups.dart';
@@ -143,19 +144,14 @@ class _LiveConversationsPageState extends State<LiveConversationsPage> {
         return const DashboardSignInPrompt(title: '会话');
       final online = _session.verifiedChannel != null;
       final title = widget.projectTitle ?? '会话';
-      return PreviewPage(
+      return ConversationListPage(
         title: title,
-        trailing: ChatIconButton(
-          label: '新建会话',
-          icon: CupertinoIcons.square_pencil,
-          onPressed: _busy || !online ? null : _create,
-        ),
+        onCreate: _busy || !online ? null : _create,
+        onSearch: (value) => setState(() {
+          _search = value.trim().toLowerCase();
+          _selected.clear();
+        }),
         sections: [
-          CupertinoSearchTextField(
-            placeholder: '搜索会话',
-            onChanged: (value) =>
-                setState(() => _search = value.trim().toLowerCase()),
-          ),
           if (!online)
             const PreviewSection(rows: [PreviewRow(label: '面板连接中断')]),
           if (widget.projectId == null)

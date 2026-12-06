@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:convert';
+
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +18,10 @@ void main() {
       final raw = await store.preferences.getString(ConnectionStore.catalogKey);
       expect(raw, contains('example.org'));
       expect(raw, isNot(contains('test-only-password')));
-      expect((await store.readCredentials())?.secret, 'test-only-password');
+      expect(
+        (await store.readCredentials(profile.instanceId))?.secret,
+        'test-only-password',
+      );
 
       const keyProfile = ConnectionProfile(
         host: 'example.org',
@@ -28,18 +33,21 @@ void main() {
         const SshCredentials('test-key', passphrase: 'test-passphrase'),
       );
       expect(
-        (await store.readProfile())?.authentication,
+        (await store.readServers()).active?.authentication,
         Authentication.privateKey,
       );
-      expect((await store.readCredentials())?.passphrase, 'test-passphrase');
+      expect(
+        (await store.readCredentials(profile.instanceId))?.passphrase,
+        'test-passphrase',
+      );
       expect(
         (await store.secureStorage.readAll()).values.single,
         contains('test-key'),
       );
-      await store.deleteProfile();
+      await store.deleteProfile(profile.instanceId);
       await store.finishServerCleanup((_) async {});
-      expect(await store.readProfile(), isNull);
-      expect(await store.readCredentials(), isNull);
+      expect((await store.readServers()).active, isNull);
+      expect(await store.readCredentials(profile.instanceId), isNull);
       expect(await store.secureStorage.readAll(), isEmpty);
     },
   );
@@ -63,7 +71,7 @@ void main() {
         r'{"identity":"ssh://example.org:22\nalice\n127.0.0.1\n6185","port":32000}',
       );
 
-      final restored = (await store.readProfile())!;
+      final restored = (await store.readServers()).active!;
       expect(restored.instanceId, profile.instanceId);
       expect(
         (await store.readServers()).profiles.single.instanceId,
@@ -73,7 +81,10 @@ void main() {
         await store.preferences.getString(ConnectionStore.profileKey),
         isNull,
       );
-      expect((await store.readCredentials())?.secret, 'saved-password');
+      expect(
+        (await store.readCredentials(profile.instanceId))?.secret,
+        'saved-password',
+      );
       expect(await store.preferredPort(restored), 32000);
     },
   );
@@ -89,6 +100,21 @@ void main() {
       isNull,
     );
     await store.forgetPort(profile);
+    expect(await store.preferredPort(profile), isNull);
+  });
+
+  test('A damaged legacy browser port falls back to a new port', () async {
+    final store = testStore();
+    for (final value in [
+      '{',
+      '[]',
+      jsonEncode({'identity': profile.instanceId, 'port': '32000'}),
+      jsonEncode({'identity': profile.instanceId, 'port': 70000}),
+    ]) {
+      await store.preferences.setString('webui.origin', value);
+      expect(await store.preferredPort(profile), isNull);
+    }
+    await store.savePort(profile, 70000);
     expect(await store.preferredPort(profile), isNull);
   });
 
@@ -127,9 +153,15 @@ void main() {
     await store.savePort(primary, 32000);
     await store.savePort(secondary, 32001);
     await store.selectServer(secondary.instanceId);
-    expect((await store.readCredentials())?.secret, 'secondary-password');
+    expect(
+      (await store.readCredentials(secondary.instanceId))?.secret,
+      'secondary-password',
+    );
     await store.selectServer(primary.instanceId);
-    expect((await store.readCredentials())?.secret, 'primary-password');
+    expect(
+      (await store.readCredentials(primary.instanceId))?.secret,
+      'primary-password',
+    );
 
     await store.save(replacement, null, replacing: primary);
     await expectLater(
@@ -141,7 +173,10 @@ void main() {
     final cleaned = <String>[];
     await store.finishServerCleanup((id) async => cleaned.add(id));
     expect(cleaned, [primary.instanceId]);
-    expect((await store.readProfile())?.instanceId, replacement.instanceId);
+    expect(
+      (await store.readServers()).active?.instanceId,
+      replacement.instanceId,
+    );
     expect(await store.readCredentials(primary.instanceId), isNull);
     expect(await store.readDashboardCredential(primary.instanceId), isNull);
     expect(await store.readPin(primary.sshPinKey), isNull);

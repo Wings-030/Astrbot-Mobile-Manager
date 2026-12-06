@@ -5,7 +5,7 @@ import '../../core/api/dashboard_resources.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../../data/overview/overview_repository.dart';
-import '../management/service_list_page.dart';
+import '../management/service_category.dart';
 import 'activity_metric.dart';
 import 'activity_summary.dart';
 

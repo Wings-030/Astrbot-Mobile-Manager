@@ -211,8 +211,12 @@ void main() {
           SharedPreferencesAsync(),
           const FlutterSecureStorage(),
         );
-        expect((await formal.readProfile())?.host, 'example.test');
-        expect((await formal.readCredentials())?.secret, 'saved-test-password');
+        final active = (await formal.readServers()).active!;
+        expect(active.host, 'example.test');
+        expect(
+          (await formal.readCredentials(active.instanceId))?.secret,
+          'saved-test-password',
+        );
         expect(
           await formal.readPin('example.test:22'),
           'saved-test-fingerprint',

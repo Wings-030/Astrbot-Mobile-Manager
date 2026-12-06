@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager · 架构重构与实施方案
 
-> 状态：Phase 1–3 已完成代码实现，后续阶段按方案推进\
+> 状态：Phase 1–7 已进入维护者验收交接，构建、真实 API 联调及设备验收由维护者安排。参见 [Phase 7 交接](architecture/PHASE_7.md)。\
 > 日期：2026-12-04  
 > 项目：[Wings-030/Astrbot-Mobile-Manager](https://github.com/Wings-030/Astrbot-Mobile-Manager)  
 > 本次客户端源码核对基线：`1c06c433fd5725b4c5355829c375dc6153d51a27`\
@@ -685,6 +685,6 @@ Phase 1 已完成代码实施，后续阶段沿用其 SSH 通道、实例身份�
 
 实施顺序为 Phase 1 连接与认证 → Phase 2 完整 SDK → Phase 3 数据层 → Phase 4 全量真实业务接入 → Phase 5 实时与同步 → Phase 6 多服务器配置、直连与连接 UI → Phase 7 收尾与发布准备。
 
-[Phase 1](architecture/PHASE_1.md) 和 [Phase 2](architecture/PHASE_2.md) 已完成代码实现。Phase 2–4 作为同一重构周期内连续推进的完整 API 与业务迁移工程。
+[Phase 7 交接](architecture/PHASE_7.md) 记录本轮收尾后的代码、API 适配边界及维护者验收事项。
 
 本文件基于此前《AstrBot Mobile Manager：连接、API 与本地数据同步架构方案（修订版）》及已有仓库源码审查、Issue、归档操作和后续讨论重新编写。全量接入、阶段重新编号、延后直连、独立认证及无自动测试清单属于本次明确调整；更细的请求 generation、账号隔离、结果未知处理、消息关联和配置草稿限制属于新增设计建议。已实现阶段的源码入口和运行规则记录在对应阶段文档中，后续章节描述重构目标。

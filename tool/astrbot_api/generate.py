@@ -312,9 +312,7 @@ def native_references(records):
             symbol = match[1] or match[2]
             key = names.get(symbol)
             if key is None:
-                if symbol == 'chatStream':
-                    key = names['sendChatMessage']
-                elif symbol == 'readVersion':
+                if symbol == 'readVersion':
                     key = names['getVersion']
                 else:
                     continue

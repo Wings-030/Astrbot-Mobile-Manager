@@ -50,48 +50,30 @@ class _LiveDashboardState extends State<LiveDashboard> {
         theme: widget.theme,
         glassMode: _glassMode,
         reduceTransparency: _reduceTransparency,
-        tabs: [
-          (
-            label: '概览',
-            icon: CupertinoIcons.chart_bar,
-            builder: (_) => LiveOverviewPage(
-              session: _session,
-              onOpenWebUi: widget.onOpenWebUi,
-              onOpenPluginView: widget.onOpenPluginView,
-              onOpenConnection: widget.onOpenConnection,
-            ),
-          ),
-          (
-            label: '会话',
-            icon: CupertinoIcons.chat_bubble_2,
-            builder: (_) => LiveConversationsPage(
-              session: _session,
-              onOpenWebUi: widget.onOpenWebUi,
-            ),
-          ),
-          (
-            label: '管理',
-            icon: CupertinoIcons.square_grid_2x2,
-            builder: (_) => LiveManagementPage(
-              session: _session,
-              onOpenWebUi: widget.onOpenWebUi,
-              onOpenPluginView: widget.onOpenPluginView,
-            ),
-          ),
-          (
-            label: '设置',
-            icon: CupertinoIcons.gear,
-            builder: (_) => LiveSettingsPage(
-              session: _session,
-              onThemeSelected: widget.onThemeSelected,
-              onGlassSelected: (mode) => setState(() => _glassMode = mode),
-              onReduceTransparencyChanged: (value) =>
-                  setState(() => _reduceTransparency = value),
-              onOpenServer: widget.onOpenServer,
-              onOpenWebUi: widget.onOpenWebUi,
-            ),
-          ),
-        ],
+        overview: (_) => LiveOverviewPage(
+          session: _session,
+          onOpenWebUi: widget.onOpenWebUi,
+          onOpenPluginView: widget.onOpenPluginView,
+          onOpenConnection: widget.onOpenConnection,
+        ),
+        conversations: (_) => LiveConversationsPage(
+          session: _session,
+          onOpenWebUi: widget.onOpenWebUi,
+        ),
+        management: (_) => LiveManagementPage(
+          session: _session,
+          onOpenWebUi: widget.onOpenWebUi,
+          onOpenPluginView: widget.onOpenPluginView,
+        ),
+        settings: (_) => LiveSettingsPage(
+          session: _session,
+          onThemeSelected: widget.onThemeSelected,
+          onGlassSelected: (mode) => setState(() => _glassMode = mode),
+          onReduceTransparencyChanged: (value) =>
+              setState(() => _reduceTransparency = value),
+          onOpenServer: widget.onOpenServer,
+          onOpenWebUi: widget.onOpenWebUi,
+        ),
       ),
     ),
   );

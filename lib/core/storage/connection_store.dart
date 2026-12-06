@@ -150,7 +150,11 @@ class ConnectionStore {
     // The legacy slot, SSH pin and instance ID still resolve to the same
     // secure storage and database records after the catalog is committed.
     await _writeCatalog(catalog);
-    await preferences.remove(profileKey);
+    try {
+      await preferences.remove(profileKey);
+    } on Exception {
+      // The catalog is already usable. Foreground cleanup retries the removal.
+    }
     return catalog;
   }
 
@@ -165,14 +169,10 @@ class ConnectionStore {
     );
   });
 
-  Future<ConnectionProfile?> readProfile() async =>
-      (await readServers()).active;
-
-  Future<SshCredentials?> readCredentials([String? instanceId]) =>
+  Future<SshCredentials?> readCredentials(String instanceId) =>
       _withCatalog(() async {
         final catalog = await _readCatalog();
-        final ref =
-            catalog.entries[instanceId ?? catalog.activeId]?.credentialsRef;
+        final ref = catalog.entries[instanceId]?.credentialsRef;
         if (ref == null) return null;
         final secret = await secureStorage.read(key: '$_credentialsPrefix$ref');
         if (secret == null) return null;
@@ -251,14 +251,12 @@ class ConnectionStore {
     await _writeCatalog(catalog);
   });
 
-  Future<void> deleteProfile([String? instanceId]) => _withCatalog(() async {
+  Future<void> deleteProfile(String instanceId) => _withCatalog(() async {
     final catalog = await _readCatalog();
-    final id = instanceId ?? catalog.activeId;
-    final server = catalog.entries[id];
+    final server = catalog.entries.remove(instanceId);
     if (server == null) return;
-    catalog.entries.remove(id);
-    catalog.retired[id!] = server;
-    if (catalog.activeId == id) catalog.activeId = null;
+    catalog.retired[instanceId] = server;
+    if (catalog.activeId == instanceId) catalog.activeId = null;
     await _writeCatalog(catalog);
   });
 
@@ -281,6 +279,9 @@ class ConnectionStore {
       ]);
       catalog.retired.remove(id);
       await _writeCatalog(catalog);
+    }
+    if (await preferences.getString(profileKey) != null) {
+      await preferences.remove(profileKey);
     }
   });
 
@@ -313,11 +314,21 @@ class ConnectionStore {
 
   Future<int?> preferredPort(ConnectionProfile profile) async {
     final port = await preferences.getInt(_portKey(profile));
-    if (port != null || profile.id != null) return port;
+    if (port != null || profile.id != null) {
+      return port != null && port > 0 && port <= 65535 ? port : null;
+    }
     final raw = await preferences.getString('webui.origin');
     if (raw == null) return null;
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    return data['identity'] == profile.instanceId ? data['port'] as int : null;
+    try {
+      if (jsonDecode(raw)
+          case {'identity': final String id, 'port': final int port}
+          when id == profile.instanceId && port > 0 && port <= 65535) {
+        return port;
+      }
+    } on FormatException {
+      // A damaged legacy preference can be replaced by the next tunnel bind.
+    }
+    return null;
   }
 
   Future<void> savePort(ConnectionProfile profile, int port) =>

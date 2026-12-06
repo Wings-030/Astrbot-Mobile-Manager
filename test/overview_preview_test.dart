@@ -4,6 +4,7 @@ import 'package:astrbot_mobile_manager/mobile_ui/components/activity_chart.dart'
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_data.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_store.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/management/service_category.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/management/service_list_page.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

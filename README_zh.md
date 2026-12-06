@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager
 
-[English](README.md) · v0.2.0-alpha.1 · AGPL-3.0-or-later
+[English](README.md) · AGPL-3.0-or-later
 
 AstrBot Mobile Manager 是一个独立的非官方社区客户端，通过 SSH、HTTPS 或受控网络 HTTP，在 iOS 与 Android 上使用原生界面和 AstrBot 官方 API 管理已部署的 AstrBot。
 
@@ -25,19 +25,19 @@ AstrBot Mobile Manager 是一个独立的非官方社区客户端，通过 SSH�
 
 ### 概览
 
-登录后显示服务器运行状态与今日活动：消息数量、Token 消耗各带一张 24 小时走势图，点开可看日/周趋势。下方列出消息平台、模型提供商、插件的运行与启用数量，以及今日活跃会话。SSH 断开时保留上次已知数据并标注更新时间。
+登录后可查看 CPU、内存、磁盘、服务状态和活动趋势。断线时保留最近一次读数及时间。日志页支持历史查询、筛选和实时接收。
 
 ### 会话
 
-支持查找会话、新建对话、查看最近会话与历史会话、浏览项目和工作区文本。进入会话后可以发送文本消息、接收 SSE 流式回复、中途停止生成，也能重命名和删除会话。
+搜索近期及历史会话，管理分组、项目、工作区文件和附件。原生聊天支持 SSE 流式回复、停止生成及实时语音。
 
 ### 管理
 
-可以查看平台、提供商、插件等资源列表，并对支持的项目执行启停。资源页覆盖配置文件、会话映射、人格、子代理、知识库、计划任务、文转图模板、插件市场、命令、工具、MCP、Skills、日志、Trace 和备份。能读取的内容取决于服务端暴露的 API。
+可编辑消息平台、模型提供商和配置档案，管理插件及其市场源，以及路由、命令、工具、人格、子代理、知识库、计划任务、MCP、Skills 和文转图。可用操作取决于服务端版本。
 
 ### 设置
 
-外观支持跟随系统、浅色、深色，可减少透明度并对比材质效果。可管理服务器配置、查看当前连接状态、管理面板账号。系统与维护中提供运行信息、服务器备份和重启实例。
+可切换已保存的服务器，管理面板账号和 API Key。系统与维护提供运行信息、备份与恢复、存储、更新和依赖管理。外观可跟随系统、选择浅色或深色、减少透明度及查看材质对照。
 
 ### WebUI 兼容入口
 
@@ -80,7 +80,7 @@ App 优先复用可用的本地端口。本地端口变化时，原生登录仍�
 
 手动构建时，打开 **Actions → Mobile build and release → Run workflow**，选定分支，运行完成后从 **Artifacts** 下载两个安装包。
 
-离线界面演示与真实 API 客户端是分开的：**Actions → UI Preview Build** 或本地 `flutter run -t lib/main_preview.dart` 只跑内置样例数据，不连接服务器。
+**Actions → UI Preview Build** 使用 `lib/main_preview.dart` 和内存样例数据。双端 Test Preview Build 以及正式发布工作流使用 `lib/main.dart` 连接真实 AstrBot。
 
 ## 开发与构建
 
@@ -107,16 +107,15 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 
 ## 已知限制
 
-- 这是 `0.2.0-alpha.1` 预览版，接口覆盖随 AstrBot 版本变化，部分资源页可能读不到数据或提示不支持。
-- 目前界面只有简体中文，WebUI 的语言与外观仍由 AstrBot 控制。
-- 客户端实现的是官方 HTTP API 的一个子集，管理操作只对已验证的端点开放。
-- 一次只保存一份连接配置，也只连接一个 AstrBot 实例。
+- SDK 固定适配 AstrBot v4.30.3。旧版本可能缺少部分接口，动态插件页面通过官方 WebUI 打开。详见 [API 兼容与验收记录](docs/architecture/PHASE_7.md#api-与兼容性)。
+- 原生界面使用简体中文，WebUI 的语言和外观由 AstrBot 控制。
+- 可保存多个服务器配置，同时使用一个活动连接。
 
-## 初版范围与上游
+## 使用范围与上游
 
 客户端一次连接一个 AstrBot 实例。内嵌 WebUI 的顶层页面限于当前隧道地址，Android 一次可导出一个最多 256 MiB 的文件。个别插件页面可能依赖独立浏览器中的额外能力。
 
-上游项目和文档包括 [AstrBot](https://github.com/AstrBotDevs/AstrBot)、[AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop)、[AstrBot 官方网站](https://astrbot.app/)、[官方最终用户许可协议](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md)与[项目声明](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md)。本项目为独立开发的社区客户端，与 AstrBotDevs 无关。开发时核对的上游版本为 [AstrBot f37e158](https://github.com/AstrBotDevs/AstrBot/tree/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce)与 [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9)。
+上游项目和文档包括 [AstrBot](https://github.com/AstrBotDevs/AstrBot)、[AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop)、[AstrBot 官方网站](https://astrbot.app/)、[官方最终用户许可协议](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md)与[项目声明](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md)。本项目为独立开发的社区客户端。API 固定适配 [AstrBot v4.30.3](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f)，启动图标来自 [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9)。
 
 ## 开源许可
 

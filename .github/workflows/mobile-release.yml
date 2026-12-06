@@ -46,7 +46,7 @@ jobs:
           python -m pip install paramiko==5.1.0
           flutter test --no-pub
       - name: Build installable test APK
-        run: flutter build apk --debug --no-pub
+        run: flutter build apk --debug --no-pub -t lib/main.dart
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: astrbot-mobile-android-test-apk
@@ -86,7 +86,7 @@ jobs:
           python -m pip install paramiko==5.1.0
           flutter test --no-pub
       - name: Compile iOS Release App without signing
-        run: flutter build ios --release --no-codesign --no-pub
+        run: flutter build ios --release --no-codesign --no-pub -t lib/main.dart
       - name: Package unsigned IPA
         run: python tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-unsigned.ipa
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -143,4 +143,4 @@ jobs:
           else
             args+=(--generate-notes)
           fi
-          gh release create "$RELEASE_TAG" "$apk" "$ipa" "${args[@]}"
+          gh release create "$RELEASE_TAG" "$apk" "$ipa" THIRD_PARTY_NOTICES.md "${args[@]}"

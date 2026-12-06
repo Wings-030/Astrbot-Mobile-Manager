@@ -39,14 +39,12 @@ class AstrBotOverview {
   final ProcessResources? processResources;
 }
 
-/// Compatibility entry point for the existing native business pages.
+/// Authenticated SDK access and native overview data for one dashboard session.
 class AstrBotApi {
   AstrBotApi(this._network, this._auth);
 
   final DashboardNetwork _network;
   final DashboardAuth _auth;
-
-  AstrBotSdk get sdk => _auth.sdk;
 
   AstrBotSdk get verifiedSdk {
     if (!_auth.verifiedOnChannel) {
@@ -173,6 +171,7 @@ class AstrBotApi {
     required bool tokens,
     required bool weekly,
   }) async {
+    final sdk = verifiedSdk;
     final data = _asObject(
       await (tokens
           ? sdk.getProviderTokenStats(days: weekly ? 7 : 1)
@@ -202,16 +201,6 @@ class AstrBotApi {
           ),
     ];
   }
-
-  Stream<Map<String, dynamic>> chatStream(
-    ChatRequest body, {
-    CancelToken? cancellation,
-  }) => sdk
-      .sendChatMessage(
-        body: body,
-        options: ApiCallOptions(cancellation: cancellation),
-      )
-      .map((event) => _asObject(event.decodeJson()));
 }
 
 Map<String, dynamic> _asObject(Object? value) {

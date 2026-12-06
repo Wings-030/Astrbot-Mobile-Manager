@@ -492,9 +492,13 @@ class _ManagerHomeState extends State<_ManagerHome> {
   void dispose() {
     _lifecycle.dispose();
     _dashboard?.dispose();
-    unawaited(_database.close());
     _network.dispose();
     _connection.dispose();
+    for (final drafts in _drafts.values) {
+      drafts.clear();
+    }
+    _drafts.clear();
+    unawaited(_database.close());
     _refresh.dispose();
     _servers.dispose();
     super.dispose();

@@ -45,15 +45,17 @@ python -m pip install -r tool/astrbot_api/requirements.txt
 python tool/astrbot_api/generate.py
 ```
 
-[原始 YAML](api/openapi-v1.yaml) 与生成器 JAR 均校验固定 SHA-256。生成阶段保留 OpenAPI 3.1，将类型数组和 `nullable` 统一为显式空值分支，并应用有来源的[协议修正](../../tool/astrbot_api/patches.json)。[dart-dio 模板](../../tool/astrbot_api/templates/api.mustache) 生成调用方法，脚本生成 JSON 模型。产物位于 [`lib/core/api/generated/`](../../lib/core/api/generated/)。
+[原始 YAML](api/openapi-v1.yaml) 与生成器 JAR 均校验固定 SHA-256。生成阶段保留 OpenAPI 3.1，将类型数组和 `nullable` 统一为显式空值分支，并按 [generator.json](../../tool/astrbot_api/generator.json) 应用自定义模板。操作级鉴权、别名和协议差异的改写及依据见 [patches.json](../../tool/astrbot_api/patches.json)。[dart-dio 模板](../../tool/astrbot_api/templates/api.mustache) 生成调用方法，脚本生成 JSON 模型。产物位于 [`lib/core/api/generated/`](../../lib/core/api/generated/)。
 
-复核 7.17.0 的 `json_serializable` Beta 输出时，`SuccessEnvelope.data` 为 `Object?`，`SessionRuleRequest.profileId` 等字段只生成普通可空属性，构造函数无法表达省略与显式 `null` 两种调用意图。项目模型使用 `ApiField` 表示该区别，开放配置和复杂联合保留 JSON 结构。生成配置中的 `built_value` 仅用于加载 `dart-dio` 模板，应用依赖无需引入 `built_value`、`json_serializable`、`build_runner` 或 `analyzer`。 [dart-dio 生成器文档](https://openapi-generator.tech/docs/generators/dart-dio/)
+复核 7.17.0 的 `json_serializable` Beta 输出时，`SuccessEnvelope.data` 为 `Object?`，`SessionRuleRequest.profileId` 等字段只生成普通可空属性，构造函数无法表达省略与显式 `null` 两种调用意图。项目模型使用 `ApiField` 表示该区别，开放配置和复杂联合保留 JSON 结构。生成配置中的 `built_value` 用于加载 `dart-dio` 模板。SDK 使用 Python、Java 和 Dart formatter 生成。Drift 单独通过 `build_runner` 生成数据库代码。 [dart-dio 生成器文档](https://openapi-generator.tech/docs/generators/dart-dio/)
 
 重审服务端路由时指定持有固定提交的上游 Git 仓库，并重采集正式原生引用。脚本直接读取 Git 对象。
 
 ```powershell
 python tool/astrbot_api/generate.py --upstream-git F:/AstrBot --refresh-native
 ```
+
+`--upstream-git` 重新提取 `server.source`、处理函数和实际鉴权。`--refresh-native` 刷新正式调用点与兼容路由的源码行号。`clientBaseline` 是 Phase 2 的历史比较基线，当前汇总读取 `counts`，真机与服务端结果记录在各操作的 `verification`。 [Phase 7 交接](PHASE_7.md)
 
 ### 协议与版本兼容
 

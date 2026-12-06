@@ -186,7 +186,7 @@ void main() {
       }
     });
     await auth.signIn('panel', 'test-only');
-    final logs = LiveLogRepository(() => api.sdk);
+    final logs = LiveLogRepository(() => auth.sdk);
     addTearDown(logs.dispose);
     final received = Completer<void>();
     logs.addListener(() {
@@ -310,21 +310,22 @@ void main() {
       }
     });
     await auth.signIn('panel', 'test-only');
-    await api.sdk.setProviderEnabledById(
+    await api.verifiedSdk.setProviderEnabledById(
       body: SetProviderEnabledByIdBody(
         providerId: 'model/vendor?variant',
         enabled: false,
       ),
     );
     expect(settingsChanged, isTrue);
-    final events = await api
-        .chatStream(
-          ChatRequest(
+    final events = await api.verifiedSdk
+        .sendChatMessage(
+          body: ChatRequest(
             sessionId: 'session-1',
             message: [MessagePart(typeValue: 'plain', text: '你好')],
             enableStreaming: true,
           ),
         )
+        .map((event) => event.decodeJson())
         .toList();
     expect(events, [
       {'type': 'plain', 'data': '答复'},
@@ -407,15 +408,15 @@ void main() {
       }
     });
     await auth.signIn('panel', 'test-only');
-    final read = api.sdk.getStats();
+    final read = auth.sdk.getStats();
     final creation = expectLater(
-      api.sdk.createChatSession(
+      auth.sdk.createChatSession(
         options: const ApiCallOptions(retryOnReconnect: false),
       ),
       throwsA(_problem(AstrBotApiProblem.unavailable)),
     );
     final mutation = expectLater(
-      api.sdk.restartCore(),
+      auth.sdk.restartCore(),
       throwsA(_problem(AstrBotApiProblem.unavailable)),
     );
     await Future.wait(received.map((request) => request.future));
@@ -451,7 +452,7 @@ void main() {
       });
       await auth.signIn('panel', 'test-only');
       final read = expectLater(
-        api.sdk.getStats(),
+        auth.sdk.getStats(),
         throwsA(_problem(AstrBotApiProblem.unavailable)),
       );
       await received.future;

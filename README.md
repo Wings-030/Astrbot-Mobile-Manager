@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager
 
-[简体中文](README_zh.md) · v0.2.0-alpha.1 · AGPL-3.0-or-later
+[简体中文](README_zh.md) · AGPL-3.0-or-later
 
 AstrBot Mobile Manager is an independent, unofficial iOS and Android client. It manages existing AstrBot deployments through a native Cupertino interface using the official AstrBot API over SSH, HTTPS, or private-network HTTP.
 
@@ -25,19 +25,19 @@ A floating Liquid Glass navigation bar switches between the four modules without
 
 ### Overview
 
-After sign-in the page shows server status and today's activity: message count and token usage, each with a 24-hour chart that opens into a daily or weekly trend. Below that are the running and enabled counts for messaging platforms, model providers and plugins, plus today's active sessions. If SSH drops, the last known values stay on screen with their timestamp.
+After sign-in, the overview shows CPU, memory and disk usage, activity trends and service status. If the connection drops, the last known readings stay visible with their timestamp. The logs page offers history, search, filters and a live stream.
 
 ### Conversations
 
-Search sessions, start a new conversation, browse recent and historical sessions, projects and workspace text. Inside a conversation you can send text, receive SSE streaming replies, stop generation mid-stream, rename the session, and delete it.
+Search recent and historical conversations, manage groups and projects, and work with files and attachments. Native chat supports SSE streaming replies, stopping a run and live voice.
 
 ### Management
 
-Lists platforms, providers and plugins, and can toggle the ones the API supports. Resource pages cover configuration profiles, session routing, personas, sub-agents, knowledge bases, scheduled jobs, text-to-image templates, the plugin market, commands, tools, MCP servers, skills, logs, traces and backups. What is readable depends on the endpoints your AstrBot exposes.
+Configure platforms, model providers and profiles, manage plugins and marketplace sources, and operate routes, commands, tools, personas, sub-agents, knowledge bases, scheduled jobs, MCP, Skills and text-to-image templates. Available actions depend on the server version.
 
 ### Settings
 
-Appearance follows the system or switches between light and dark, with reduced transparency and a material comparison view. Settings also covers saved servers, connection status, and the dashboard account. System and maintenance covers runtime information, server backups, and restarting the instance.
+Switch between saved servers and manage the dashboard account and API keys. System and maintenance covers runtime information, backups and restores, storage, updates and dependency installation. Appearance includes system, light and dark themes, reduced transparency and a material comparison view.
 
 ### WebUI compatibility entry
 
@@ -80,7 +80,7 @@ Pushing a tag such as `v0.2.0-alpha.1` runs analysis, tests and builds on both p
 
 For a manual build, open **Actions → Mobile build and release → Run workflow**, pick a branch, and download both packages under **Artifacts**.
 
-The offline demo is separate from the live client: **Actions → UI Preview Build**, or `flutter run -t lib/main_preview.dart` locally, runs on bundled sample data and never contacts a server.
+The **UI Preview Build** workflow uses `lib/main_preview.dart` and in-memory sample data. The platform Test Preview Build workflows and the release workflow build the live client from `lib/main.dart`.
 
 ## Build and test
 
@@ -107,16 +107,15 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 
 ## Known limitations
 
-- This is a `0.2.0-alpha.1` preview. Endpoint coverage follows the AstrBot version, so some resource pages can return nothing or report unsupported operations.
-- The interface is Simplified Chinese only; WebUI language and appearance stay under AstrBot's control.
-- The app implements a subset of the official HTTP API and only offers management actions for verified endpoints.
-- One saved connection and one AstrBot instance at a time.
+- The SDK targets AstrBot v4.30.3. Older versions may lack some endpoints. Plugin-defined pages use the official WebUI. See the [compatibility and verification record](docs/architecture/PHASE_7.md#api-与兼容性).
+- The native interface is in Simplified Chinese. AstrBot controls the WebUI language and appearance.
+- You can save multiple server profiles and use one active connection at a time.
 
 ## Scope and upstream
 
 The client connects to one AstrBot instance at a time. Embedded WebUI top-level navigation stays on the tunnel origin, and Android exports one file at a time up to 256 MiB. Some plugin pages can require browser capabilities beyond the embedded WebView.
 
-The upstream projects and relevant documents are [AstrBot](https://github.com/AstrBotDevs/AstrBot), [AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop), the [official site](https://astrbot.app/), the upstream [EULA](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md) and [project notice](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md). This client is independent of AstrBotDevs. The upstream implementation was reviewed at [AstrBot f37e158](https://github.com/AstrBotDevs/AstrBot/tree/f37e158dc1a5b5f2d90515a937e1c1aabde6b4ce) and [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9).
+The upstream projects and relevant documents are [AstrBot](https://github.com/AstrBotDevs/AstrBot), [AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop), the [official site](https://astrbot.app/), the upstream [EULA](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md) and [project notice](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md). This client is independent of AstrBotDevs. The API is pinned to [AstrBot v4.30.3](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f). The launcher artwork comes from [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9).
 
 ## License
 

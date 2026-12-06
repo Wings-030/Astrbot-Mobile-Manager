@@ -63,6 +63,10 @@ class LiveCoreManagementRepository {
 
   final AstrBotSdk Function() _sdk;
 
+  Future<ConfigMap> systemConfig() async => managementObject(
+    managementObject(await _sdk().getSystemConfig())['config'],
+  );
+
   Future<List<ConfigMap>> bots() async =>
       managementRows(managementObject(await _sdk().listBots())['bots']);
   Future<List<ConfigMap>> botTypes() async => managementRows(
