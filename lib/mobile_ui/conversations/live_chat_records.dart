@@ -355,7 +355,7 @@ class _HistoryListState extends State<_HistoryList> {
                 ? null
                 : () => _action(() async {
                     final choices = await _repo.conversationPlatforms();
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     final platform = await chatOptions(context, '平台筛选', {
                       '': '全部',
                       ...choices,
@@ -399,7 +399,7 @@ class _HistoryListState extends State<_HistoryList> {
                       final failed = await _repo.deleteConversations(
                         _selected.values.toList(),
                       );
-                      if (mounted && failed > 0)
+                      if (context.mounted && failed > 0)
                         await dashboardMessage(
                           context,
                           '$failed 项记录未删除，请查看刷新后的列表。',
@@ -560,7 +560,7 @@ class _HistoryDetailState extends State<_HistoryDetail> {
                         !mounted)
                       return;
                     await widget.repo.removeHistory(widget.record);
-                    if (mounted) Navigator.of(context).pop();
+                    if (context.mounted) Navigator.of(context).pop();
                   }),
           ),
         ],
@@ -590,7 +590,7 @@ class _HistoryDetailState extends State<_HistoryDetail> {
                                   row['role'] == 'assistant'))
                             'edit': '编辑文本',
                         });
-                        if (!mounted) return;
+                        if (!context.mounted) return;
                         if (action == 'read')
                           await openChatDocument(
                             context,

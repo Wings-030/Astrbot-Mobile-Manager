@@ -494,7 +494,7 @@ class _ExtensionPages {
             'persona_id': saved['persona_id'] ?? '',
             'provider_id': saved['provider_id'] ?? '',
           } else
-            'description': row?['description'] ?? '',
+            'description': row['description'] ?? '',
         },
         schema: {
           'name': {'description': '任务名称'},

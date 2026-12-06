@@ -181,7 +181,8 @@ class _CommunicationPageState extends State<_CommunicationPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_visible) {

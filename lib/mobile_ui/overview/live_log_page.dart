@@ -112,7 +112,7 @@ class _LiveLogPageState extends State<_LiveLogPage> {
       }
       if (!mounted ||
           request.isCancelled ||
-          !TickerMode.of(context) ||
+          !TickerMode.valuesOf(context).enabled ||
           ModalRoute.isCurrentOf(context) != true) {
         return;
       }

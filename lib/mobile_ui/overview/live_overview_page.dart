@@ -63,7 +63,8 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
   }
 
   @override

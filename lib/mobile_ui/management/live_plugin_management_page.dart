@@ -311,6 +311,7 @@ class _PluginPages {
               Navigator.of(context).pop();
             } else {
               info = await repo.plugin(id);
+              if (!context.mounted) return;
               redraw();
               await dashboardMessage(context, '服务器已处理重载请求。');
             }
@@ -769,9 +770,10 @@ class _PluginFileSelectorState extends State<_PluginFileSelector> {
             label: '上传文件',
             onTap: () => _run(() async {
               final updated = await widget.upload();
+              if (!context.mounted) return;
               _files = updated.files;
               _selection.addAll(updated.added);
-              if (mounted && updated.rejected > 0) {
+              if (updated.rejected > 0) {
                 await dashboardMessage(
                   context,
                   '有 ${updated.rejected} 个文件未上传。',
@@ -803,7 +805,7 @@ class _PluginFileSelectorState extends State<_PluginFileSelector> {
                         !_selection.contains(path))
                       path: path.split('/').last,
                 });
-                if (path == null || !mounted) return;
+                if (path == null || !context.mounted) return;
                 if (await confirmChatDelete(context, '删除服务器文件？', path))
                   _files = await widget.remove(path);
               }),

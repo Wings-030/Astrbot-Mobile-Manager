@@ -53,7 +53,8 @@ class _LogPageState extends State<LogPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _routeVisible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _reportVisibility();
     });

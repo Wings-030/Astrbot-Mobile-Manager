@@ -6,7 +6,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../core/api/dashboard_protocol.dart';
 import '../../data/management/live_core_management_repository.dart';
 import '../components/preview_page.dart';
-import '../components/preview_style.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
@@ -77,7 +76,8 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
     final connection = DashboardConnectionScope.maybeOf(context);
     _online = connection == null || connection.lease != null;
     final visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
     final lease = connection?.lease;
     if (_online && (_items == null || (visible && lease != _loadedLease))) {
       _loadedLease = lease;

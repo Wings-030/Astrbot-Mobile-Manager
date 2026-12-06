@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../core/api/dashboard_protocol.dart';
 import '../../data/management/live_account_repository.dart';
 import '../../data/management/live_core_management_repository.dart';
 import '../components/preview_page.dart';

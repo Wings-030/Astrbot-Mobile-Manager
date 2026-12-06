@@ -49,7 +49,8 @@ class _LiveAdminPaginationState extends State<LiveAdminPagination> {
     final connection = DashboardConnectionScope.maybeOf(context);
     _online = connection == null || connection.lease != null;
     final visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) == true;
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
     final lease = connection?.lease;
     if (_online && (_future == null || (visible && lease != _loadedLease))) {
       _loadedLease = lease;

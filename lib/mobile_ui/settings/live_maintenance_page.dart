@@ -16,7 +16,7 @@ import '../management/live_admin_pagination.dart';
 import '../management/live_admin_widgets.dart';
 import '../management/live_content_page.dart'
     show managementZip, pickManagementFiles;
-import '../management/live_core_management_page.dart' show adminId, adminTitle;
+import '../management/live_core_management_page.dart' show adminId;
 
 enum MaintenanceArea { backups, traces, updates, storage, network, changelog }
 

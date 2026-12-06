@@ -702,8 +702,9 @@ class _CorePages {
           'delete': '清除映射',
         });
         if (!context.mounted) return;
-        if (action == 'edit') await _changeRoute(context, row.key);
-        if (action == 'delete' &&
+        if (action == 'edit') {
+          await _changeRoute(context, row.key);
+        } else if (action == 'delete' &&
             await confirmChatDelete(
               context,
               '清除会话映射？',
