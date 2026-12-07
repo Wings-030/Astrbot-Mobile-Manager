@@ -13,11 +13,25 @@ import 'managed_form.dart';
 
 typedef AdminOperation = Future<void> Function();
 typedef AdminRunner = Future<void> Function(AdminOperation);
+// Call changed after a write that affects the parent list.
+typedef AdminItemOpener<T> = Future<void> Function(
+  BuildContext context,
+  T item,
+  VoidCallback changed,
+);
 typedef AdminRows = List<Widget> Function(
   BuildContext,
   AdminRunner,
   VoidCallback,
 );
+
+Future<void> waitForAdminRead(Future<Object?> read) async {
+  try {
+    await read;
+  } catch (_) {
+    // DashboardData shows the error and retry action for this read.
+  }
+}
 
 class _AdminConfigConflict implements Exception {
   const _AdminConfigConflict();
@@ -45,7 +59,7 @@ class LiveAdminCatalog<T> extends StatefulWidget {
     required this.title,
     required this.load,
     required this.name,
-    required this.open,
+    this.open,
     this.detail,
     this.controls,
     this.onChanged,
@@ -55,7 +69,7 @@ class LiveAdminCatalog<T> extends StatefulWidget {
   final Future<List<T>> Function() load;
   final String Function(T) name;
   final String? Function(T)? detail;
-  final Future<void> Function(BuildContext, T) open;
+  final AdminItemOpener<T>? open;
   final AdminRows? controls;
   final VoidCallback? onChanged;
 
@@ -68,6 +82,7 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
   int? _loadedLease;
   bool _online = true;
   bool _busy = false;
+  bool _needsReload = false;
   String _query = '';
 
   @override
@@ -81,12 +96,27 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
     final lease = connection?.lease;
     if (_online && (_items == null || (visible && lease != _loadedLease))) {
       _loadedLease = lease;
-      _items = Future.sync(widget.load);
+      final read = _items = Future.sync(widget.load);
+      waitForAdminRead(read);
     }
   }
 
-  void _reload() {
-    if (mounted && _online) setState(() => _items = Future.sync(widget.load));
+  Future<void> _refresh() async {
+    if (!mounted || !_online) return;
+    final read = Future.sync(widget.load);
+    setState(() {
+      _items = read;
+    });
+    await waitForAdminRead(read);
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    if (_busy) {
+      _needsReload = true;
+      return;
+    }
+    _refresh();
     widget.onChanged?.call();
   }
 
@@ -97,38 +127,46 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
       await action();
     } on AstrBotApiException catch (error) {
       if (mounted) await dashboardMessage(context, error.problem.message);
-      if (error.problem == AstrBotApiProblem.resultUnknown) _reload();
+      if (error.problem == AstrBotApiProblem.resultUnknown) _changed();
     } on FormatException {
       if (mounted) await dashboardMessage(context, '输入格式无效。');
     } on _AdminConfigConflict {
       if (mounted)
         await dashboardMessage(context, _AdminConfigConflict.message);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        final reload = _needsReload;
+        _needsReload = false;
+        setState(() => _busy = false);
+        if (reload) _changed();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => PreviewPage(
     title: widget.title,
+    onRefresh: _refresh,
+    trailing: _busy ? const CupertinoActivityIndicator() : null,
     sections: [
       if (!_online)
         PreviewSection(
           rows: [PreviewRow(label: _items == null ? '等待面板连接' : '显示上次读取的数据')],
         ),
       if (_online && widget.controls != null)
-        PreviewSection(rows: widget.controls!(context, _run, _reload)),
+        PreviewSection(rows: widget.controls!(context, _run, _changed)),
       CupertinoSearchTextField(
+        key: const ValueKey('resource-search'),
         placeholder: '搜索${widget.title}',
         onChanged: (text) => setState(() => _query = text.trim().toLowerCase()),
       ),
-      if (_busy) const Center(child: CupertinoActivityIndicator()),
       if (_items case final items?)
         DashboardData(
+          key: const ValueKey('resources'),
           future: items,
-          onRetry: _online ? _reload : null,
+          onRetry: _online ? _refresh : null,
           keepDataOnError: true,
-          builder: (context, entries) {
+          builder: (_, entries) {
             final visible = entries
                 .where(
                   (item) =>
@@ -145,17 +183,11 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
                   PreviewRow(
                     label: widget.name(item),
                     detail: widget.detail?.call(item),
-                    onTap: _busy || !_online
-                        ? null
-                        : () => _run(() async {
-                            await widget.open(context, item);
-                            if (mounted) _reload();
-                          }),
+                    onTap: !_busy && _online && widget.open != null
+                        ? () =>
+                              _run(() => widget.open!(context, item, _changed))
+                        : null,
                   ),
-                PreviewRow(
-                  label: '刷新',
-                  onTap: _busy || !_online ? null : _reload,
-                ),
               ],
             );
           },
@@ -167,17 +199,24 @@ class _LiveAdminCatalogState<T> extends State<LiveAdminCatalog<T>> {
 Future<void> openAdminActions(
   BuildContext context,
   String title,
-  AdminRows rows,
-) => pushPreviewPage(
+  AdminRows rows, {
+  VoidCallback? onResultUnknown,
+}) => pushPreviewPage(
   context,
   title: title,
-  builder: (_) => _AdminActions(title: title, rows: rows),
+  builder: (_) =>
+      _AdminActions(title: title, rows: rows, onResultUnknown: onResultUnknown),
 );
 
 class _AdminActions extends StatefulWidget {
-  const _AdminActions({required this.title, required this.rows});
+  const _AdminActions({
+    required this.title,
+    required this.rows,
+    this.onResultUnknown,
+  });
   final String title;
   final AdminRows rows;
+  final VoidCallback? onResultUnknown;
 
   @override
   State<_AdminActions> createState() => _AdminActionsState();
@@ -199,8 +238,9 @@ class _AdminActionsState extends State<_AdminActions> {
     try {
       await action();
     } on AstrBotApiException catch (error) {
-      if (mounted && error.problem == AstrBotApiProblem.resultUnknown) {
-        setState(() => _uncertainOutcome = error.problem.message);
+      if (error.problem == AstrBotApiProblem.resultUnknown) {
+        widget.onResultUnknown?.call();
+        if (mounted) setState(() => _uncertainOutcome = error.problem.message);
       }
       if (mounted) await dashboardMessage(context, error.problem.message);
     } on FormatException {
@@ -330,6 +370,7 @@ Future<bool> editLiveConfiguration(
   ConfigEditorData config,
   AdminSave save, {
   AdminFilePicker? files,
+  VoidCallback? onResultUnknown,
   bool core = false,
 }) async =>
     await Navigator.of(context).push<bool>(
@@ -340,6 +381,7 @@ Future<bool> editLiveConfiguration(
           config: config,
           save: save,
           files: files,
+          onResultUnknown: onResultUnknown,
           core: core,
         ),
       ),
@@ -353,11 +395,13 @@ class _LiveConfigEditor extends StatefulWidget {
     required this.save,
     required this.core,
     this.files,
+    this.onResultUnknown,
   });
   final String title;
   final ConfigEditorData config;
   final AdminSave save;
   final AdminFilePicker? files;
+  final VoidCallback? onResultUnknown;
   final bool core;
 
   @override
@@ -383,6 +427,9 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
       await widget.save(_copy(_draft));
       if (mounted) Navigator.of(context).pop(true);
     } on AstrBotApiException catch (error) {
+      if (error.problem == AstrBotApiProblem.resultUnknown) {
+        widget.onResultUnknown?.call();
+      }
       if (mounted) setState(() => _problem = error.problem.message);
     } on _AdminConfigConflict {
       if (mounted) setState(() => _problem = _AdminConfigConflict.message);

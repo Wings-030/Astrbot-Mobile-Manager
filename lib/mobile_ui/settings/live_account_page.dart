@@ -234,18 +234,18 @@ Future<void> _keys(BuildContext context, LiveAccountRepository repo) =>
                 scopes,
                 int.tryParse(days),
               );
+              reload();
               if (context.mounted) {
                 await openChatDocument(
                   context,
                   '请保存 API Key，关闭后无法再次查看',
                   adminId(created, 'api_key'),
                 );
-                reload();
               }
             }),
           ),
         ],
-        open: (context, row) async {
+        open: (context, row, changed) async {
           final id = adminId(row, 'key_id');
           final name = adminTitle(row);
           final scopes = row['scopes'];
@@ -279,6 +279,7 @@ Future<void> _keys(BuildContext context, LiveAccountRepository repo) =>
                         !context.mounted)
                       return;
                     await repo.revokeKey(id);
+                    changed();
                     if (context.mounted) Navigator.of(context).pop();
                   }),
                 ),
@@ -289,10 +290,12 @@ Future<void> _keys(BuildContext context, LiveAccountRepository repo) =>
                       !context.mounted)
                     return;
                   await repo.deleteKey(id);
+                  changed();
                   if (context.mounted) Navigator.of(context).pop();
                 }),
               ),
             ],
+            onResultUnknown: changed,
           );
         },
       ),

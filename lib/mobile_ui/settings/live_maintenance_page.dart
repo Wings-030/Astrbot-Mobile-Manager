@@ -56,22 +56,19 @@ class _MaintenancePages {
       detail: (row) =>
           managementText(row['exported_at']) ??
           managementText(row['astrbot_version']),
-      controls: (context, run, reload) => [
+      controls: (context, run, changed, _) => [
         PreviewRow(
           label: '创建服务器备份',
           onTap: () => run(() async {
             final result = await repo.createBackup();
+            changed();
             if (context.mounted)
               await _backupTask(context, adminId(result, 'task_id'));
-            reload();
           }),
         ),
         PreviewRow(
           label: '上传备份 ZIP',
-          onTap: () => run(() async {
-            await _uploadBackup(context);
-            reload();
-          }),
+          onTap: () => run(() => _uploadBackup(context, changed)),
         ),
         PreviewRow(
           label: '查询备份任务',
@@ -81,7 +78,7 @@ class _MaintenancePages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final name = adminId(row, 'filename');
         await openAdminActions(
           context,
@@ -103,12 +100,13 @@ class _MaintenancePages {
                 final next = await chatText(context, '备份名称', initial: name);
                 if (next == null || next == name || !context.mounted) return;
                 await repo.renameBackup(name, next);
+                changed();
                 if (context.mounted) Navigator.of(context).pop();
               }),
             ),
             PreviewRow(
               label: '预检查与恢复',
-              onTap: () => run(() => _restore(context, name)),
+              onTap: () => run(() => _restore(context, name, changed)),
             ),
             PreviewRow(
               label: '删除服务器备份',
@@ -117,16 +115,18 @@ class _MaintenancePages {
                     !context.mounted)
                   return;
                 await repo.deleteBackup(name);
+                changed();
                 if (context.mounted) Navigator.of(context).pop();
               }),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
   );
 
-  Future<void> _uploadBackup(BuildContext context) async {
+  Future<void> _uploadBackup(BuildContext context, VoidCallback changed) async {
     final files = await pickManagementFiles(
       context,
       types: const [managementZip],
@@ -171,8 +171,10 @@ class _MaintenancePages {
         cancel,
         (value) => progress.value = value,
       );
+      changed();
       name = adminId(result, 'filename');
     } on AstrBotApiException catch (failure) {
+      if (failure.problem == AstrBotApiProblem.resultUnknown) changed();
       if (!cancel.isCancelled ||
           failure.problem == AstrBotApiProblem.resultUnknown) {
         error = failure.problem.message;
@@ -191,7 +193,11 @@ class _MaintenancePages {
     }
   }
 
-  Future<void> _restore(BuildContext context, String name) async {
+  Future<void> _restore(
+    BuildContext context,
+    String name,
+    VoidCallback changed,
+  ) async {
     final check = await repo.checkBackup(name);
     if (!context.mounted) return;
     await openAdminActions(
@@ -233,11 +239,13 @@ class _MaintenancePages {
               final fresh = await repo.checkBackup(name);
               requireSameConfig(check, fresh);
               final task = await repo.restoreBackup(name);
+              changed();
               if (context.mounted)
                 await _backupTask(context, adminId(task, 'task_id'));
             }),
           ),
       ],
+      onResultUnknown: changed,
     );
   }
 
@@ -299,7 +307,7 @@ class _MaintenancePages {
             managementText(row['name']) ??
             adminId(row, 'trace_id'),
         detail: (row) => managementText(row['status']),
-        controls: (context, run, reload) => [
+        controls: (context, run, _, resetPage) => [
           PreviewRow(
             label: '按类型筛选',
             onTap: () => run(() async {
@@ -309,9 +317,11 @@ class _MaintenancePages {
                 'models': '包含模型调用',
                 'plugins': '包含插件调用',
               });
-              if (result == null || !context.mounted) return;
+              if (result == null || result == filters || !context.mounted) {
+                return;
+              }
               filters = result;
-              reload();
+              resetPage();
             }),
           ),
           PreviewRow(
@@ -328,7 +338,7 @@ class _MaintenancePages {
             }),
           ),
         ],
-        open: (context, row) async {
+        open: (context, row, _) async {
           final trace = await repo.trace(adminId(row, 'trace_id'));
           if (context.mounted) await _showJson(context, 'Trace 详情', trace);
         },
@@ -433,7 +443,7 @@ class _MaintenancePages {
       load: repo.releases,
       name: (row) => adminId(row, 'tag_name'),
       detail: (row) => managementText(row['published_at']),
-      open: (context, row) async {
+      open: (context, row, _) async {
         final version = adminId(row, 'tag_name');
         await openAdminActions(
           context,
@@ -509,7 +519,7 @@ class _MaintenancePages {
             }),
           ),
         ],
-        open: (context, row) async {
+        open: (context, row, _) async {
           if (!await confirmChatDelete(
                 context,
                 '清理${row.value}？',
@@ -585,7 +595,7 @@ class _MaintenancePages {
           }),
         ),
       ],
-      open: (context, version) async {
+      open: (context, version, _) async {
         final data = await repo.changelog(version);
         if (context.mounted)
           await openChatDocument(

@@ -102,12 +102,11 @@ class _CorePages {
                 'pending' => '待启动',
                 _ => '未知',
               },
-              open: (_, _) async {},
             ),
           ),
         ),
       ],
-      open: (context, row) => _botActions(context, row),
+      open: _botActions,
     ),
   );
 
@@ -157,17 +156,27 @@ class _CorePages {
         values.addAll(result);
       }
     }
-    final saved = await editLiveConfiguration(context, '新建平台实例', (
-      values: values,
-      schema: {
-        ...managementOptional(schema['schema']),
-        'type': {'readonly': true},
-      },
-    ), (data) => repo.saveBot({...data, 'type': type}));
+    final saved = await editLiveConfiguration(
+      context,
+      '新建平台实例',
+      (
+        values: values,
+        schema: {
+          ...managementOptional(schema['schema']),
+          'type': {'readonly': true},
+        },
+      ),
+      (data) => repo.saveBot({...data, 'type': type}),
+      onResultUnknown: reload,
+    );
     if (saved) reload();
   }
 
-  Future<void> _botActions(BuildContext context, ConfigMap row) async {
+  Future<void> _botActions(
+    BuildContext context,
+    ConfigMap row,
+    VoidCallback changed,
+  ) async {
     final id = adminId(row);
     var info = await repo.bot(id);
     if (!context.mounted) return;
@@ -180,6 +189,7 @@ class _CorePages {
           label: info['enable'] == true ? '停用实例' : '启用实例',
           onTap: () => run(() async {
             await repo.toggleBot(id, info['enable'] != true);
+            changed();
             info = await repo.bot(id);
             redraw();
           }),
@@ -205,7 +215,9 @@ class _CorePages {
                 requireSameConfig(original, await repo.bot(id));
                 await repo.saveBot(next, id: id);
               },
+              onResultUnknown: changed,
             )) {
+              changed();
               info = await repo.bot(id);
               redraw();
             }
@@ -248,38 +260,45 @@ class _CorePages {
                 id,
                 cleanup: cleanup.isEmpty ? null : cleanup,
               );
+              changed();
               if (context.mounted) Navigator.of(context).pop();
             }
           }),
         ),
       ],
+      onResultUnknown: changed,
     );
   }
 
-  Future<void> providers(BuildContext context, {String? source}) =>
-      pushPreviewPage(
-        context,
-        title: source == null ? '模型提供商' : '模型源内的模型',
-        builder: (_) => LiveAdminCatalog<ConfigMap>(
-          title: source == null ? '模型提供商' : '模型源内的模型',
-          load: () => repo.providers(source: source),
-          name: adminTitle,
-          detail: (row) => _nullable(row, 'model'),
-          onChanged: _refreshOverview,
-          controls: (context, run, reload) => [
-            PreviewRow(
-              label: '新增模型',
-              onTap: () =>
-                  run(() => _editModel(context, reload, source: source)),
-            ),
-            if (source == null)
-              PreviewRow(label: '模型源', onTap: () => _modelSources(context)),
-          ],
-          open: (context, row) => _providerActions(context, row),
+  Future<void> providers(
+    BuildContext context, {
+    String? source,
+    VoidCallback? onChanged,
+  }) => pushPreviewPage(
+    context,
+    title: source == null ? '模型提供商' : '模型源内的模型',
+    builder: (_) => LiveAdminCatalog<ConfigMap>(
+      title: source == null ? '模型提供商' : '模型源内的模型',
+      load: () => repo.providers(source: source),
+      name: adminTitle,
+      detail: (row) => _nullable(row, 'model'),
+      onChanged: onChanged ?? _refreshOverview,
+      controls: (context, run, reload) => [
+        PreviewRow(
+          label: '新增模型',
+          onTap: () => run(() => _editModel(context, reload, source: source)),
         ),
-      );
+        if (source == null)
+          PreviewRow(
+            label: '模型源',
+            onTap: () => run(() => _modelSources(context, reload)),
+          ),
+      ],
+      open: _providerActions,
+    ),
+  );
 
-  Future<void> _editModel(
+  Future<bool> _editModel(
     BuildContext context,
     VoidCallback reload, {
     String? source,
@@ -305,17 +324,17 @@ class _CorePages {
         : sourceConfig
         ? await repo.modelSource(id)
         : await repo.provider(id);
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     final sourceId = source ?? managementText(original?['provider_source_id']);
     String? type = managementText(original?['type']);
     if (type == null && sourceId != null) {
       type = managementText((await repo.modelSource(sourceId))['type']);
     }
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     if (type == null) {
       type = await chatOptions(context, '选择提供商适配器', names);
     }
-    if (type == null || !context.mounted) return;
+    if (type == null || !context.mounted) return false;
     final defaults = managementOptional(templates[type]);
     final metadata = managementOptional(
       catalog['items'] ?? catalog['metadata'],
@@ -370,16 +389,22 @@ class _CorePages {
         }
         savedId = nextId;
       },
+      onResultUnknown: reload,
     );
-    if (!saved || !context.mounted) return;
+    if (!saved) return false;
     final renamed = savedId;
     if (id != null && renamed != null && renamed != id) {
       onRenamed?.call(renamed);
     }
     reload();
+    return true;
   }
 
-  Future<void> _providerActions(BuildContext context, ConfigMap row) async {
+  Future<void> _providerActions(
+    BuildContext context,
+    ConfigMap row,
+    VoidCallback changed,
+  ) async {
     var id = adminId(row);
     var value = await repo.provider(id);
     if (!context.mounted) return;
@@ -392,12 +417,13 @@ class _CorePages {
         PreviewRow(
           label: '编辑模型',
           onTap: () => run(() async {
-            await _editModel(
+            final saved = await _editModel(
               context,
-              redraw,
+              changed,
               id: id,
               onRenamed: (next) => id = next,
             );
+            if (!saved || !context.mounted) return;
             value = await repo.provider(id);
             redraw();
           }),
@@ -406,6 +432,7 @@ class _CorePages {
           label: value['enable'] == true ? '停用模型' : '启用模型',
           onTap: () => run(() async {
             await repo.toggleProvider(id, value['enable'] != true);
+            changed();
             value = await repo.provider(id);
             redraw();
           }),
@@ -433,15 +460,20 @@ class _CorePages {
             if (await confirmChatDelete(context, '删除该模型？', id) &&
                 context.mounted) {
               await repo.removeProvider(id);
+              changed();
               if (context.mounted) Navigator.of(context).pop();
             }
           }),
         ),
       ],
+      onResultUnknown: changed,
     );
   }
 
-  Future<void> _modelSources(BuildContext context) => pushPreviewPage(
+  Future<void> _modelSources(
+    BuildContext context,
+    VoidCallback modelsChanged,
+  ) => pushPreviewPage(
     context,
     title: '模型源',
     builder: (_) => LiveAdminCatalog<ConfigMap>(
@@ -456,15 +488,21 @@ class _CorePages {
               run(() => _editModel(context, reload, sourceConfig: true)),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         var id = adminId(row);
+        void sourceChanged() {
+          changed();
+          modelsChanged();
+        }
+
         await openAdminActions(
           context,
           adminTitle(row),
           (context, run, redraw) => [
             PreviewRow(
               label: '打开源内模型',
-              onTap: () => providers(context, source: id),
+              onTap: () =>
+                  providers(context, source: id, onChanged: modelsChanged),
             ),
             PreviewRow(
               label: '发现模型并添加',
@@ -482,7 +520,7 @@ class _CorePages {
                 if (selected != null && context.mounted) {
                   await _editModel(
                     context,
-                    redraw,
+                    modelsChanged,
                     source: id,
                     model: selected,
                   );
@@ -494,7 +532,10 @@ class _CorePages {
               onTap: () => run(
                 () => _editModel(
                   context,
-                  redraw,
+                  () {
+                    sourceChanged();
+                    redraw();
+                  },
                   id: id,
                   sourceConfig: true,
                   onRenamed: (next) => id = next,
@@ -511,11 +552,13 @@ class _CorePages {
                     ) &&
                     context.mounted) {
                   await repo.removeModelSource(id);
+                  sourceChanged();
                   if (context.mounted) Navigator.of(context).pop();
                 }
               }),
             ),
           ],
+          onResultUnknown: sourceChanged,
         );
       },
     ),
@@ -544,12 +587,13 @@ class _CorePages {
                 await repo.createProfile(name, values);
               },
               core: true,
+              onResultUnknown: reload,
             );
             if (saved) reload();
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = adminId(row);
         var name = adminTitle(row);
         await openAdminActions(
@@ -559,7 +603,8 @@ class _CorePages {
             PreviewRow(label: '名称', value: name),
             PreviewRow(
               label: '编辑配置',
-              onTap: () => run(() => _editSettings(context, id: id)),
+              onTap: () =>
+                  run(() => _editSettings(context, id: id, changed: changed)),
             ),
             if (id != 'default')
               PreviewRow(
@@ -572,6 +617,7 @@ class _CorePages {
                   );
                   if (next == null || !context.mounted) return;
                   await repo.renameProfile(id, next);
+                  changed();
                   name = next;
                   redraw();
                 }),
@@ -583,11 +629,13 @@ class _CorePages {
                   if (await confirmChatDelete(context, '删除配置档案？', name) &&
                       context.mounted) {
                     await repo.removeProfile(id);
+                    changed();
                     if (context.mounted) Navigator.of(context).pop();
                   }
                 }),
               ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
@@ -618,17 +666,27 @@ class _CorePages {
     ],
   );
 
-  Future<void> _editSettings(BuildContext context, {String? id}) async {
+  Future<void> _editSettings(
+    BuildContext context, {
+    String? id,
+    VoidCallback? changed,
+  }) async {
     Future<ConfigEditorData> read() =>
         id == null ? repo.system() : repo.profile(id);
     final config = await read();
     if (!context.mounted) return;
-    await editLiveConfiguration(context, id == null ? '系统配置' : '配置档案', config, (
-      next,
-    ) async {
-      requireSameConfig(config.values, (await read()).values);
-      await repo.writeConfig(next, id: id);
-    }, core: true);
+    final saved = await editLiveConfiguration(
+      context,
+      id == null ? '系统配置' : '配置档案',
+      config,
+      (next) async {
+        requireSameConfig(config.values, (await read()).values);
+        await repo.writeConfig(next, id: id);
+      },
+      core: true,
+      onResultUnknown: changed,
+    );
+    if (saved) changed?.call();
   }
 
   Future<Map<String, String>> _profileNames() async => {
@@ -656,8 +714,7 @@ class _CorePages {
                 ? await pickLiveOrigin(context, session.chatRecords)
                 : await chatText(context, '会话标识（UMO）');
             if (origin == null || !context.mounted) return;
-            await _changeRoute(context, origin);
-            reload();
+            await _changeRoute(context, origin, reload);
           }),
         ),
         PreviewRow(
@@ -696,14 +753,14 @@ class _CorePages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final action = await chatOptions(context, row.key, {
           'edit': '修改配置档案',
           'delete': '清除映射',
         });
         if (!context.mounted) return;
         if (action == 'edit') {
-          await _changeRoute(context, row.key);
+          await _changeRoute(context, row.key, changed);
         } else if (action == 'delete' &&
             await confirmChatDelete(
               context,
@@ -712,16 +769,24 @@ class _CorePages {
               confirmLabel: '清除',
             )) {
           await repo.removeRoute(row.key);
+          changed();
         }
       },
     ),
   );
 
-  Future<void> _changeRoute(BuildContext context, String origin) async {
+  Future<void> _changeRoute(
+    BuildContext context,
+    String origin,
+    VoidCallback changed,
+  ) async {
     final choices = await _profileNames();
     if (!context.mounted) return;
     final selected = await chatOptions(context, '选择配置档案', choices);
-    if (selected != null) await repo.putRoute(origin, selected);
+    if (selected != null && context.mounted) {
+      await repo.putRoute(origin, selected);
+      changed();
+    }
   }
 
   Future<void> commands(BuildContext context, {String? profile}) async {
@@ -764,7 +829,7 @@ class _CorePages {
                 run(() => _result(context, '命令冲突', repo.commandConflicts())),
           ),
         ],
-        open: (context, row) async {
+        open: (context, row, changed) async {
           final id = adminId(row, 'handler_full_name');
           var enabled = row['enabled'] == true;
           var currentPermission = managementText(row['permission']) ?? 'member';
@@ -781,6 +846,7 @@ class _CorePages {
                 label: enabled ? '停用命令' : '启用命令',
                 onTap: () => run(() async {
                   await repo.changeCommand(id, enabled: !enabled);
+                  changed();
                   enabled = !enabled;
                   redraw();
                 }),
@@ -805,6 +871,7 @@ class _CorePages {
                       .toSet()
                       .toList();
                   await repo.changeCommand(id, alias: name, aliases: updated);
+                  changed();
                   alias = name;
                   aliases = updated;
                   redraw();
@@ -820,11 +887,13 @@ class _CorePages {
                   });
                   if (permission == null || !context.mounted) return;
                   await repo.changeCommand(id, permission: permission);
+                  changed();
                   currentPermission = permission;
                   redraw();
                 }),
               ),
             ],
+            onResultUnknown: changed,
           );
         },
       ),
@@ -848,14 +917,17 @@ class _CorePages {
       name: adminTitle,
       detail: (row) =>
           row['registered'] == false ? '已保存的设置' : _nullable(row, 'description'),
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = adminId(row, 'name');
         final key =
             _nullable(row, 'resource_key') ??
             _nullable(managementOptional(row['resource']), 'key');
         if (row['registered'] == false) {
-          if (await confirmChatDelete(context, '清理已保存的工具设置？', id))
+          if (await confirmChatDelete(context, '清理已保存的工具设置？', id) &&
+              context.mounted) {
             await repo.clearSavedTool(id, key);
+            changed();
+          }
           return;
         }
         var active = row['active'] == true;
@@ -870,6 +942,7 @@ class _CorePages {
               label: active ? '停用工具' : '启用工具',
               onTap: () => run(() async {
                 await repo.toggleTool(id, key, !active);
+                changed();
                 active = !active;
                 redraw();
               }),
@@ -884,11 +957,13 @@ class _CorePages {
                 });
                 if (next == null || !context.mounted) return;
                 await repo.permitTool(id, key, next);
+                changed();
                 permission = next;
                 redraw();
               }),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),

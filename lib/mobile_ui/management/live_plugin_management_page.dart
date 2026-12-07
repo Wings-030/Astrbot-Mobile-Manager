@@ -63,57 +63,65 @@ class _PluginPages {
       ) ??
       (throw const AstrBotApiException(AstrBotApiProblem.invalidResponse));
 
-  Future<void> installed(BuildContext context, {bool failed = false}) =>
-      pushPreviewPage(
-        context,
-        title: failed ? '加载失败的插件' : '已安装插件',
-        builder: (_) => LiveAdminCatalog<ConfigMap>(
-          title: failed ? '加载失败的插件' : '已安装插件',
-          load: failed ? repo.revisionsWithErrors : repo.installed,
-          name: adminTitle,
-          detail: (row) => managementText(row['version']),
-          onChanged: refreshOverview,
-          controls: failed
-              ? null
-              : (context, run, reload) => [
-                  PreviewRow(
-                    label: '安装插件',
-                    onTap: () => run(() => _install(context, reload)),
-                  ),
-                  PreviewRow(
-                    label: '更新全部插件',
-                    onTap: () => run(() async {
-                      final rows = await repo.installed();
-                      final targets = [
-                        for (final row in rows)
-                          if (row['updates_enabled'] == true) _pluginId(row),
-                      ];
-                      if (!context.mounted) return;
-                      if (targets.isEmpty) {
-                        await dashboardMessage(context, '没有支持服务端更新的已安装插件。');
-                        return;
-                      }
-                      if (!await confirmChatDelete(
-                            context,
-                            '批量更新插件？',
-                            '服务器将检查并处理 ${targets.length} 个插件。',
-                            confirmLabel: '更新',
-                          ) ||
-                          !context.mounted)
-                        return;
-                      await _showUpdate(context, repo.update(ids: targets));
-                      reload();
-                    }),
-                  ),
-                  PreviewRow(
-                    label: '加载失败的插件',
-                    onTap: () => installed(context, failed: true),
-                  ),
-                  PreviewRow(label: '插件市场', onTap: () => market(context)),
-                ],
-          open: (context, row) => _details(context, row, failed: failed),
-        ),
-      );
+  Future<void> installed(
+    BuildContext context, {
+    bool failed = false,
+    VoidCallback? onChanged,
+  }) => pushPreviewPage(
+    context,
+    title: failed ? '加载失败的插件' : '已安装插件',
+    builder: (_) => LiveAdminCatalog<ConfigMap>(
+      title: failed ? '加载失败的插件' : '已安装插件',
+      load: failed ? repo.revisionsWithErrors : repo.installed,
+      name: adminTitle,
+      detail: (row) => managementText(row['version']),
+      onChanged: onChanged ?? refreshOverview,
+      controls: failed
+          ? null
+          : (context, run, reload) => [
+              PreviewRow(
+                label: '安装插件',
+                onTap: () => run(() => _install(context, reload)),
+              ),
+              PreviewRow(
+                label: '更新全部插件',
+                onTap: () => run(() async {
+                  final rows = await repo.installed();
+                  final targets = [
+                    for (final row in rows)
+                      if (row['updates_enabled'] == true) _pluginId(row),
+                  ];
+                  if (!context.mounted) return;
+                  if (targets.isEmpty) {
+                    await dashboardMessage(context, '没有支持服务端更新的已安装插件。');
+                    return;
+                  }
+                  if (!await confirmChatDelete(
+                        context,
+                        '批量更新插件？',
+                        '服务器将检查并处理 ${targets.length} 个插件。',
+                        confirmLabel: '更新',
+                      ) ||
+                      !context.mounted)
+                    return;
+                  await _showUpdate(context, repo.update(ids: targets), reload);
+                }),
+              ),
+              PreviewRow(
+                label: '加载失败的插件',
+                onTap: () => run(
+                  () => installed(context, failed: true, onChanged: reload),
+                ),
+              ),
+              PreviewRow(
+                label: '插件市场',
+                onTap: () => run(() => market(context, onInstalled: reload)),
+              ),
+            ],
+      open: (context, row, changed) =>
+          _details(context, row, changed, failed: failed),
+    ),
+  );
 
   Future<void> _install(BuildContext context, VoidCallback reload) async {
     final method = await chatOptions(context, '安装方式', {
@@ -181,7 +189,8 @@ class _PluginPages {
 
   Future<void> _details(
     BuildContext context,
-    ConfigMap row, {
+    ConfigMap row,
+    VoidCallback changed, {
     required bool failed,
   }) async {
     final id = _pluginId(row, failed: failed);
@@ -207,7 +216,7 @@ class _PluginPages {
                   ) ||
                   !context.mounted)
                 return;
-              await _showUpdate(context, repo.update(id: id));
+              await _showUpdate(context, repo.update(id: id), changed);
               if (context.mounted) Navigator.of(context).pop();
             }),
           ),
@@ -217,13 +226,14 @@ class _PluginPages {
             label: info['activated'] == true ? '停用插件' : '启用插件',
             onTap: () => run(() async {
               await repo.enable(id, info['activated'] != true);
+              changed();
               info = await repo.plugin(id);
               redraw();
             }),
           ),
           PreviewRow(
             label: '编辑插件配置',
-            onTap: () => run(() => _editConfiguration(context, id)),
+            onTap: () => run(() => _editConfiguration(context, id, changed)),
           ),
           PreviewRow(
             label: '查看说明',
@@ -249,7 +259,7 @@ class _PluginPages {
                     ) ||
                     !context.mounted)
                   return;
-                await _showUpdate(context, repo.update(id: id));
+                await _showUpdate(context, repo.update(id: id), changed);
                 info = await repo.plugin(id);
                 redraw();
               }),
@@ -269,6 +279,7 @@ class _PluginPages {
                 await _showUpdate(
                   context,
                   repo.update(id: id, reinstall: true),
+                  changed,
                 );
                 info = await repo.plugin(id);
                 redraw();
@@ -277,7 +288,9 @@ class _PluginPages {
           PreviewRow(
             label: '绑定更新来源',
             onTap: () => run(() async {
-              if (await _bind(context, id) && context.mounted) {
+              if (await _bind(context, id)) {
+                changed();
+                if (!context.mounted) return;
                 info = await repo.plugin(id);
                 redraw();
               }
@@ -306,6 +319,7 @@ class _PluginPages {
           label: '重载插件',
           onTap: () => run(() async {
             await repo.reload(id, failed: failed);
+            changed();
             if (!context.mounted) return;
             if (failed) {
               Navigator.of(context).pop();
@@ -319,13 +333,18 @@ class _PluginPages {
         ),
         PreviewRow(
           label: '卸载插件',
-          onTap: () => run(() => _uninstall(context, id, failed)),
+          onTap: () => run(() => _uninstall(context, id, failed, changed)),
         ),
       ],
+      onResultUnknown: changed,
     );
   }
 
-  Future<void> _editConfiguration(BuildContext context, String id) async {
+  Future<void> _editConfiguration(
+    BuildContext context,
+    String id,
+    VoidCallback changed,
+  ) async {
     final original = await repo.configuration(id);
     if (!context.mounted) return;
     await editLiveConfiguration(
@@ -338,8 +357,10 @@ class _PluginPages {
           (await repo.configuration(id)).values,
         );
         await repo.storeConfiguration(id, next);
+        changed();
       },
       files: (context, field, value) => _configFiles(context, id, field, value),
+      onResultUnknown: changed,
     );
   }
 
@@ -411,7 +432,12 @@ class _PluginPages {
     );
   }
 
-  Future<void> _uninstall(BuildContext context, String id, bool failed) async {
+  Future<void> _uninstall(
+    BuildContext context,
+    String id,
+    bool failed,
+    VoidCallback changed,
+  ) async {
     final cleanup = await chatOptions(context, '卸载时保留数据', {
       'retain': '保留配置和数据',
       'config': '同时删除配置',
@@ -428,6 +454,7 @@ class _PluginPages {
       config: cleanup == 'config' || cleanup == 'all',
       data: cleanup == 'data' || cleanup == 'all',
     );
+    changed();
     if (context.mounted) Navigator.of(context).pop();
   }
 
@@ -444,7 +471,7 @@ class _PluginPages {
       title: '插件页面',
       load: repo.installed,
       name: adminTitle,
-      open: (context, plugin) => _pluginPages(context, _pluginId(plugin)),
+      open: (context, plugin, _) => _pluginPages(context, _pluginId(plugin)),
     ),
   );
 
@@ -456,7 +483,7 @@ class _PluginPages {
       load: () => repo.pages(id),
       name: adminTitle,
       detail: (row) => managementText(row['description']),
-      open: (context, row) async {
+      open: (context, row, _) async {
         final view = managementText(row['page_name']);
         if (view != null && openPluginView != null) {
           openPluginView!(id, view);
@@ -467,7 +494,7 @@ class _PluginPages {
     ),
   );
 
-  Future<void> market(BuildContext context) {
+  Future<void> market(BuildContext context, {VoidCallback? onInstalled}) {
     String? registry;
     var refresh = false;
     return pushPreviewPage(
@@ -513,7 +540,12 @@ class _PluginPages {
             },
           ),
         ],
-        open: (context, row) => _marketDetail(context, row, registry),
+        open: (context, row, _) => _marketDetail(
+          context,
+          row,
+          registry,
+          onInstalled ?? refreshOverview,
+        ),
       ),
     );
   }
@@ -522,6 +554,7 @@ class _PluginPages {
     BuildContext context,
     ConfigMap row,
     String? registry,
+    VoidCallback onInstalled,
   ) async {
     final repository = managementText(
       row['repo'] ?? row['repo_url'] ?? row['repository'] ?? row['url'],
@@ -571,12 +604,13 @@ class _PluginPages {
                 registry: registry,
                 marketId: marketId,
               );
-              refreshOverview();
+              onInstalled();
               if (context.mounted)
                 await dashboardMessage(context, '服务器已完成安装请求。');
             }),
           ),
       ],
+      onResultUnknown: onInstalled,
     );
   }
 
@@ -605,7 +639,7 @@ class _PluginPages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = _sourceId(row);
         final action = await chatOptions(context, adminTitle(row), {
           'edit': '编辑插件源',
@@ -614,8 +648,11 @@ class _PluginPages {
         if (!context.mounted) return;
         switch (action) {
           case 'delete':
-            if (await confirmChatDelete(context, '删除插件源？', id))
+            if (await confirmChatDelete(context, '删除插件源？', id) &&
+                context.mounted) {
               await repo.removeSource(id);
+              changed();
+            }
           case 'edit':
             final original = await repo.sources();
             if (!context.mounted) return;
@@ -639,6 +676,7 @@ class _PluginPages {
                     ? {...item, 'name': name, 'url': url}
                     : item,
             ]);
+            changed();
         }
       },
     ),
@@ -696,8 +734,10 @@ class _PluginPages {
   static Future<void> _showUpdate(
     BuildContext context,
     Future<Object?> request,
+    VoidCallback changed,
   ) async {
     final result = await request;
+    changed();
     if (!context.mounted) return;
     final data = managementOptional(result);
     final results = data['results'];

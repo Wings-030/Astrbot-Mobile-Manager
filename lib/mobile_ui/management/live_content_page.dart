@@ -78,19 +78,20 @@ class _KnowledgePages {
       name: (row) => adminId(row, 'kb_name'),
       detail: (row) => managementText(row['description']),
       open: _openLibrary,
-      controls: (context, run, reload) => [
+      controls: (context, run, changed, _) => [
         PreviewRow(
           label: '新建知识库',
-          onTap: () => run(() async {
-            await _editLibrary(context);
-            reload();
-          }),
+          onTap: () => run(() => _editLibrary(context, changed)),
         ),
       ],
     ),
   );
 
-  Future<void> _openLibrary(BuildContext context, ConfigMap row) async {
+  Future<void> _openLibrary(
+    BuildContext context,
+    ConfigMap row,
+    VoidCallback changed,
+  ) async {
     final id = adminId(row, 'kb_id');
     final name = adminId(row, 'kb_name');
     await openAdminActions(
@@ -115,7 +116,7 @@ class _KnowledgePages {
         ),
         PreviewRow(
           label: '编辑知识库',
-          onTap: () => run(() => _editLibrary(context, id: id)),
+          onTap: () => run(() => _editLibrary(context, changed, id: id)),
         ),
         PreviewRow(
           label: '删除知识库',
@@ -124,11 +125,13 @@ class _KnowledgePages {
               context,
               '删除知识库？',
               '$name 的文档和索引也会删除。',
+              changed,
               () => repo.deleteLibrary(id),
             ),
           ),
         ),
       ],
+      onResultUnknown: changed,
     );
   }
 
@@ -144,7 +147,11 @@ class _KnowledgePages {
     'top_m_final': {'description': '最终返回数量', 'type': 'int'},
   };
 
-  Future<void> _editLibrary(BuildContext context, {String? id}) async {
+  Future<void> _editLibrary(
+    BuildContext context,
+    VoidCallback changed, {
+    String? id,
+  }) async {
     final original = id == null ? null : await repo.library(id);
     final providers = await core.providers();
     if (!context.mounted) return;
@@ -188,7 +195,9 @@ class _KnowledgePages {
           values['rerank_provider_id'] = null;
         if (id != null) requireSameConfig(original, await repo.library(id));
         await repo.saveLibrary(values, id: id);
+        changed();
       },
+      onResultUnknown: changed,
     );
   }
 
@@ -200,13 +209,10 @@ class _KnowledgePages {
       load: (page, query) => repo.documents(id, page, query),
       search: true,
       name: (row) => managementText(row['file_name']) ?? adminId(row, 'doc_id'),
-      controls: (context, run, reload) => [
+      controls: (context, run, changed, _) => [
         PreviewRow(
           label: '导入文档',
-          onTap: () => run(() async {
-            await _import(context, id);
-            reload();
-          }),
+          onTap: () => run(() => _import(context, id, changed)),
         ),
         PreviewRow(
           label: '查询已有导入任务',
@@ -216,7 +222,7 @@ class _KnowledgePages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final doc = adminId(row, 'doc_id');
         final data = await repo.document(id, doc);
         if (!context.mounted) return;
@@ -234,11 +240,13 @@ class _KnowledgePages {
                   context,
                   '删除文档及其索引？',
                   name,
+                  changed,
                   () => repo.deleteDocument(id, doc),
                 ),
               ),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
@@ -253,7 +261,7 @@ class _KnowledgePages {
           load: (page, _) => repo.chunks(id, doc, page),
           name: (row) => '文本块 ${row['chunk_index'] ?? ''}',
           detail: (row) => '${row['char_count'] ?? '—'} 字符',
-          open: (context, row) async {
+          open: (context, row, changed) async {
             final chunk = adminId(row, 'chunk_id');
             await openAdminActions(
               context,
@@ -274,17 +282,23 @@ class _KnowledgePages {
                       context,
                       '删除文本块？',
                       chunk,
+                      changed,
                       () => repo.deleteChunk(id, doc, chunk),
                     ),
                   ),
                 ),
               ],
+              onResultUnknown: changed,
             );
           },
         ),
       );
 
-  Future<void> _import(BuildContext context, String id) async {
+  Future<void> _import(
+    BuildContext context,
+    String id,
+    VoidCallback changed,
+  ) async {
     final type = await chatOptions(context, '导入方式', {
       'file': '本地文件',
       'url': '文档链接',
@@ -347,6 +361,7 @@ class _KnowledgePages {
         if (docs == null || !context.mounted) return;
         result = await repo.importChunks(id, docs);
     }
+    changed();
     if (context.mounted) await _task(context, adminId(result, 'task_id'));
   }
 
@@ -447,10 +462,11 @@ class _SkillsPages {
         ),
         PreviewRow(
           label: 'Neo 技能发布',
-          onTap: () => _neo(context, release: true),
+          onTap: () =>
+              run(() => _neo(context, release: true, skillsChanged: reload)),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final name = adminId(row, 'name');
         final resource = managementOptional(row['resource']);
         final key = managementText(resource['key']);
@@ -469,6 +485,7 @@ class _SkillsPages {
               label: active ? '停用技能' : '启用技能',
               onTap: () => run(() async {
                 await repo.enable(name, key, !active);
+                changed();
                 active = !active;
                 redraw();
               }),
@@ -476,7 +493,7 @@ class _SkillsPages {
             if (browse)
               PreviewRow(
                 label: '浏览文件',
-                onTap: () => _files(context, name, key, ''),
+                onTap: () => _files(context, name, key, '', changed),
               ),
             if (local) ...[
               PreviewRow(
@@ -496,12 +513,14 @@ class _SkillsPages {
                     context,
                     '删除本地技能？',
                     name,
+                    changed,
                     () => repo.delete(name),
                   ),
                 ),
               ),
             ],
           ],
+          onResultUnknown: changed,
         );
       },
     ),
@@ -512,6 +531,7 @@ class _SkillsPages {
     String skill,
     String? key,
     String path,
+    VoidCallback onChanged,
   ) => pushPreviewPage(
     context,
     title: path.isEmpty ? skill : path,
@@ -521,10 +541,11 @@ class _SkillsPages {
       name: adminTitle,
       detail: (row) =>
           row['type'] == 'directory' ? '文件夹' : '${row['size'] ?? '—'} 字节',
-      open: (context, row) async {
+      onChanged: onChanged,
+      open: (context, row, changed) async {
         final path = adminId(row, 'path');
         if (row['type'] == 'directory') {
-          await _files(context, skill, key, path);
+          await _files(context, skill, key, path, changed);
           return;
         }
         final file = await repo.file(skill, path, key);
@@ -545,11 +566,16 @@ class _SkillsPages {
         if (edited == null || edited == content || !context.mounted) return;
         requireSameConfig(file, await repo.file(skill, path, key));
         await repo.writeFile(skill, path, key, edited);
+        changed();
       },
     ),
   );
 
-  Future<void> _neo(BuildContext context, {required bool release}) {
+  Future<void> _neo(
+    BuildContext context, {
+    required bool release,
+    VoidCallback? skillsChanged,
+  }) {
     final title = release ? 'Neo 技能发布' : 'Neo 候选技能';
     return pushPreviewPage(
       context,
@@ -559,8 +585,13 @@ class _SkillsPages {
         load: release ? repo.releases : repo.candidates,
         name: (row) => managementText(row['skill_key']) ?? adminTitle(row),
         detail: (row) => managementText(row[release ? 'stage' : 'status']),
-        open: (context, row) async {
+        open: (context, row, changed) async {
           final id = adminId(row);
+          void releaseChanged() {
+            changed();
+            skillsChanged?.call();
+          }
+
           await openAdminActions(
             context,
             managementText(row['skill_key']) ?? id,
@@ -582,6 +613,7 @@ class _SkillsPages {
                       context,
                       '同步到当前实例？',
                       id,
+                      releaseChanged,
                       () => repo.syncRelease(id),
                     ),
                   ),
@@ -593,6 +625,7 @@ class _SkillsPages {
                       context,
                       '回滚发布？',
                       id,
+                      releaseChanged,
                       () => repo.rollbackRelease(id),
                     ),
                   ),
@@ -610,6 +643,7 @@ class _SkillsPages {
                         context,
                         '保存评估结论？',
                         id,
+                        changed,
                         () => repo.evaluate(id, result),
                       );
                   }),
@@ -626,6 +660,7 @@ class _SkillsPages {
                         context,
                         '提升为发布版本？',
                         id,
+                        changed,
                         () => repo.promote(id, stage),
                       );
                   }),
@@ -638,6 +673,7 @@ class _SkillsPages {
                     context,
                     '删除 Neo 记录？',
                     id,
+                    changed,
                     () => release
                         ? repo.deleteRelease(id)
                         : repo.deleteCandidate(id),
@@ -645,6 +681,7 @@ class _SkillsPages {
                 ),
               ),
             ],
+            onResultUnknown: release ? releaseChanged : changed,
           );
         },
       ),
@@ -655,12 +692,14 @@ class _SkillsPages {
     BuildContext context,
     String title,
     String id,
+    VoidCallback changed,
     Future<Object?> Function() action,
   ) async {
     if (!await confirmChatDelete(context, title, id, confirmLabel: '确认') ||
         !context.mounted)
       return;
     await action();
+    changed();
     if (context.mounted) Navigator.of(context).pop();
   }
 }
@@ -669,10 +708,12 @@ Future<void> _delete(
   BuildContext context,
   String title,
   String detail,
+  VoidCallback changed,
   Future<Object?> Function() remove,
 ) async {
   if (!await confirmChatDelete(context, title, detail) || !context.mounted)
     return;
   await remove();
+  changed();
   if (context.mounted) Navigator.of(context).pop();
 }

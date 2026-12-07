@@ -45,6 +45,7 @@ class _ExtensionPages {
     BuildContext context, {
     String folder = '',
     String title = '人格',
+    ValueChanged<String>? onMovedInto,
   }) {
     Future<List<ConfigMap>> siblings() async {
       final results = await Future.wait([
@@ -69,24 +70,20 @@ class _ExtensionPages {
         controls: (context, run, reload) => [
           PreviewRow(
             label: '新建人格',
-            onTap: () => run(() async {
-              await _editPersona(context, folder: folder);
-              reload();
-            }),
+            onTap: () =>
+                run(() => _editPersona(context, reload, folder: folder)),
           ),
           PreviewRow(
             label: '新建文件夹',
-            onTap: () => run(() async {
-              await _editFolder(context, folder: folder);
-              reload();
-            }),
+            onTap: () =>
+                run(() => _editFolder(context, reload, folder: folder)),
           ),
           PreviewRow(
             label: '调整当前目录顺序',
             onTap: () => run(() => _reorder(context, siblings, reload)),
           ),
         ],
-        open: (context, row) async {
+        open: (context, row, changed) async {
           final isPersona = row.containsKey('persona_id');
           final id = adminId(row, isPersona ? 'persona_id' : 'folder_id');
           final name = _personaTitle(row);
@@ -97,14 +94,22 @@ class _ExtensionPages {
               if (!isPersona)
                 PreviewRow(
                   label: '打开文件夹',
-                  onTap: () => personas(context, folder: id, title: name),
+                  onTap: () => personas(
+                    context,
+                    folder: id,
+                    title: name,
+                    onMovedInto: (target) {
+                      if (target == folder) changed();
+                      onMovedInto?.call(target);
+                    },
+                  ),
                 ),
               PreviewRow(
                 label: isPersona ? '编辑人格' : '修改名称与说明',
                 onTap: () => run(
                   () => isPersona
-                      ? _editPersona(context, id: id)
-                      : _editFolder(context, folder: folder, row: row),
+                      ? _editPersona(context, changed, id: id)
+                      : _editFolder(context, changed, folder: folder, row: row),
                 ),
               ),
               PreviewRow(
@@ -125,6 +130,8 @@ class _ExtensionPages {
                       'parent_id': target.isEmpty ? null : target,
                     }, id: id);
                   }
+                  changed();
+                  onMovedInto?.call(target);
                   if (context.mounted) Navigator.of(context).pop();
                 }),
               ),
@@ -135,6 +142,7 @@ class _ExtensionPages {
                     context,
                     isPersona ? '删除人格？' : '删除文件夹？',
                     name,
+                    changed,
                     () async {
                       if (isPersona) {
                         await repo.removePersona(id);
@@ -157,6 +165,7 @@ class _ExtensionPages {
                 ),
               ),
             ],
+            onResultUnknown: changed,
           );
         },
       ),
@@ -206,7 +215,8 @@ class _ExtensionPages {
   }
 
   Future<void> _editPersona(
-    BuildContext context, {
+    BuildContext context,
+    VoidCallback changed, {
     String folder = '',
     String? id,
   }) async {
@@ -247,12 +257,15 @@ class _ExtensionPages {
         if (id != null) requireSameConfig(original, await repo.persona(id));
         if (id == null && folder.isNotEmpty) values['folder_id'] = folder;
         await repo.savePersona(values, create: id == null);
+        changed();
       },
+      onResultUnknown: changed,
     );
   }
 
   Future<void> _editFolder(
-    BuildContext context, {
+    BuildContext context,
+    VoidCallback changed, {
     required String folder,
     ConfigMap? row,
   }) async {
@@ -273,6 +286,7 @@ class _ExtensionPages {
       'description': description,
       if (row == null && folder.isNotEmpty) 'parent_id': folder,
     }, id: row == null ? null : adminId(row, 'folder_id'));
+    changed();
   }
 
   Future<void> agents(BuildContext context) => pushPreviewPage(
@@ -286,10 +300,7 @@ class _ExtensionPages {
       controls: (context, run, reload) => [
         PreviewRow(
           label: '新建子代理',
-          onTap: () => run(() async {
-            await _editAgent(context);
-            reload();
-          }),
+          onTap: () => run(() => _editAgent(context, reload)),
         ),
         PreviewRow(
           label: '可用运行时',
@@ -300,12 +311,11 @@ class _ExtensionPages {
               title: '可用运行时',
               load: repo.runtimes,
               name: (row) => adminId(row, 'runtime'),
-              open: (_, _) async {},
             ),
           ),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = adminId(row, 'config_id');
         await openAdminActions(
           context,
@@ -313,24 +323,35 @@ class _ExtensionPages {
           (context, run, _) => [
             PreviewRow(
               label: '编辑子代理',
-              onTap: () => run(() => _editAgent(context, id: id)),
+              onTap: () => run(() => _editAgent(context, changed, id: id)),
             ),
             PreviewRow(
               label: '删除子代理',
               onTap: () => run(
-                () => _remove(context, '删除子代理？', adminTitle(row), () async {
-                  await repo.deleteAgent(id);
-                  return true;
-                }),
+                () => _remove(
+                  context,
+                  '删除子代理？',
+                  adminTitle(row),
+                  changed,
+                  () async {
+                    await repo.deleteAgent(id);
+                    return true;
+                  },
+                ),
               ),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
   );
 
-  Future<void> _editAgent(BuildContext context, {String? id}) async {
+  Future<void> _editAgent(
+    BuildContext context,
+    VoidCallback changed, {
+    String? id,
+  }) async {
     final initial = id == null ? null : await repo.agent(id);
     if (!context.mounted) return;
     ConfigMap fields;
@@ -381,7 +402,9 @@ class _ExtensionPages {
           throw const AstrBotApiException(AstrBotApiProblem.rejected);
         if (id != null) requireSameConfig(initial, await repo.agent(id));
         await repo.saveAgent(values, id: id);
+        changed();
       },
+      onResultUnknown: changed,
     );
   }
 
@@ -408,12 +431,11 @@ class _ExtensionPages {
                 ? await pickLiveOrigin(context, session.chatRecords)
                 : await chatText(context, '会话标识（UMO）');
             if (origin == null || !context.mounted) return;
-            await _editJob(context, origin: origin);
-            reload();
+            await _editJob(context, reload, origin: origin);
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = adminId(row, 'job_id');
         var enabled = row['enabled'] == true;
         await openAdminActions(
@@ -424,6 +446,7 @@ class _ExtensionPages {
               label: enabled ? '停用任务' : '启用任务',
               onTap: () => run(() async {
                 await repo.toggleJob(id, !enabled);
+                changed();
                 enabled = !enabled;
                 redraw();
               }),
@@ -435,7 +458,7 @@ class _ExtensionPages {
                     .where((job) => job['job_id'] == id)
                     .firstOrNull;
                 if (latest != null && context.mounted)
-                  await _editJob(context, row: latest);
+                  await _editJob(context, changed, row: latest);
               }),
             ),
             PreviewRow(
@@ -450,6 +473,7 @@ class _ExtensionPages {
                     !context.mounted)
                   return;
                 await repo.runJob(id);
+                changed();
                 if (context.mounted)
                   await dashboardMessage(context, '已提交执行请求。');
               }),
@@ -457,20 +481,28 @@ class _ExtensionPages {
             PreviewRow(
               label: '删除任务',
               onTap: () => run(
-                () => _remove(context, '删除计划任务？', adminTitle(row), () async {
-                  await repo.deleteJob(id);
-                  return true;
-                }),
+                () => _remove(
+                  context,
+                  '删除计划任务？',
+                  adminTitle(row),
+                  changed,
+                  () async {
+                    await repo.deleteJob(id);
+                    return true;
+                  },
+                ),
               ),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
   );
 
   Future<void> _editJob(
-    BuildContext context, {
+    BuildContext context,
+    VoidCallback changed, {
     ConfigMap? row,
     String? origin,
   }) async {
@@ -537,7 +569,9 @@ class _ExtensionPages {
           }
         }
         await repo.saveJob(fields, id: id);
+        changed();
       },
+      onResultUnknown: changed,
     );
   }
 
@@ -556,10 +590,7 @@ class _ExtensionPages {
       controls: (context, run, reload) => [
         PreviewRow(
           label: '新增 MCP 服务',
-          onTap: () => run(() async {
-            await _editMcp(context);
-            reload();
-          }),
+          onTap: () => run(() => _editMcp(context, reload)),
         ),
         PreviewRow(
           label: '从 ModelScope 同步',
@@ -584,7 +615,7 @@ class _ExtensionPages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final id = adminId(row, 'name');
         var enabled = row['active'] == true;
         final tools = row['tools'];
@@ -599,12 +630,13 @@ class _ExtensionPages {
               ),
             PreviewRow(
               label: '编辑服务配置',
-              onTap: () => run(() => _editMcp(context, id: id)),
+              onTap: () => run(() => _editMcp(context, changed, id: id)),
             ),
             PreviewRow(
               label: enabled ? '停用服务' : '启用服务',
               onTap: () => run(() async {
                 await repo.toggleMcp(id, !enabled);
+                changed();
                 enabled = !enabled;
                 redraw();
               }),
@@ -620,13 +652,14 @@ class _ExtensionPages {
             PreviewRow(
               label: '删除 MCP 服务',
               onTap: () => run(
-                () => _remove(context, '删除 MCP 服务？', id, () async {
+                () => _remove(context, '删除 MCP 服务？', id, changed, () async {
                   await repo.deleteMcp(id);
                   return true;
                 }),
               ),
             ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
@@ -640,7 +673,11 @@ class _ExtensionPages {
     );
   }
 
-  Future<void> _editMcp(BuildContext context, {String? id}) async {
+  Future<void> _editMcp(
+    BuildContext context,
+    VoidCallback changed, {
+    String? id,
+  }) async {
     final fields = id == null ? null : _mcpConfig(await repo.mcp(), id);
     if (!context.mounted) return;
     if (id != null && fields == null)
@@ -695,7 +732,9 @@ class _ExtensionPages {
         if (id != null)
           requireSameConfig(fields, _mcpConfig(await repo.mcp(), id));
         await repo.saveMcp(values, id: id);
+        changed();
       },
+      onResultUnknown: changed,
     );
   }
 
@@ -745,8 +784,9 @@ class _ExtensionPages {
           }),
         ),
       ],
-      open: (context, row) async {
+      open: (context, row, changed) async {
         final name = adminId(row, 'name');
+        var active = row['active'] == true;
         await openAdminActions(
           context,
           name,
@@ -767,12 +807,13 @@ class _ExtensionPages {
                 await repo.saveTemplate(name, text, create: false);
               }),
             ),
-            if (row['active'] != true)
+            if (!active)
               PreviewRow(
                 label: '设为当前模板',
                 onTap: () => run(() async {
                   await repo.selectTemplate(name);
-                  row['active'] = true;
+                  changed();
+                  active = true;
                   redraw();
                 }),
               ),
@@ -780,13 +821,14 @@ class _ExtensionPages {
               PreviewRow(
                 label: '删除模板',
                 onTap: () => run(
-                  () => _remove(context, '删除文转图模板？', name, () async {
+                  () => _remove(context, '删除文转图模板？', name, changed, () async {
                     await repo.deleteTemplate(name);
                     return true;
                   }),
                 ),
               ),
           ],
+          onResultUnknown: changed,
         );
       },
     ),
@@ -796,10 +838,14 @@ class _ExtensionPages {
     BuildContext context,
     String title,
     String label,
+    VoidCallback changed,
     Future<bool> Function() remove,
   ) async {
     if (!await confirmChatDelete(context, title, label) || !context.mounted)
       return;
-    if (await remove() && context.mounted) Navigator.of(context).pop();
+    if (await remove()) {
+      changed();
+      if (context.mounted) Navigator.of(context).pop();
+    }
   }
 }

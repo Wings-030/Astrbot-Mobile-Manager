@@ -39,6 +39,7 @@ class PreviewPage extends StatelessWidget {
     this.trailing,
     this.controller,
     this.listSliver,
+    this.onRefresh,
   });
 
   final String title;
@@ -47,6 +48,7 @@ class PreviewPage extends StatelessWidget {
   final Widget? trailing;
   final ScrollController? controller;
   final Widget? listSliver;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +58,11 @@ class PreviewPage extends StatelessWidget {
       backgroundColor: CupertinoColors.systemGroupedBackground,
       child: CustomScrollView(
         controller: controller,
+        physics: onRefresh == null
+            ? null
+            : const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text(title),
@@ -69,6 +76,8 @@ class PreviewPage extends StatelessWidget {
             enableBackgroundFilterBlur: !chrome.opaque,
             transitionBetweenRoutes: !MediaQuery.disableAnimationsOf(context),
           ),
+          if (onRefresh case final refresh?)
+            CupertinoSliverRefreshControl(onRefresh: refresh),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               padding.left + PreviewStyle.pageInset,
@@ -82,6 +91,7 @@ class PreviewPage extends StatelessWidget {
               children: [
                 for (final section in sections)
                   Padding(
+                    key: section.key == null ? null : ValueKey(section.key),
                     padding: const EdgeInsets.only(
                       bottom: PreviewStyle.sectionGap,
                     ),
