@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../components/dashboard_shell.dart';
 import '../components/preview_style.dart';
-import '../conversations/live_conversations_page.dart';
 import '../management/live_management_page.dart';
 import '../overview/live_overview_page.dart';
 import '../settings/live_settings_page.dart';
@@ -45,8 +46,13 @@ class _LiveDashboardState extends State<LiveDashboard> {
       session: _session,
       child: DashboardShell(
         key: ValueKey((_session.authenticated, _session.accountGeneration)),
-        initialTab: _session.selectedTab,
-        onTabSelected: _session.selectTab,
+        initialTab: DashboardTab.values[_session.selectedTab],
+        onTabSelected: (tab) {
+          _session.selectTab(tab.index);
+          if (_session.authenticated && tab != DashboardTab.more) {
+            unawaited(_session.overviewRepository.refresh());
+          }
+        },
         theme: widget.theme,
         glassMode: _glassMode,
         reduceTransparency: _reduceTransparency,
@@ -56,16 +62,12 @@ class _LiveDashboardState extends State<LiveDashboard> {
           onOpenPluginView: widget.onOpenPluginView,
           onOpenConnection: widget.onOpenConnection,
         ),
-        conversations: (_) => LiveConversationsPage(
+        configuration: (_) => LiveConfigurationPage(session: _session),
+        extensions: (_) => LiveExtensionsPage(
           session: _session,
-          onOpenWebUi: widget.onOpenWebUi,
-        ),
-        management: (_) => LiveManagementPage(
-          session: _session,
-          onOpenWebUi: widget.onOpenWebUi,
           onOpenPluginView: widget.onOpenPluginView,
         ),
-        settings: (_) => LiveSettingsPage(
+        more: (_) => LiveSettingsPage(
           session: _session,
           onThemeSelected: widget.onThemeSelected,
           onGlassSelected: (mode) => setState(() => _glassMode = mode),

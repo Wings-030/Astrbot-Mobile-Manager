@@ -9,40 +9,42 @@ import 'preview_style.dart';
 import 'preview_tabs.dart';
 
 enum DashboardTab {
-  overview('概览', CupertinoIcons.chart_bar),
-  conversations('会话', CupertinoIcons.chat_bubble_2),
-  management('管理', CupertinoIcons.square_grid_2x2),
-  settings('设置', CupertinoIcons.gear);
+  overview('概览', CupertinoIcons.house),
+  configuration('配置', CupertinoIcons.slider_horizontal_3),
+  extensions('扩展', CupertinoIcons.square_grid_2x2),
+  more('更多', CupertinoIcons.ellipsis);
 
   const DashboardTab(this.label, this.icon);
 
   final String label;
   final IconData icon;
+
+  void select(BuildContext context) => PreviewTabs.select(context, index);
 }
 
 class DashboardShell extends StatefulWidget {
   const DashboardShell({
     super.key,
     required this.overview,
-    required this.conversations,
-    required this.management,
-    required this.settings,
+    required this.configuration,
+    required this.extensions,
+    required this.more,
     required this.theme,
     required this.glassMode,
     required this.reduceTransparency,
-    this.initialTab = 0,
+    this.initialTab = DashboardTab.overview,
     this.onTabSelected,
   });
 
   final WidgetBuilder overview;
-  final WidgetBuilder conversations;
-  final WidgetBuilder management;
-  final WidgetBuilder settings;
+  final WidgetBuilder configuration;
+  final WidgetBuilder extensions;
+  final WidgetBuilder more;
   final PreviewTheme theme;
   final GlassMode glassMode;
   final bool reduceTransparency;
-  final int initialTab;
-  final ValueChanged<int>? onTabSelected;
+  final DashboardTab initialTab;
+  final ValueChanged<DashboardTab>? onTabSelected;
 
   @override
   State<DashboardShell> createState() => _DashboardShellState();
@@ -92,8 +94,9 @@ class _DashboardShellState extends State<DashboardShell> {
     localizationsDelegates: GlobalCupertinoLocalizations.delegates,
     theme: CupertinoThemeData(brightness: widget.theme.brightness),
     home: PreviewTabs(
-      initialTab: widget.initialTab,
-      onTabSelected: widget.onTabSelected,
+      initialTab: widget.initialTab.index,
+      onTabSelected: (index) =>
+          widget.onTabSelected?.call(DashboardTab.values[index]),
       tabs: [
         for (final tab in DashboardTab.values)
           (
@@ -101,9 +104,9 @@ class _DashboardShellState extends State<DashboardShell> {
             icon: tab.icon,
             builder: switch (tab) {
               DashboardTab.overview => widget.overview,
-              DashboardTab.conversations => widget.conversations,
-              DashboardTab.management => widget.management,
-              DashboardTab.settings => widget.settings,
+              DashboardTab.configuration => widget.configuration,
+              DashboardTab.extensions => widget.extensions,
+              DashboardTab.more => widget.more,
             },
           ),
       ],

@@ -199,11 +199,15 @@ class PreviewStatusCard extends StatelessWidget {
     required this.status,
     required this.detail,
     required this.color,
+    this.caption,
+    this.footer,
   });
 
   final String status;
   final String detail;
   final CupertinoDynamicColor color;
+  final String? caption;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -239,6 +243,20 @@ class PreviewStatusCard extends StatelessWidget {
               color: PreviewStyle.secondaryText(context),
             ),
           ),
+          if (caption case final text?) ...[
+            const SizedBox(height: 4),
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: 13,
+                color: PreviewStyle.secondaryText(context),
+              ),
+            ),
+          ],
+          if (footer case final widget?) ...[
+            const SizedBox(height: 12),
+            widget,
+          ],
         ],
       ),
     ),

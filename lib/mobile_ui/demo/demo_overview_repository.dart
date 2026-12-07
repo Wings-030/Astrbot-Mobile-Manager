@@ -16,12 +16,14 @@ class DemoOverviewRepository implements OverviewRepository {
     return OverviewState(
       online: sample.connected,
       now: sample.now,
+      cached: !sample.connected && sample.hasSnapshot,
       data: sample.hasSnapshot
           ? OverviewData(
               observedAt: sample.observedAt,
               startedAt: sample.startedAt,
               messages: buckets.isEmpty ? null : sample.todayMessages,
               tokens: buckets.isEmpty ? null : sample.todayTokens,
+              activeSessions: sample.sessions.length,
               messageSeries: [for (final bucket in buckets) bucket.messages],
               tokenSeries: [for (final bucket in buckets) bucket.tokens],
               onlinePlatforms: sample.onlinePlatforms,

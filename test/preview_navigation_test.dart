@@ -26,8 +26,27 @@ Future<void> _tab(WidgetTester tester, String label) async {
 }
 
 Future<void> _open(WidgetTester tester, String label) async {
-  await tester.tap(find.widgetWithText(PreviewRow, label));
+  final row = find.widgetWithText(PreviewRow, label);
+  if (row.hitTestable().evaluate().isEmpty) {
+    final scroll = find.byType(CustomScrollView).first;
+    if (row.evaluate().isEmpty) {
+      await tester.dragUntilVisible(
+        row.hitTestable(),
+        scroll,
+        const Offset(0, -220),
+      );
+    } else {
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+    }
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(row.hitTestable());
   await tester.pumpAndSettle();
+}
+
+Future<void> _openConversations(WidgetTester tester) async {
+  await _tab(tester, '更多');
+  await _open(tester, '会话与聊天');
 }
 
 Future<void> _systemBack(WidgetTester tester) async {
@@ -65,7 +84,17 @@ void main() {
     tester,
   ) async {
     await _launch(tester);
-    await _tab(tester, '会话');
+    final tabButtons = find.descendant(
+      of: find.byKey(_bar),
+      matching: find.byType(CupertinoButton),
+    );
+    expect(
+      tester
+          .widgetList<CupertinoButton>(tabButtons)
+          .map((button) => button.key),
+      ['概览', '配置', '扩展', '更多'].map((label) => ValueKey('tab-$label')),
+    );
+    await _openConversations(tester);
     await _open(tester, '每周资讯整理');
     final input = find.byKey(const ValueKey('chat-draft'));
     await tester.enterText(input, '周末草稿');
@@ -79,7 +108,7 @@ void main() {
     tester.view.padding = tester.view.viewPadding;
     await tester.pumpAndSettle();
 
-    await _tab(tester, '管理');
+    await _tab(tester, '扩展');
     await _open(tester, '已安装插件');
     final last = find.widgetWithText(PreviewRow, '待办清单');
     await tester.dragUntilVisible(
@@ -94,23 +123,25 @@ void main() {
     );
     final lastTop = tester.getTopLeft(last);
 
-    await _tab(tester, '设置');
-    await _open(tester, '材质对照');
-    expect(find.text('标签栏材质'), findsOneWidget);
-    await _tab(tester, '会话');
+    await _tab(tester, '配置');
+    await _open(tester, '配置档案');
+    expect(find.text('新建配置'), findsOneWidget);
+    await _tab(tester, '更多');
     expect(tester.widget<CupertinoTextField>(input).controller!.text, '周末草稿');
-    await _tab(tester, '管理');
+    await _tab(tester, '扩展');
     expect(tester.getTopLeft(last), lastTop);
-    await _tab(tester, '设置');
-    expect(find.text('标签栏材质'), findsOneWidget);
+    await _tab(tester, '配置');
+    expect(find.text('新建配置'), findsOneWidget);
 
     await _systemBack(tester);
-    expect(find.text('离线样例'), findsOneWidget);
-    await _tab(tester, '会话');
+    expect(find.text('接入与智能体'), findsOneWidget);
+    await _tab(tester, '概览');
+    await tester.tap(find.byKey(const ValueKey('overview-more')));
+    await tester.pumpAndSettle();
     expect(input, findsOneWidget);
-    await _tab(tester, '会话');
+    await _tab(tester, '更多');
     expect(input, findsNothing);
-    expect(find.text('最近会话'), findsOneWidget);
+    expect(find.text('会话与聊天'), findsOneWidget);
     await _systemBack(tester);
     expect(find.text('AstrBot 正常运行'), findsOneWidget);
   });
@@ -119,12 +150,12 @@ void main() {
     tester,
   ) async {
     await _launch(tester);
-    await _tab(tester, '设置');
+    await _tab(tester, '更多');
     await _open(tester, '外观');
     expect(find.text('取消'), findsOneWidget);
     await _systemBack(tester);
     expect(find.text('取消'), findsNothing);
-    expect(find.text('离线样例'), findsOneWidget);
+    expect(find.text('应用设置'), findsOneWidget);
     await _open(tester, '外观');
     await _open(tester, '深色');
     expect(
@@ -165,7 +196,7 @@ void main() {
       tester.view.viewPadding = const FakeViewPadding(top: 24, right: 24);
       tester.view.padding = tester.view.viewPadding;
       await tester.pumpAndSettle();
-      await _tab(tester, '会话');
+      await _openConversations(tester);
       final session = find.widgetWithText(PreviewRow, '每周资讯整理');
       await tester.dragUntilVisible(
         session.hitTestable(),
@@ -195,7 +226,7 @@ void main() {
       messenger.setMockMethodCallHandler(channel, (_) async => null);
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       await _launch(tester);
-      await _tab(tester, '会话');
+      await _openConversations(tester);
       await _open(tester, '每周资讯整理');
       expect(find.byKey(const ValueKey('chat-draft')), findsOneWidget);
       await tester.dragFrom(const Offset(1, 300), const Offset(340, 0));

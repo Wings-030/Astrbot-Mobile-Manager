@@ -7,7 +7,6 @@ import '../../core/api/astrbot_api.dart';
 import '../../services/connection_controller.dart';
 import '../components/dashboard_shell.dart';
 import '../components/preview_page.dart';
-import '../components/preview_tabs.dart';
 import '../connected/dashboard_session.dart';
 import '../connected/dashboard_feedback.dart';
 import '../management/live_management_page.dart';
@@ -54,7 +53,12 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
     _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
           _visible) {
-        unawaited(_session.overviewRepository.refresh());
+        final repository = _session.overviewRepository;
+        final state = repository.state;
+        if (!state.online && state.data != null) {
+          setState(() {});
+        }
+        unawaited(repository.refresh());
       }
     });
   }
@@ -199,28 +203,30 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
     builder: (context, _) {
       final repository = _session.overviewRepository;
       final state = repository.state;
-      final data = state.data;
       if (!_session.authenticated &&
-          (data == null || (_session.online && !_session.restoring))) {
+          (state.data == null || (_session.online && !_session.restoring))) {
         return _loginPage();
       }
       return OverviewPage(
         repository: repository,
-        instanceLabel: _session.profile.host,
-        onOpenSettings: () =>
-            PreviewTabs.select(context, DashboardTab.settings.index),
-        onOpenDiagnostics: state.online
+        instanceLabel: _session.profile.displayName,
+        onOpenMore: () => DashboardTab.more.select(context),
+        onOpenProfiles: _session.authenticated
+            ? () => openLiveResource(context, _session, LiveResource.profiles)
+            : null,
+        onOpenLogs: _session.authenticated
             ? () => openLiveLogs(context, _session)
             : null,
-        onOpenTrend: state.online
-            ? (ActivityMetric metric) => pushPreviewPage(
-                context,
-                title: metric.trendTitle,
-                builder: (_) =>
-                    LiveActivityTrendPage(session: _session, metric: metric),
-              )
+        onOpenTraces: _session.authenticated
+            ? () => openLiveResource(context, _session, LiveResource.traces)
             : null,
-        onOpenService: state.online
+        onOpenStatistics: _session.authenticated
+            ? () => _openStatistics(context)
+            : null,
+        onOpenTrend: state.online
+            ? (metric) => _openTrend(context, metric)
+            : null,
+        onOpenService: _session.authenticated
             ? (category) => openLiveResource(
                 context,
                 _session,
@@ -243,27 +249,42 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
             ),
           if (state.cacheFailed)
             const PreviewSection(rows: [PreviewRow(label: '本机缓存不可用')]),
-          PreviewSection(
-            rows: [
-              if (data != null)
-                PreviewRow(
-                  label: state.cached ? '上次统计的活跃会话' : '今日活跃会话',
-                  value: data.activeSessions?.toString() ?? '暂无数据',
-                ),
-              if (state.online)
-                PreviewRow(
-                  label: '刷新概览',
-                  onTap: state.refreshing
-                      ? null
-                      : () => repository.refresh(force: true),
-                ),
-              if (!_session.online)
+          if (!_session.online)
+            PreviewSection(
+              rows: [
                 PreviewRow(label: '查看连接状态', onTap: widget.onOpenConnection),
-            ],
-          ),
+              ],
+            ),
         ],
       );
     },
+  );
+
+  Future<void> _openTrend(BuildContext context, ActivityMetric metric) =>
+      pushPreviewPage(
+        context,
+        title: metric.trendTitle,
+        builder: (_) =>
+            LiveActivityTrendPage(session: _session, metric: metric),
+      );
+
+  Future<void> _openStatistics(BuildContext context) => pushPreviewPage(
+    context,
+    title: '统计',
+    builder: (context) => PreviewPage(
+      title: '统计',
+      sections: [
+        PreviewSection(
+          rows: [
+            for (final metric in ActivityMetric.values)
+              PreviewRow(
+                label: metric.trendTitle,
+                onTap: () => _openTrend(context, metric),
+              ),
+          ],
+        ),
+      ],
+    ),
   );
 
   Widget _loginPage() => PreviewPage(
@@ -324,7 +345,9 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
             PreviewRow(label: '查看连接状态', onTap: widget.onOpenConnection),
           PreviewRow(
             label: '打开 WebUI',
-            onTap: _session.online ? widget.onOpenWebUi : null,
+            onTap: _session.online && _session.profile.canOpenWebUi
+                ? widget.onOpenWebUi
+                : null,
           ),
         ],
       ),

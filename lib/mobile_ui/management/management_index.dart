@@ -2,48 +2,65 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../components/preview_page.dart';
-import 'service_category.dart';
 
-class ManagementIndex extends StatelessWidget {
-  const ManagementIndex({
+class ConfigurationIndex extends StatelessWidget {
+  const ConfigurationIndex({
     super.key,
-    required this.serviceSummary,
-    required this.onOpenService,
-    required this.configuration,
-    required this.extensions,
-    required this.records,
-    this.webUi,
+    required this.profiles,
+    required this.providers,
+    required this.platforms,
+    required this.personas,
+    required this.agents,
+    required this.routes,
+    required this.system,
   });
 
-  final String Function(ServiceCategory) serviceSummary;
-  final ValueChanged<ServiceCategory> onOpenService;
-  final List<Widget> configuration;
-  final List<Widget> extensions;
-  final List<Widget> records;
-  final PreviewRow? webUi;
+  final PreviewRow profiles;
+  final PreviewRow providers;
+  final PreviewRow platforms;
+  final PreviewRow personas;
+  final PreviewRow agents;
+  final PreviewRow routes;
+  final PreviewRow system;
 
   @override
   Widget build(BuildContext context) => PreviewPage(
-    title: '管理',
+    title: '配置',
     sections: [
+      PreviewSection(rows: [profiles]),
       PreviewSection(
-        title: '服务',
-        rows: [
-          for (final category in ServiceCategory.values)
-            PreviewRow(
-              label: category == ServiceCategory.plugins
-                  ? '已安装插件'
-                  : category.title,
-              value: serviceSummary(category),
-              leading: ServiceIcon(category: category),
-              onTap: () => onOpenService(category),
-            ),
-        ],
+        title: '接入与智能体',
+        rows: [providers, platforms, personas, agents],
       ),
-      PreviewSection(title: '配置与任务', rows: configuration),
-      PreviewSection(title: '扩展', rows: extensions),
-      PreviewSection(title: '运行记录', rows: records),
-      if (webUi case final row?) PreviewSection(rows: [row]),
+      PreviewSection(title: '高级配置', rows: [routes, system]),
+    ],
+  );
+}
+
+class ExtensionsIndex extends StatelessWidget {
+  const ExtensionsIndex({
+    super.key,
+    required this.pages,
+    required this.installed,
+    required this.market,
+    required this.ai,
+    required this.automation,
+  });
+
+  final PreviewRow pages;
+  final PreviewRow installed;
+  final PreviewRow market;
+  final List<PreviewRow> ai;
+  final List<PreviewRow> automation;
+
+  @override
+  Widget build(BuildContext context) => PreviewPage(
+    title: '扩展',
+    sections: [
+      PreviewSection(title: '插件工作台', rows: [pages]),
+      PreviewSection(title: '插件管理', rows: [installed, market]),
+      PreviewSection(title: 'AI 扩展', rows: ai),
+      PreviewSection(title: '知识与自动化', rows: automation),
     ],
   );
 }

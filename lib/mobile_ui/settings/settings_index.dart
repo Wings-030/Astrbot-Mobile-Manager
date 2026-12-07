@@ -11,18 +11,22 @@ class SettingsIndex extends StatelessWidget {
     required this.onThemeSelected,
     required this.onGlassSelected,
     required this.onReduceTransparencyChanged,
+    required this.conversations,
     required this.serverAndAccount,
     required this.maintenance,
     required this.about,
+    this.webUi,
     this.demoScenarios,
   });
 
   final ValueChanged<PreviewTheme> onThemeSelected;
   final ValueChanged<GlassMode> onGlassSelected;
   final ValueChanged<bool> onReduceTransparencyChanged;
+  final List<PreviewRow> conversations;
   final List<Widget> serverAndAccount;
   final List<Widget> maintenance;
   final PreviewRow about;
+  final PreviewRow? webUi;
   final List<Widget>? demoScenarios;
 
   Future<void> _pickTheme(BuildContext context, PreviewTheme current) async {
@@ -59,12 +63,16 @@ class SettingsIndex extends StatelessWidget {
   Widget build(BuildContext context) {
     final chrome = PreviewChrome.of(context);
     return PreviewPage(
-      title: '设置',
+      title: '更多',
       sections: [
+        PreviewSection(title: '服务器与账号', rows: serverAndAccount),
+        PreviewSection(title: '会话', rows: conversations),
+        PreviewSection(title: '系统维护', rows: maintenance),
+        if (webUi case final row?) PreviewSection(rows: [row]),
         if (demoScenarios case final rows?)
           PreviewSection(title: '离线样例', rows: rows),
         PreviewSection(
-          title: '外观与交互',
+          title: '应用设置',
           rows: [
             PreviewRow(
               label: '外观',
@@ -98,11 +106,9 @@ class SettingsIndex extends StatelessWidget {
                     MaterialPreviewPage(onSelected: onGlassSelected),
               ),
             ),
+            about,
           ],
         ),
-        PreviewSection(title: '服务器与账号', rows: serverAndAccount),
-        PreviewSection(title: '系统与维护', rows: maintenance),
-        PreviewSection(title: '关于', rows: [about]),
       ],
     );
   }

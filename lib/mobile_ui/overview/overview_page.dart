@@ -14,19 +14,25 @@ class OverviewPage extends StatelessWidget {
     super.key,
     required this.repository,
     required this.instanceLabel,
-    required this.onOpenSettings,
+    required this.onOpenMore,
+    this.onOpenProfiles,
+    this.onOpenLogs,
+    this.onOpenTraces,
+    this.onOpenStatistics,
     this.onOpenTrend,
     this.onOpenService,
-    this.onOpenDiagnostics,
     this.extraSections = const [],
   });
 
   final OverviewRepository repository;
   final String instanceLabel;
-  final VoidCallback onOpenSettings;
+  final VoidCallback onOpenMore;
+  final VoidCallback? onOpenProfiles;
+  final VoidCallback? onOpenLogs;
+  final VoidCallback? onOpenTraces;
+  final VoidCallback? onOpenStatistics;
   final ValueChanged<ActivityMetric>? onOpenTrend;
   final ValueChanged<ServiceCategory>? onOpenService;
-  final VoidCallback? onOpenDiagnostics;
   final List<Widget> extraSections;
 
   @override
@@ -35,11 +41,12 @@ class OverviewPage extends StatelessWidget {
     builder: (context, _) {
       final state = repository.state;
       final data = state.data;
-      final stale = !state.online || state.cached;
+      final stale = !state.online || state.cached || state.expired;
       final (status, color) = switch (state) {
         OverviewState(online: false) => ('连接中断', CupertinoColors.systemRed),
         OverviewState(problem: _?) => ('读取失败', CupertinoColors.systemOrange),
         OverviewState(data: null) => ('正在读取服务器数据', CupertinoColors.systemGrey),
+        _ when state.expired => ('概览数据已过期', CupertinoColors.systemOrange),
         OverviewState(cached: true) => (
           '上次同步的数据',
           CupertinoColors.systemOrange,
@@ -66,61 +73,145 @@ class OverviewPage extends StatelessWidget {
         );
       }
 
-      return _OverviewLayout(
-        onOpenSettings: onOpenSettings,
-        activityTitle: stale ? '最近活动' : '今日活动',
-        servicesTitle: stale ? '最后已知服务状态' : '服务状态',
-        statusCard: PreviewStatusCard(
-          status: status,
-          color: color,
-          detail: _instanceDetail(state),
+      final host = data?.hostResources;
+      final resourceTime = data?.hostObservedAt;
+      final observedAt = data?.observedAt;
+      final time = observedAt == null
+          ? null
+          : _observationTime(observedAt, state.now);
+      final uptime = data == null ? null : _uptime(data);
+      return PreviewPage(
+        title: '概览',
+        trailing: CupertinoButton(
+          key: const ValueKey('overview-more'),
+          onPressed: onOpenMore,
+          padding: EdgeInsets.zero,
+          minimumSize: Size.square(PreviewStyle.targetSize),
+          child: const Icon(CupertinoIcons.gear, semanticLabel: '打开更多'),
         ),
-        messages: summary(ActivityMetric.messages),
-        tokens: summary(ActivityMetric.tokens),
-        serviceRows: [
-          for (final category in ServiceCategory.values)
-            OverviewServiceRow(
-              category: category,
-              value: overviewServiceSummary(data, category),
-              onTap: onOpenService == null
-                  ? null
-                  : () => onOpenService!(category),
+        onRefresh: state.online ? () => repository.refresh(force: true) : null,
+        sections: [
+          PreviewStatusCard(
+            status: status,
+            color: color,
+            detail: [
+              instanceLabel,
+              if (stale) '最后更新 ${time ?? '暂无数据'}' else ?uptime,
+            ].join(' · '),
+            caption: data == null
+                ? null
+                : [
+                    if (stale)
+                      state.expired ? '缓存 · 已过期' : '缓存'
+                    else
+                      '实时 · 更新于 $time',
+                    if (stale && uptime != null) uptime,
+                  ].join(' · '),
+            footer: host == null
+                ? null
+                : Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      Text('主机 CPU ${_percent(host.cpuPercent)}'),
+                      Text('内存 ${_usagePercent(host.memory)}'),
+                      Text('数据盘 ${_usagePercent(host.disk)}'),
+                      if (!stale &&
+                          resourceTime != null &&
+                          resourceTime != observedAt)
+                        Text('上次采样 ${activityTime(resourceTime, date: false)}'),
+                    ],
+                  ),
+          ),
+          PreviewSection(
+            rows: [
+              PreviewRow(
+                label: '配置档案',
+                detail: '查看或编辑对话模型配置',
+                onTap: onOpenProfiles,
+              ),
+            ],
+          ),
+          PreviewSection(
+            rows: [PreviewRow(label: '运行日志', onTap: onOpenLogs)],
+          ),
+          ...extraSections,
+          _OverviewSection(
+            title: stale ? '最近活动' : '今日活动',
+            child: ActivitySummaries(
+              messages: summary(ActivityMetric.messages),
+              tokens: summary(ActivityMetric.tokens),
             ),
-        ],
-        resources: [
-          _ResourcesSection(state: state),
-          if (onOpenDiagnostics != null)
-            PreviewSection(
-              rows: [PreviewRow(label: '日志与诊断', onTap: onOpenDiagnostics)],
+          ),
+          PreviewSection(
+            title: '运行数据',
+            rows: [
+              PreviewRow(label: '资源监控', onTap: () => _openResources(context)),
+              PreviewRow(label: '活动统计', onTap: onOpenStatistics),
+              PreviewRow(
+                label: stale ? '上次统计的活跃会话' : '今日活跃会话',
+                value: data?.activeSessions?.toString() ?? '—',
+              ),
+              PreviewRow(label: 'Trace', onTap: onOpenTraces),
+            ],
+          ),
+          _OverviewSection(
+            title: stale ? '最后已知服务状态' : '服务状态',
+            child: PreviewSection(
+              rows: [
+                for (final category in ServiceCategory.values)
+                  OverviewServiceRow(
+                    category: category,
+                    value: overviewServiceSummary(data, category),
+                    onTap: onOpenService == null
+                        ? null
+                        : () => onOpenService!(category),
+                  ),
+              ],
             ),
+          ),
         ],
-        extraSections: extraSections,
       );
     },
   );
 
-  String _instanceDetail(OverviewState state) {
-    final data = state.data;
-    if (!state.online || state.cached) {
-      if (data == null) return '$instanceLabel · 最后更新时间暂无数据';
-      final time = activityTime(data.observedAt, date: false);
-      final day = activityTime(data.observedAt, date: true);
-      final currentDay = activityTime(state.now, date: true);
-      return '$instanceLabel · 最后更新 ${day == currentDay ? time : '$day $time'}';
-    }
-    if (data == null) return instanceLabel;
-    final uptime = switch (data) {
-      OverviewData(hostResources: final host?, hostObservedAt: final time?)
-          when time == data.observedAt =>
-        Duration(seconds: host.uptimeSeconds),
-      OverviewData(startedAt: final time?) => data.observedAt.difference(time),
-      _ => null,
+  Future<void> _openResources(BuildContext context) => pushPreviewPage(
+    context,
+    title: '资源监控',
+    builder: (_) => ListenableBuilder(
+      listenable: repository,
+      builder: (context, _) {
+        final state = repository.state;
+        return PreviewPage(
+          title: '资源监控',
+          onRefresh: state.online
+              ? () => repository.refresh(force: true)
+              : null,
+          sections: [_ResourcesSection(state: state)],
+        );
+      },
+    ),
+  );
+
+  String _observationTime(DateTime observedAt, DateTime now) {
+    final time = activityTime(observedAt, date: false);
+    final day = activityTime(observedAt, date: true);
+    return day == activityTime(now, date: true) ? time : '$day $time';
+  }
+
+  String? _uptime(OverviewData data) {
+    final start = data.startedAt;
+    final host = data.hostResources;
+    final (label, uptime) = switch ((start, host)) {
+      (final instant?, _) => ('已运行', data.observedAt.difference(instant)),
+      (null, final host?) => ('主机已运行', Duration(seconds: host.uptimeSeconds)),
+      _ => ('', null),
     };
-    if (uptime == null) return instanceLabel;
+    if (uptime == null || uptime.isNegative) return null;
     final text = uptime.inDays > 0
         ? '${uptime.inDays} 天 ${uptime.inHours % 24} 小时'
         : '${uptime.inHours} 小时 ${uptime.inMinutes % 60} 分钟';
-    return '$instanceLabel · 已运行 $text';
+    return '$label $text';
   }
 }
 
@@ -140,47 +231,44 @@ class _ResourcesSection extends StatelessWidget {
         return state.refreshing ? '正在读取' : '暂无数据';
       }
       final time = activityTime(observedAt, date: false);
-      if (state.online && !state.cached && observedAt == data?.observedAt) {
+      if (state.online &&
+          !state.cached &&
+          !state.expired &&
+          observedAt == data?.observedAt) {
         return '更新于 $time';
       }
       return '上次采样 ${activityTime(observedAt, date: true)} $time';
     }
 
-    return _OverviewSection(
-      title: '资源监控',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PreviewSection(
-            title: '服务器 · ${reading(data?.hostObservedAt)}',
-            rows: [
-              PreviewRow(label: 'CPU', value: _percent(host?.cpuPercent)),
-              PreviewRow(label: '内存', detail: _capacity(host?.memory)),
-              PreviewRow(label: '数据盘', detail: _capacity(host?.disk)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          PreviewSection(
-            title: 'AstrBot 进程 · ${reading(data?.processObservedAt)}',
-            rows: [
-              PreviewRow(label: 'CPU', value: _percent(process?.cpuPercent)),
-              PreviewRow(
-                label: '驻留内存',
-                value: process == null ? '—' : '${process.memoryMib} MiB',
-              ),
-              PreviewRow(
-                label: 'Python 活跃线程',
-                value: process?.threads.toString() ?? '—',
-              ),
-            ],
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PreviewSection(
+          title: '服务器 · ${reading(data?.hostObservedAt)}',
+          rows: [
+            PreviewRow(label: 'CPU', value: _percent(host?.cpuPercent)),
+            PreviewRow(label: '内存', detail: _capacity(host?.memory)),
+            PreviewRow(label: '数据盘', detail: _capacity(host?.disk)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        PreviewSection(
+          title: 'AstrBot 进程 · ${reading(data?.processObservedAt)}',
+          rows: [
+            PreviewRow(label: 'CPU', value: _percent(process?.cpuPercent)),
+            PreviewRow(
+              label: '驻留内存',
+              value: process == null ? '—' : '${process.memoryMib} MiB',
+            ),
+            PreviewRow(
+              label: 'Python 活跃线程',
+              value: process?.threads.toString() ?? '—',
+            ),
+          ],
+        ),
+      ],
     );
   }
-
-  static String _percent(double? value) =>
-      value == null ? '—' : '${value.toStringAsFixed(1)}%';
 
   static String _capacity(ResourceUsage? value) {
     if (value == null) return '—';
@@ -188,6 +276,13 @@ class _ResourcesSection extends StatelessWidget {
     return '${(value.used / gib).toStringAsFixed(1)} / ${(value.total / gib).toStringAsFixed(1)} GiB';
   }
 }
+
+String _percent(double? value) =>
+    value == null ? '—' : '${value.toStringAsFixed(1)}%';
+
+String _usagePercent(ResourceUsage? value) => value == null || value.total <= 0
+    ? '—'
+    : '${(value.used * 100 / value.total).round()}%';
 
 String overviewServiceSummary(
   OverviewData? data,
@@ -201,71 +296,6 @@ String overviewServiceSummary(
     '$count 个',
   _ => '暂无数据',
 };
-
-class _OverviewLayout extends StatelessWidget {
-  const _OverviewLayout({
-    required this.onOpenSettings,
-    required this.statusCard,
-    required this.messages,
-    required this.tokens,
-    required this.serviceRows,
-    required this.resources,
-    this.activityTitle = '今日活动',
-    this.servicesTitle = '服务状态',
-    this.extraSections = const [],
-  });
-
-  final VoidCallback onOpenSettings;
-  final Widget statusCard;
-  final ActivitySummary messages;
-  final ActivitySummary tokens;
-  final List<Widget> serviceRows;
-  final List<Widget> resources;
-  final String activityTitle;
-  final String servicesTitle;
-  final List<Widget> extraSections;
-
-  @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '概览',
-    trailing: Semantics(
-      label: '打开设置',
-      child: CupertinoButton(
-        key: const ValueKey('overview-settings'),
-        onPressed: onOpenSettings,
-        padding: EdgeInsets.zero,
-        minimumSize: Size.square(PreviewStyle.targetSize),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-          ),
-          child: SizedBox.square(
-            dimension: 34,
-            child: Icon(
-              CupertinoIcons.gear,
-              size: 18,
-              color: CupertinoColors.label.resolveFrom(context),
-            ),
-          ),
-        ),
-      ),
-    ),
-    sections: [
-      statusCard,
-      _OverviewSection(
-        title: activityTitle,
-        child: ActivitySummaries(messages: messages, tokens: tokens),
-      ),
-      ...resources,
-      _OverviewSection(
-        title: servicesTitle,
-        child: PreviewSection(rows: serviceRows),
-      ),
-      ...extraSections,
-    ],
-  );
-}
 
 class OverviewServiceRow extends StatelessWidget {
   const OverviewServiceRow({

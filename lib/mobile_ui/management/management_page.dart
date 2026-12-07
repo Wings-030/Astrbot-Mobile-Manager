@@ -5,15 +5,15 @@ import '../components/preview_page.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_management.dart';
 import '../demo/demo_store.dart';
+import '../settings/system_pages.dart';
 import 'managed_catalog.dart';
 import 'management_index.dart';
-import 'operation_pages.dart';
 import 'plugin_pages.dart';
 import 'service_category.dart';
 import 'service_list_page.dart';
 
-class ManagementPage extends StatelessWidget {
-  const ManagementPage({
+class DemoConfigurationPage extends StatelessWidget {
+  const DemoConfigurationPage({
     super.key,
     required this.data,
     required this.store,
@@ -24,49 +24,83 @@ class ManagementPage extends StatelessWidget {
   final DemoStore store;
   final ValueChanged<ServiceCategory> onOpenService;
 
-  PreviewRow _kind(BuildContext context, ManagedKind kind) => PreviewRow(
-    label: kind == ManagedKind.profile ? '配置文件' : kind.title,
-    value: '${store.management.items(kind).length} 项',
-    onTap: () => openManagedCatalog(context, store.management, kind),
+  @override
+  Widget build(BuildContext context) => ConfigurationIndex(
+    profiles: _kind(context, store, ManagedKind.profile, label: '配置档案'),
+    providers: _service(data, ServiceCategory.providers, onOpenService),
+    platforms: _service(data, ServiceCategory.platforms, onOpenService),
+    personas: _kind(context, store, ManagedKind.persona),
+    agents: _kind(context, store, ManagedKind.agent),
+    routes: _kind(context, store, ManagedKind.route, label: '会话路由'),
+    system: PreviewRow(
+      label: '系统配置',
+      onTap: () => openDemoSystem(context, store),
+    ),
   );
+}
+
+class DemoExtensionsPage extends StatelessWidget {
+  const DemoExtensionsPage({
+    super.key,
+    required this.data,
+    required this.store,
+    required this.onOpenService,
+  });
+
+  final DemoSnapshot data;
+  final DemoStore store;
+  final ValueChanged<ServiceCategory> onOpenService;
 
   @override
-  Widget build(BuildContext context) => ManagementIndex(
-    serviceSummary: (category) => category.summary(data),
-    onOpenService: onOpenService,
-    configuration: [
-      _kind(context, ManagedKind.profile),
-      _kind(context, ManagedKind.route),
-      _kind(context, ManagedKind.persona),
-      _kind(context, ManagedKind.agent),
-      _kind(context, ManagedKind.knowledge),
-      _kind(context, ManagedKind.job),
-      _kind(context, ManagedKind.template),
+  Widget build(BuildContext context) => ExtensionsIndex(
+    pages: PreviewRow(
+      label: '插件页面',
+      leading: const Icon(CupertinoIcons.square_grid_2x2),
+      onTap: () => openPluginViews(context, store.management, store.chat),
+    ),
+    installed: _service(data, ServiceCategory.plugins, onOpenService),
+    market: PreviewRow(
+      label: '插件市场',
+      onTap: () => openPluginMarket(context, store.management),
+    ),
+    ai: [
+      for (final kind in const [
+        ManagedKind.mcp,
+        ManagedKind.skill,
+        ManagedKind.command,
+        ManagedKind.tool,
+      ])
+        _kind(context, store, kind),
     ],
-    extensions: [
-      PreviewRow(
-        label: '插件市场',
-        onTap: () => openPluginMarket(context, store.management),
-      ),
-      PreviewRow(
-        label: '插件视图',
-        onTap: () => openPluginViews(context, store.management, store.chat),
-      ),
-      _kind(context, ManagedKind.command),
-      _kind(context, ManagedKind.tool),
-      _kind(context, ManagedKind.mcp),
-      _kind(context, ManagedKind.skill),
-    ],
-    records: [
-      PreviewRow(
-        label: '统计',
-        onTap: () => openManagedStatistics(context, store),
-      ),
-      PreviewRow(label: '日志', onTap: () => openManagedLogs(context, store)),
-      PreviewRow(
-        label: 'Trace',
-        onTap: () => openManagedTraces(context, store.management),
-      ),
+    automation: [
+      for (final kind in const [
+        ManagedKind.knowledge,
+        ManagedKind.job,
+        ManagedKind.template,
+      ])
+        _kind(context, store, kind),
     ],
   );
 }
+
+PreviewRow _kind(
+  BuildContext context,
+  DemoStore store,
+  ManagedKind kind, {
+  String? label,
+}) => PreviewRow(
+  label: label ?? kind.title,
+  value: '${store.management.items(kind).length} 项',
+  onTap: () => openManagedCatalog(context, store.management, kind),
+);
+
+PreviewRow _service(
+  DemoSnapshot data,
+  ServiceCategory category,
+  ValueChanged<ServiceCategory> onOpenService,
+) => PreviewRow(
+  label: category == ServiceCategory.plugins ? '已安装插件' : category.title,
+  value: category.summary(data),
+  leading: ServiceIcon(category: category),
+  onTap: () => onOpenService(category),
+);

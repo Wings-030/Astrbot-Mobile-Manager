@@ -31,7 +31,6 @@ class LiveOverviewRepository extends ChangeNotifier
   }) : _clock = clock ?? DateTime.now;
 
   static const _resource = 'overview.v1';
-  static const _maxAge = Duration(minutes: 2);
 
   final DashboardDatabase _database;
   final Future<AstrBotOverview> Function() _fetch;
@@ -110,7 +109,7 @@ class LiveOverviewRepository extends ChangeNotifier
     if (force && _cacheFailed) _watchCache(scope);
     return _gate.run(
       now: _clock(),
-      maxAge: _maxAge,
+      maxAge: OverviewState.snapshotMaxAge,
       force: force,
       onChanged: notifyListeners,
       refresh: (current) async {
@@ -180,7 +179,7 @@ class LiveOverviewRepository extends ChangeNotifier
           data != null &&
           (lastRefresh == null ||
               _problem != null ||
-              now.difference(lastRefresh) >= _maxAge),
+              now.difference(lastRefresh) >= OverviewState.snapshotMaxAge),
       partial: data != null && partial,
       refreshing: _gate.refreshing,
       cacheFailed: _cacheFailed,

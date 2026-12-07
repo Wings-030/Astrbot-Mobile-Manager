@@ -4,7 +4,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../core/api/astrbot_api.dart';
 import '../components/dashboard_shell.dart';
 import '../components/preview_page.dart';
-import '../components/preview_tabs.dart';
 
 String dashboardError(Object? error) => error is AstrBotApiException
     ? error.problem.message
@@ -23,8 +22,7 @@ class DashboardSignInPrompt extends StatelessWidget {
         rows: [
           PreviewRow(
             label: '登录 AstrBot 面板',
-            onTap: () =>
-                PreviewTabs.select(context, DashboardTab.overview.index),
+            onTap: () => DashboardTab.overview.select(context),
           ),
         ],
       ),

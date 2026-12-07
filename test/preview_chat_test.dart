@@ -38,7 +38,8 @@ Future<void> _launch(WidgetTester tester) async {
   addTearDown(() => tester.binding.setSurfaceSize(null));
   preview.main();
   await tester.pumpAndSettle();
-  await _tab(tester, '会话');
+  await _tab(tester, '更多');
+  await _tap(tester, _row('会话与聊天'));
 }
 
 String _draftValue(WidgetTester tester) =>
@@ -97,7 +98,7 @@ void main() {
       await _tap(tester, _icon('新建会话'));
       await tester.enterText(find.byKey(_draft), '整理项目周报');
       await _tab(tester, '概览');
-      await _tab(tester, '会话');
+      await _tab(tester, '更多');
       expect(_draftValue(tester), '整理项目周报');
 
       await _tap(tester, find.text('对话模型'));

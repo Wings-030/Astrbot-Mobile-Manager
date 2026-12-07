@@ -134,7 +134,9 @@ void main() {
       expect(second.readChatDraft('same-chat'), isEmpty);
       expect(second.overview?.messages, 42);
 
+      second.selectTab(3);
       await second.signOut();
+      expect(second.selectedTab, 0);
       final firstScope = accountScope(
         firstProfile.instanceId,
         'panel',

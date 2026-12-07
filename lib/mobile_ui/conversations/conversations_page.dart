@@ -7,6 +7,20 @@ import 'chat_controls.dart';
 import 'conversation_list_page.dart';
 import 'chat_page.dart';
 
+Future<void> openDemoProjects(BuildContext context, DemoChatStore store) =>
+    pushPreviewPage(
+      context,
+      title: '项目',
+      builder: (_) => _ProjectsPage(store: store),
+    );
+
+Future<void> openDemoHistory(BuildContext context, DemoChatStore store) =>
+    pushPreviewPage(
+      context,
+      title: '历史会话',
+      builder: (_) => ConversationsPage(store: store, history: true),
+    );
+
 class ConversationsPage extends StatefulWidget {
   const ConversationsPage({
     super.key,
@@ -196,20 +210,11 @@ class _ConversationsPageState extends State<ConversationsPage> {
                 PreviewRow(
                   label: '项目',
                   value: '${_store.projects.length}',
-                  onTap: () => pushPreviewPage(
-                    context,
-                    title: '项目',
-                    builder: (_) => _ProjectsPage(store: _store),
-                  ),
+                  onTap: () => openDemoProjects(context, _store),
                 ),
                 PreviewRow(
                   label: '历史会话',
-                  onTap: () => pushPreviewPage(
-                    context,
-                    title: '历史会话',
-                    builder: (_) =>
-                        ConversationsPage(store: _store, history: true),
-                  ),
+                  onTap: () => openDemoHistory(context, _store),
                 ),
               ],
             ),

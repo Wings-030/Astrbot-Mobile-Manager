@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
+import '../conversations/conversations_page.dart';
 import '../demo/demo_account.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_store.dart';
@@ -43,6 +44,24 @@ class PreviewSettingsPage extends StatelessWidget {
       onThemeSelected: onThemeSelected,
       onGlassSelected: onGlassSelected,
       onReduceTransparencyChanged: onReduceTransparencyChanged,
+      conversations: [
+        PreviewRow(
+          label: '会话与聊天',
+          onTap: () => pushPreviewPage(
+            context,
+            title: '会话',
+            builder: (_) => ConversationsPage(store: demo.chat),
+          ),
+        ),
+        PreviewRow(
+          label: '项目与工作区',
+          onTap: () => openDemoProjects(context, demo.chat),
+        ),
+        PreviewRow(
+          label: '历史会话',
+          onTap: () => openDemoHistory(context, demo.chat),
+        ),
+      ],
       demoScenarios: [
         for (final option in DemoScenario.values)
           PreviewRow(
@@ -55,6 +74,20 @@ class PreviewSettingsPage extends StatelessWidget {
             selected: option == scenario,
             onTap: () => onScenarioSelected(option),
           ),
+        PreviewRow(
+          label: '重置离线样例',
+          onTap: () async {
+            if (await confirmManagedAction(
+                  context,
+                  '重置离线样例？',
+                  '将重建本次预览的会话、管理、连接、账号及维护样例。',
+                  '重置',
+                ) &&
+                context.mounted) {
+              onScenarioSelected(DemoScenario.normal);
+            }
+          },
+        ),
       ],
       serverAndAccount: [
         PreviewRow(
@@ -74,7 +107,7 @@ class PreviewSettingsPage extends StatelessWidget {
         ),
       ],
       maintenance: [
-        PreviewRow(label: '系统设置', onTap: () => openDemoSystem(context, demo)),
+        PreviewRow(label: '系统运行信息', onTap: () => openDemoSystem(context, demo)),
         PreviewRow(
           label: '存储',
           onTap: () => openDemoStorage(context, settings),
@@ -94,20 +127,6 @@ class PreviewSettingsPage extends StatelessWidget {
         PreviewRow(
           label: '重启与升级恢复',
           onTap: () => openDemoRestart(context, settings),
-        ),
-        PreviewRow(
-          label: '重置离线样例',
-          onTap: () async {
-            if (await confirmManagedAction(
-                  context,
-                  '重置离线样例？',
-                  '将重建本次预览的会话、管理、连接、账号及维护样例。',
-                  '重置',
-                ) &&
-                context.mounted) {
-              onScenarioSelected(DemoScenario.normal);
-            }
-          },
         ),
       ],
       about: PreviewRow(

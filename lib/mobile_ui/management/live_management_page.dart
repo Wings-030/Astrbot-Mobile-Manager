@@ -4,9 +4,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
-import '../overview/activity_metric.dart';
-import '../overview/live_activity_trend_page.dart';
-import '../overview/live_log_page.dart';
 import '../overview/overview_page.dart';
 import '../settings/live_maintenance_page.dart';
 import 'live_content_page.dart';
@@ -129,16 +126,43 @@ Future<void> openLiveResource(
   ),
 };
 
-class LiveManagementPage extends StatelessWidget {
-  const LiveManagementPage({
+class LiveConfigurationPage extends StatelessWidget {
+  const LiveConfigurationPage({super.key, required this.session});
+
+  final DashboardSession session;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: session,
+    builder: (context, _) {
+      if (!session.authenticated) {
+        return const DashboardSignInPrompt(title: '配置');
+      }
+      return ConfigurationIndex(
+        profiles: _resourceRow(context, session, LiveResource.profiles),
+        providers: _resourceRow(context, session, LiveResource.providers),
+        platforms: _resourceRow(context, session, LiveResource.platforms),
+        personas: _resourceRow(context, session, LiveResource.personas),
+        agents: _resourceRow(context, session, LiveResource.agents),
+        routes: _resourceRow(context, session, LiveResource.routes),
+        system: PreviewRow(
+          label: '系统配置',
+          onTap: () =>
+              openCoreAdministration(context, session, CoreAdmin.system),
+        ),
+      );
+    },
+  );
+}
+
+class LiveExtensionsPage extends StatelessWidget {
+  const LiveExtensionsPage({
     super.key,
     required this.session,
-    required this.onOpenWebUi,
     this.onOpenPluginView,
   });
 
   final DashboardSession session;
-  final VoidCallback onOpenWebUi;
   final void Function(String plugin, String view)? onOpenPluginView;
 
   @override
@@ -146,87 +170,61 @@ class LiveManagementPage extends StatelessWidget {
     listenable: session,
     builder: (context, _) {
       if (!session.authenticated) {
-        return const DashboardSignInPrompt(title: '管理');
+        return const DashboardSignInPrompt(title: '扩展');
       }
-      PreviewRow row(LiveResource resource) => PreviewRow(
-        label: resource.title,
-        onTap: () => openLiveResource(
-          context,
-          session,
-          resource,
-          onOpenPluginView: onOpenPluginView,
-        ),
+      PreviewRow row(LiveResource resource) => _resourceRow(
+        context,
+        session,
+        resource,
+        onOpenPluginView: onOpenPluginView,
       );
-      return ManagementIndex(
-        serviceSummary: (category) =>
-            overviewServiceSummary(session.overview, category),
-        onOpenService: (category) => openLiveResource(
-          context,
-          session,
-          LiveResource.service(category),
-          onOpenPluginView: onOpenPluginView,
-        ),
-        configuration: [
-          PreviewRow(
-            label: '系统配置',
-            onTap: () =>
-                openCoreAdministration(context, session, CoreAdmin.system),
-          ),
-          row(LiveResource.profiles),
-          row(LiveResource.routes),
-          row(LiveResource.personas),
-          row(LiveResource.agents),
+      return ExtensionsIndex(
+        pages: row(LiveResource.views),
+        installed: row(LiveResource.plugins),
+        market: row(LiveResource.market),
+        ai: [
+          row(LiveResource.mcp),
+          row(LiveResource.skills),
+          row(LiveResource.commands),
+          row(LiveResource.tools),
+        ],
+        automation: [
           row(LiveResource.knowledge),
           row(LiveResource.jobs),
           row(LiveResource.templates),
         ],
-        extensions: [
-          row(LiveResource.market),
-          row(LiveResource.views),
-          row(LiveResource.commands),
-          row(LiveResource.tools),
-          row(LiveResource.mcp),
-          row(LiveResource.skills),
-        ],
-        records: [
-          PreviewRow(
-            label: '统计',
-            onTap: () => pushPreviewPage(
-              context,
-              title: '统计',
-              builder: (context) => PreviewPage(
-                title: '统计',
-                sections: [
-                  PreviewSection(
-                    rows: [
-                      for (final metric in ActivityMetric.values)
-                        PreviewRow(
-                          label: metric.trendTitle,
-                          onTap: () => pushPreviewPage(
-                            context,
-                            title: metric.trendTitle,
-                            builder: (_) => LiveActivityTrendPage(
-                              session: session,
-                              metric: metric,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          PreviewRow(label: '日志', onTap: () => openLiveLogs(context, session)),
-          row(LiveResource.traces),
-        ],
-        webUi: PreviewRow(
-          label: '打开 WebUI',
-          onTap: session.online && session.profile.canOpenWebUi
-              ? onOpenWebUi
-              : null,
-        ),
       );
     },
+  );
+}
+
+PreviewRow _resourceRow(
+  BuildContext context,
+  DashboardSession session,
+  LiveResource resource, {
+  void Function(String plugin, String view)? onOpenPluginView,
+}) {
+  final category = switch (resource) {
+    LiveResource.platforms => ServiceCategory.platforms,
+    LiveResource.providers => ServiceCategory.providers,
+    LiveResource.plugins => ServiceCategory.plugins,
+    _ => null,
+  };
+  return PreviewRow(
+    label: resource.title,
+    value: category == null
+        ? null
+        : overviewServiceSummary(session.overview, category),
+    leading: category != null
+        ? ServiceIcon(category: category)
+        : resource == LiveResource.views
+        ? const Icon(CupertinoIcons.square_grid_2x2)
+        : null,
+    onTap: () => openLiveResource(
+      context,
+      session,
+      resource,
+      onOpenPluginView: onOpenPluginView,
+    ),
   );
 }

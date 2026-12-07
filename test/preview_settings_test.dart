@@ -36,7 +36,7 @@ Future<DemoSettingsStore> _launch(WidgetTester tester) async {
   addTearDown(() => tester.binding.setSurfaceSize(null));
   preview.main();
   await tester.pumpAndSettle();
-  await _tap(tester, find.byKey(const ValueKey('tab-设置')));
+  await _tap(tester, find.byKey(const ValueKey('tab-更多')));
   return tester
       .widget<PreviewSettingsPage>(find.byType(PreviewSettingsPage))
       .demo
@@ -85,7 +85,7 @@ void main() {
       dispatcher.platformBrightnessTestValue = Brightness.light;
       addTearDown(dispatcher.clearPlatformBrightnessTestValue);
       final store = await _launch(tester);
-      await _tap(tester, _row('系统设置'));
+      await _tap(tester, _row('系统运行信息'));
       await _tap(tester, _row('编辑系统配置'));
       await tester.enterText(_field('label'), '备份前配置');
       await _tap(tester, find.text('保存'));

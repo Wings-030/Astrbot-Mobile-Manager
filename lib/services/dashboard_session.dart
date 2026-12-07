@@ -77,7 +77,6 @@ class DashboardSession extends ChangeNotifier {
   void selectTab(int index) {
     if (_scope == null) return;
     _selectedTab = index;
-    if (index == 0 || index == 2) unawaited(_overview.refresh());
   }
 
   String readChatDraft(String conversationId) =>

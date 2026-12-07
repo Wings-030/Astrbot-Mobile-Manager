@@ -32,12 +32,12 @@ Future<void> _back(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _launch(WidgetTester tester) async {
+Future<void> _launch(WidgetTester tester, String tab) async {
   await tester.binding.setSurfaceSize(const Size(420, 860));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   preview.main();
   await tester.pumpAndSettle();
-  await _tap(tester, find.byKey(const ValueKey('tab-管理')));
+  await _tap(tester, find.byKey(ValueKey('tab-$tab')));
 }
 
 Finder _choice(String text) => find.descendant(
@@ -54,8 +54,8 @@ void main() {
   testWidgets(
     'Alkaid collections can import, search and delete independently',
     (tester) async {
-      await _launch(tester);
-      await _tap(tester, _row('插件视图'));
+      await _launch(tester, '扩展');
+      await _tap(tester, _row('插件页面'));
       await _tap(tester, _row('Alkaid 知识库样例'));
       expect(_row('项目资料库'), findsNothing);
 
@@ -139,14 +139,19 @@ void main() {
   testWidgets(
     'Plugin market installs an editable plugin and installed detail syncs overview',
     (tester) async {
-      await _launch(tester);
+      await _launch(tester, '扩展');
       await _tap(tester, _row('已安装插件'));
       await _tap(tester, _row('待办清单'));
       expect(tester.widget<CupertinoSwitch>(_switch('启用')).value, isFalse);
       await _tap(tester, _switch('启用'));
       await _tap(tester, find.byKey(const ValueKey('tab-概览')));
+      await tester.dragUntilVisible(
+        find.text('13 个').hitTestable(),
+        find.byType(CustomScrollView),
+        const Offset(0, -220),
+      );
       expect(find.text('13 个'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('tab-管理')));
+      await _tap(tester, find.byKey(const ValueKey('tab-扩展')));
       await _back(tester);
       await _tap(tester, _row('待办清单'));
       expect(tester.widget<CupertinoSwitch>(_switch('启用')).value, isTrue);
@@ -170,7 +175,7 @@ void main() {
   testWidgets(
     'Platform validation, discard, timeout and retry are visible from normal routes',
     (tester) async {
-      await _launch(tester);
+      await _launch(tester, '配置');
       await _tap(tester, _row('消息平台'));
       await _tap(tester, _row('新建平台'));
       await _tap(tester, find.text('保存'));
@@ -203,7 +208,7 @@ void main() {
   testWidgets(
     'Knowledge import reports progress, opens an indexed document and removes a chunk',
     (tester) async {
-      await _launch(tester);
+      await _launch(tester, '扩展');
       await _tap(tester, _row('知识库'));
       await _tap(tester, _row('项目资料库'));
       await _tap(tester, _row('导入文档'));
@@ -237,8 +242,8 @@ void main() {
   testWidgets(
     'Filtering logs preserves the search on return from a Trace span',
     (tester) async {
-      await _launch(tester);
-      await _tap(tester, _row('日志'));
+      await _launch(tester, '概览');
+      await _tap(tester, _row('运行日志'));
       await _tap(tester, _row('级别'));
       await _tap(tester, _choice('ERROR'));
       expect(find.text('服务启动完成'), findsNothing);

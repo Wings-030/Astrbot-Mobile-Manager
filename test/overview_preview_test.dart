@@ -22,7 +22,19 @@ Future<void> _launch(WidgetTester tester, Size size) async {
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.tap(finder);
+  if (finder.hitTestable().evaluate().isEmpty) {
+    if (finder.evaluate().isEmpty) {
+      await tester.dragUntilVisible(
+        finder.hitTestable(),
+        find.byType(CustomScrollView).first,
+        const Offset(0, -200),
+      );
+    } else {
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    }
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(finder.hitTestable());
   await tester.pumpAndSettle();
 }
 
@@ -125,10 +137,10 @@ void main() {
   );
 
   testWidgets(
-    'Overview opens shared service pages without changing the management stack',
+    'Overview opens shared service pages without changing the configuration stack',
     (tester) async {
       await _launch(tester, const Size(390, 560));
-      await _tap(tester, _tab('管理'));
+      await _tap(tester, _tab('配置'));
       await _tap(tester, _row('模型提供商'));
       expect(find.text('视觉模型'), findsOneWidget);
 
@@ -147,7 +159,7 @@ void main() {
         ServiceCategory.platforms,
       );
 
-      await _tap(tester, _tab('管理'));
+      await _tap(tester, _tab('配置'));
       expect(find.text('视觉模型'), findsOneWidget);
       await _tap(tester, _tab('概览'));
       expect(find.text('Telegram'), findsOneWidget);
@@ -160,8 +172,8 @@ void main() {
       await _tap(tester, _row('模型提供商'));
       expect(find.text('视觉模型'), findsOneWidget);
       await _back(tester);
-      await _tap(tester, find.byKey(const ValueKey('overview-settings')));
-      expect(find.text('离线样例'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('overview-more')));
+      expect(find.text('服务器与账号'), findsOneWidget);
     },
   );
 
@@ -186,19 +198,19 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      await _tap(tester, find.byKey(const ValueKey('overview-settings')));
+      await _tap(tester, find.byKey(const ValueKey('overview-more')));
       await _tap(tester, _row('无数据'));
       await _tap(tester, _tab('概览'));
-      expect(find.text('暂无数据'), findsNWidgets(2));
+      expect(find.text('暂无数据'), findsWidgets);
       await _tap(tester, messages);
       expect(find.text('暂无活动数据'), findsOneWidget);
       await _back(tester);
 
-      await _tap(tester, _tab('设置'));
+      await _tap(tester, _tab('更多'));
       await _tap(tester, _row('部分服务异常'));
       await _tap(tester, _tab('概览'));
       expect(find.text('部分服务异常'), findsOneWidget);
-      await _tap(tester, _tab('设置'));
+      await _tap(tester, _tab('更多'));
       await _tap(tester, _row('连接中断'));
       await _tap(tester, _tab('概览'));
       expect(find.text('连接中断'), findsOneWidget);

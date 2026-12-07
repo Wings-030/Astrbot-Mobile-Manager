@@ -6,19 +6,19 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'components/dashboard_shell.dart';
 import 'components/preview_page.dart';
 import 'components/preview_style.dart';
-import 'components/preview_tabs.dart';
-import 'conversations/conversations_page.dart';
 import 'demo/demo_data.dart';
 import 'demo/demo_store.dart';
 import 'demo/demo_overview_repository.dart';
+import 'demo/demo_management.dart';
+import 'management/managed_catalog.dart';
 import 'management/management_page.dart';
+import 'management/operation_pages.dart';
 import 'management/service_category.dart';
 import 'management/service_list_page.dart';
 import 'overview/activity_metric.dart';
 import 'overview/activity_trend_page.dart';
 import 'overview/overview_page.dart';
 import 'settings/settings_page.dart';
-import 'settings/system_pages.dart';
 
 class MobilePreviewApp extends StatefulWidget {
   const MobilePreviewApp({super.key});
@@ -82,21 +82,30 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
     overview: (context) => OverviewPage(
       repository: _overview,
       instanceLabel: '香港服务器',
-      onOpenSettings: () =>
-          PreviewTabs.select(context, DashboardTab.settings.index),
+      onOpenMore: () => DashboardTab.more.select(context),
+      onOpenProfiles: () =>
+          openManagedCatalog(context, _demo.management, ManagedKind.profile),
+      onOpenLogs: () => openManagedLogs(context, _demo),
+      onOpenTraces: () => openManagedTraces(context, _demo.management),
+      onOpenStatistics: () => openManagedStatistics(context, _demo),
       onOpenTrend: (metric) => _openTrend(context, metric),
       onOpenService: (category) => _openService(context, category),
-      onOpenDiagnostics: () => openDemoDiagnostics(context, _demo),
     ),
-    conversations: (_) => ConversationsPage(store: _demo.chat),
-    management: _sample(
-      (context, data) => ManagementPage(
+    configuration: _sample(
+      (context, data) => DemoConfigurationPage(
         data: data,
         store: _demo,
         onOpenService: (category) => _openService(context, category),
       ),
     ),
-    settings: _sample(
+    extensions: _sample(
+      (context, data) => DemoExtensionsPage(
+        data: data,
+        store: _demo,
+        onOpenService: (category) => _openService(context, category),
+      ),
+    ),
+    more: _sample(
       (_, data) => PreviewSettingsPage(
         scenario: data.scenario,
         demo: _demo,

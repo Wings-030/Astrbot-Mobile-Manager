@@ -4,15 +4,34 @@
 
 ## 实施计划
 
-- [ ] 基于[功能迁移清单](../MIGRATION.md)对照旧版 Figma 和当前代码，逐项确认旧入口、新入口、业务页面，以及 Demo、Live 和兼容入口。
-- [ ] 更新 `DashboardShell`、`DashboardTab`、`LiveDashboard`、`MobilePreviewApp`、登录提示、账号返回以及概览的设置快捷入口。沿用 `PreviewTabs` 独立 Navigator，复核初始索引、当前页、返回栈、系统返回和重复点击标签的回根行为。
-- [ ] 拆分管理入口为配置与扩展。更多承接旧设置、会话和官方 WebUI。优先复用业务页面及 `openLiveResource()`、`openCoreAdministration()`、`openPluginAdministration()` 等路由。
-- [ ] 概览首屏提供真实运行状态、资源摘要、日志和统计／服务详情入口，区分实时、缓存、断线及过期，保留自动刷新并支持下拉。
-- [ ] 先接通现有配置编辑器、插件页面、日志和会话。Phase 3–5 再启用控制台、快捷模型选择、插件收藏等专项功能。未接通的增强隐藏，已有可用路径继续提供。
-- [ ] 保留认证、连接和安全流程，沿用浅深色、减少透明度、材质及安全区支持。
+- [x] 对照 Figma 的八张 V2 一级画板、旧版迁移索引和当前源码，更新[功能迁移清单](../MIGRATION.md)中的实际入口及 Demo、Live 和兼容差异。
+- [x] Demo 和 Live 共用「概览、配置、扩展、更多」。沿用 `PreviewTabs` 的独立 Navigator。切换保留当前页面及草稿，重复点击当前标签回根，系统返回优先退出当前页。Live 换账号或退出登录时回到概览。
+- [x] 配置承接档案、模型、平台、人格、子代理、会话路由和系统配置。扩展承接插件页面、管理、市场、AI 扩展、知识与自动化。更多承接会话、服务器、账号、维护、应用偏好及官方 WebUI。
+- [x] 概览首屏显示服务器、AstrBot 运行时长（可取得时）、主机资源摘要及观测时间，区分实时、缓存、断线与过期。保留自动刷新并接入下拉刷新，日志一次点击可达，资源、统计、Trace 和服务详情继续可用。
+- [x] 配置档案进入现有编辑器，扩展工作台进入现有插件页列表。Phase 3–5 分别交付连续日志控制台、模型快捷编辑和插件收藏。
+- [x] 沿用认证、连接、安全、主题、减少透明度和安全区支持。官方 WebUI 按现有连接条件提供，插件页面继续走原有回调与兼容分支。
 
 源码入口为 [`dashboard_shell.dart`](../../../lib/mobile_ui/components/dashboard_shell.dart)、[`preview_tabs.dart`](../../../lib/mobile_ui/components/preview_tabs.dart)、[`live_dashboard.dart`](../../../lib/mobile_ui/connected/live_dashboard.dart)、[`preview_app.dart`](../../../lib/mobile_ui/preview_app.dart) 与 [`dashboard_feedback.dart`](../../../lib/mobile_ui/connected/dashboard_feedback.dart)。设计参照[总体设计](../DESIGN.md#figma-对照)。
 
 ## 验收与交付
 
-按[验收标准](../ACCEPTANCE.md#阶段清单)验证四标签、返回和跨标签、完整二级入口、登录与退出及浅深色。更新迁移表和页面截图，提交后由用户确认四个一级页面设计方向，等待 Phase 3 指令。
+| 范围 | 结果 |
+| --- | --- |
+| Demo 与导航 | 覆盖四标签顺序、各自返回栈、概览快捷入口、重复点击回根、系统返回、边缘返回手势、草稿、滚动位置、窄屏大字、浅深色及减少透明度。 |
+| 受控 Live Widget | 覆盖初始标签、跨标签登录、退出清理账号路由、官方 WebUI 回调、实时数据、缓存与过期、下拉刷新及资源详情。连接、认证和路由用例使用测试数据。 |
+| 全量隔离测试 | 65 项通过，5 项可选 SSH 测试未启用。Dart 静态分析通过，仓库仍有信息级 lint。 |
+| Android 打包 | `flutter build apk --debug --no-pub` 通过，生成 `build/app/outputs/flutter-apk/app-debug.apk`。 |
+| 实机与真实 Live | 待用户验证 Android／iOS 的设备材质、安全区、手势和真实服务器联调。四个一级页面设计方向待用户确认。 |
+
+### 一级页面截图
+
+截图由 Flutter 隔离 Widget 渲染生成，使用 Demo 样例、402 × 874 逻辑尺寸和模拟安全区。状态栏、设备材质和系统能力由实际设备验收。Figma 的快捷模型、收藏网格及演示插件留待对应阶段接通。
+
+| 页面 | 浅色 | 深色 |
+| --- | --- | --- |
+| 概览 | [截图](../screenshots/phase-2/overview-light.png) | [截图](../screenshots/phase-2/overview-dark.png) |
+| 配置 | [截图](../screenshots/phase-2/configuration-light.png) | [截图](../screenshots/phase-2/configuration-dark.png) |
+| 扩展 | [截图](../screenshots/phase-2/extensions-light.png) | [截图](../screenshots/phase-2/extensions-dark.png) |
+| 更多 | [截图](../screenshots/phase-2/more-light.png) | [截图](../screenshots/phase-2/more-dark.png) |
+
+验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)。用户确认四个一级页面方向后进入 Phase 3。

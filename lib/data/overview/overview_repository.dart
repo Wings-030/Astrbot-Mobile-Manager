@@ -52,6 +52,8 @@ class OverviewState {
     this.problem,
   });
 
+  static const snapshotMaxAge = Duration(minutes: 2);
+
   final bool online;
   final DateTime now;
   final OverviewData? data;
@@ -60,6 +62,11 @@ class OverviewState {
   final bool partial;
   final bool cacheFailed;
   final AstrBotApiProblem? problem;
+
+  bool get expired {
+    final observedAt = data?.observedAt;
+    return observedAt != null && now.difference(observedAt) >= snapshotMaxAge;
+  }
 }
 
 abstract interface class OverviewRepository implements Listenable {

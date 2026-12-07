@@ -193,7 +193,7 @@ void main() {
       expect(find.text('82.6K'), findsOneWidget);
       expect(preferences.reads, isEmpty);
       if (data.containsKey(ConnectionStore.profileKey)) {
-        await tester.tap(find.byKey(const ValueKey('tab-设置')));
+        await tester.tap(find.byKey(const ValueKey('tab-更多')));
         await tester.pumpAndSettle();
         await tapRow('服务器连接');
         await tapRow('断开样例连接');
@@ -243,9 +243,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tab('会话');
+    await tab('更多');
+    await tester.tap(find.widgetWithText(PreviewRow, '会话与聊天').hitTestable());
+    await tester.pumpAndSettle();
     expect(find.text('每周资讯整理'), findsOneWidget);
-    await tab('管理');
+    await tab('更多');
+    await tab('扩展');
     await tester.tap(find.widgetWithText(CupertinoListTile, '已安装插件'));
     await tester.pumpAndSettle();
     final plugin = find.widgetWithText(CupertinoListTile, '待办清单');
@@ -271,7 +274,20 @@ void main() {
       ('连接中断', '香港服务器 · 最后更新 12:00'),
       ('正常', '12 个'),
     ]) {
-      await tab('设置');
+      await tab('更多');
+      if (find.text(option).hitTestable().evaluate().isEmpty) {
+        final scroll = find.byType(CustomScrollView);
+        tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position
+            .jumpTo(0);
+        await tester.pumpAndSettle();
+        await tester.dragUntilVisible(
+          find.text(option).hitTestable(),
+          scroll,
+          const Offset(0, -225),
+        );
+      }
       await tester.tap(find.text(option));
       await tester.pumpAndSettle();
       await tab('概览');
