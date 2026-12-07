@@ -12,7 +12,7 @@ Live 路由默认保留认证、连接状态、权限及版本判断。Demo 对�
 | 概览 → 资源监控 | 概览首屏显示主机摘要；概览 → 运行数据 → 资源监控 | 保留主机 CPU、内存、数据盘，及 AstrBot 进程 CPU、驻留内存、Python 活跃线程与各自观测时间。 |
 | 概览 → 活动，管理 → 运行记录 → 统计 | 概览 → 活动卡片；概览 → 运行数据 → 活动统计 | `ActivityMetric`、`LiveActivityTrendPage`、Demo `ActivityTrendPage`。保留消息、Token、活跃会话等已有指标和明细。 |
 | 概览／管理 → 服务汇总 | 概览 → 服务状态 → 平台、模型、已启用插件 | 复用 `ServiceCategory`、`LiveResource.service()`、`openLiveResource()`，保留状态摘要和对应管理入口，Demo 使用 `ServiceListPage`。 |
-| 概览 → 日志与诊断，管理 → 运行记录 → 日志，设置 → 日志与诊断 | 概览 → 运行日志；更多 → 系统维护 → 日志与诊断（Demo 为诊断） | `openLiveLogs()` 和 `openManagedLogs()` 共用 Phase 3 连续控制台。诊断页继续提供日志入口。 |
+| 概览 → 日志与诊断，管理 → 运行记录 → 日志，设置 → 日志与诊断 | 概览 → 运行日志；Live 更多 → 系统维护 → 日志与诊断；Demo 更多 → 系统维护 → 诊断 → 查看与导出日志 | `openLiveLogs()` 和 `openManagedLogs()` 共用[连续控制台](phases/PHASE_3.md)。Live 按时段导出服务端脱敏 ZIP，Demo 导出筛选后的样例文本。 |
 | 管理 → 运行记录 → Trace | 概览 → 运行数据 → Trace | `openLiveResource(LiveResource.traces)` → `openLiveMaintenance(MaintenanceArea.traces)`；Demo 使用 `openManagedTraces()`。继续提供各自的记录及采集设置。 |
 | 概览 → 刷新概览 | 概览 → 下拉刷新 | `LiveOverviewPage` 原刷新及自动更新，保留断线时查看连接状态、重试和缓存反馈。 |
 | 管理 → 配置档案内的模型字段 | 概览 → 配置档案 → 选择档案 → 编辑配置 | 与「配置 → 配置档案」进入同一档案列表及编辑器，按所选档案编辑。Phase 4 接入快捷选择器。 |

@@ -53,10 +53,10 @@ AstrBot Mobile Manager 是 AstrBot 的原生移动管理客户端。概览优先
 ### 日志控制台
 
 - 用等宽字体、紧凑行距及级别配色显示连续正文、时间戳、多行与堆栈。时间正序，最新在底部。支持文本选择、复制单条或多条、字号、自动换行及横向滚动，保留浅深色控制台主题及 Cupertino 外围。
-- 默认跟随最新日志，向上浏览时暂停，支持恢复与返回底部。筛选及暂停和恢复时保持滚动位置稳定。搜索、级别、时间范围与导出放入紧凑工具栏，连接状态、错误和重新读取保持可见。
-- 复用历史与 SSE 的统一数据流、`Last-Event-ID` 续接、去重、重连、100ms 合并通知、页面及应用生命周期和服务端脱敏 ZIP。当前缓冲 500 条，评估约 5000 条及字节上限，以实际性能决定。继续惰性构建，避免反复拼接整屏日志。
-- 单条详情可保留。现有 Live Repository 未填充 `DashboardLog.source/traceId`，`LiveLogPage` 未接 Trace 回调。仅在真实 API 提供关联数据时启用跳转。普通文本导出如有实现，应明确其内容可能含凭据，并与服务端脱敏 ZIP 分开呈现。
-- 横屏与全屏阅读属于增强。异常聚合和 429 跳转属于后续增强，只有可靠关联到明确对象时才提供跳转。原始日志始终可读，自动修改服务器配置及 AI 诊断超出范围。
+- 默认跟随最新日志。向上浏览或选择文本时暂停，保留当前快照。筛选时优先保留可见的匹配条目。「回到底部」定位到快照末尾，「恢复跟随」回到实时结果。工具栏提供搜索、级别、时段和导出，连接状态和错误提供反馈，并可按连接状态重新读取。
+- 历史与 SSE 共用有序缓冲，保留 `Last-Event-ID` 续接、去重、重连、100 ms 合并通知和页面及应用生命周期控制。Live 最多保留 5,000 条，级别与正文的预算为 8 MiB。超过任一上限时淘汰最早的条目，列表惰性渲染。容量依据与验证结果见 [Phase 3](phases/PHASE_3.md)。
+- Live 按所选时段导出服务端脱敏 ZIP，级别和搜索用于当前控制台。Demo 可导出筛选后的样例文本。保留单条详情，Demo 有关联的日志可跳转到对应 Trace，Live 可从概览进入独立 Trace 页。
+- 横屏采用紧凑布局。独立全屏、异常聚合和可靠关联对象的 429 跳转属于后续增强。自动修改服务器配置及 AI 诊断超出范围。
 
 ## Figma 对照
 
@@ -65,7 +65,7 @@ AstrBot Mobile Manager 是 AstrBot 的原生移动管理客户端。概览优先
 | 画板 | 核对结果与用途 |
 | --- | --- |
 | 概览、配置、扩展、更多 | 四页均有悬浮四标签。概览展示状态、模型和日志快捷入口，配置与更多使用分组行，扩展以插件图标网格开头。Phase 2 用于一级页面骨架，现有功能路径以迁移表为准。 [V2 分区](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=27-10497) |
-| 日志控制台 | 两版均采用紧凑输入、状态及工具区，并有连续日志正文。Phase 3 复用同一历史与实时数据流。 [浅色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-10905) · [深色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-10991) |
+| 日志控制台 | Phase 3 参照两版的紧凑工具栏与连续正文，实际布局见[控制台渲染](phases/PHASE_3.md#控制台截图)。 [Figma 浅色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-10905) · [Figma 深色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-10991) |
 | 快捷模型选择 | 画板显示档案名、搜索、模型列表、仅修改所选档案的说明及保存按钮。Phase 4 根据 schema 补足档案选择、回退模型及错误状态。 [浅色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-10945) · [深色](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=28-11031) |
 | 旧版版块 | 连接、主题材质、聊天、配置、插件、账号、维护及异常状态等二级页面继续用作参考。 [旧版迁移索引](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=15-10497) · [完整画布](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie) |
 

@@ -8,7 +8,7 @@
 - [x] Demo 和 Live 共用「概览、配置、扩展、更多」。沿用 `PreviewTabs` 的独立 Navigator。切换保留当前页面及草稿，重复点击当前标签回根，系统返回优先退出当前页。Live 换账号或退出登录时回到概览。
 - [x] 配置承接档案、模型、平台、人格、子代理、会话路由和系统配置。扩展承接插件页面、管理、市场、AI 扩展、知识与自动化。更多承接会话、服务器、账号、维护、应用偏好及官方 WebUI。
 - [x] 概览首屏显示服务器、AstrBot 运行时长（可取得时）、主机资源摘要及观测时间，区分实时、缓存、断线与过期。保留自动刷新并接入下拉刷新，日志一次点击可达，资源、统计、Trace 和服务详情继续可用。
-- [x] 配置档案进入现有编辑器，扩展工作台进入现有插件页列表。Phase 3–5 分别交付连续日志控制台、模型快捷编辑和插件收藏。
+- [x] 配置档案进入现有编辑器，扩展工作台进入现有插件页列表。[Phase 3](PHASE_3.md) 已接入连续日志控制台，模型快捷编辑与插件收藏分别见 Phase 4 和 Phase 5。
 - [x] 沿用认证、连接、安全、主题、减少透明度和安全区支持。官方 WebUI 按现有连接条件提供，插件页面继续走原有回调与兼容分支。
 
 源码入口为 [`dashboard_shell.dart`](../../../lib/mobile_ui/components/dashboard_shell.dart)、[`preview_tabs.dart`](../../../lib/mobile_ui/components/preview_tabs.dart)、[`live_dashboard.dart`](../../../lib/mobile_ui/connected/live_dashboard.dart)、[`preview_app.dart`](../../../lib/mobile_ui/preview_app.dart) 与 [`dashboard_feedback.dart`](../../../lib/mobile_ui/connected/dashboard_feedback.dart)。设计参照[总体设计](../DESIGN.md#figma-对照)。
@@ -34,4 +34,4 @@
 | 扩展 | [截图](../screenshots/phase-2/extensions-light.png) | [截图](../screenshots/phase-2/extensions-dark.png) |
 | 更多 | [截图](../screenshots/phase-2/more-light.png) | [截图](../screenshots/phase-2/more-dark.png) |
 
-验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)。用户确认四个一级页面方向后进入 Phase 3。
+验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)。[Phase 3](PHASE_3.md) 沿用本阶段交付的四标签导航和日志入口。
