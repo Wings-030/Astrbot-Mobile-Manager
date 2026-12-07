@@ -1,0 +1,20 @@
+# AstrBot Mobile Manager · UI/UX V2
+
+当前状态为文档归档完成，Phase 1–7 均未开始。实施时从用户明确指定的一个阶段开始，完成该阶段的验证、独立提交和汇报后，等待下一阶段指令。
+
+## 文档入口
+
+| 文档 | 内容 |
+| --- | --- |
+| [总体设计](DESIGN.md) | 产品定位、四标签信息架构、核心页面、Figma 对照与技术边界 |
+| [阶段路线图](phases/README.md) | 七阶段顺序、依赖、专项计划与进度 |
+| [关联 Issue](ISSUES.md) | GitHub 状态、源码线索、修复阶段与既有回归项 |
+| [功能迁移清单](MIGRATION.md) | 旧入口、新归属、实际业务页面与待验证范围 |
+| [验收标准](ACCEPTANCE.md) | 各阶段验收场景、运行验证边界及交付记录 |
+
+## 需求来源与基线
+
+- 需求来自随任务提供的《AstrBot Mobile Manager · UI/UX V2 分阶段改造方案》（`UI_UX_V2_PHASED_PLAN.md`）。本目录是面向实施的仓库内版本。2026-12-07 对照了仓库源码、GitHub Issue 和 Figma 画板。
+- 归档时工作区的 `main` 为 [`3268c15`](https://github.com/Wings-030/Astrbot-Mobile-Manager/commit/3268c156f0235ed2edb0ed01bdd8498997fd3a05)，与需求整理基线一致。开始任一阶段前，按最新代码和 Issue 状态复核。
+- 保留此前两套阶段记录的历史语境。旧 UI 的方案、覆盖与回归见 [原 UI 实施方案](../archive/MOBILE_UI_PLAN.md)、[旧功能覆盖表](../archive/MOBILE_UI_COVERAGE.md)、[旧 UI 回归记录](../archive/MOBILE_UI_PHASE_7.md)。此前的架构 Phase 1–7 见 [架构重构归档](../archive/architecture-refactor/ARCHITECTURE_PLAN.md)。现行上游契约与覆盖资料位于 [API 文档](../architecture/api/)。
+- 归档只记录需求与源码走查结果。阶段实施、模拟器验收、真实服务端联调和 iOS 真机验收均尚未开展。

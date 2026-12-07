@@ -84,6 +84,8 @@ The **UI Preview Build** workflow uses `lib/main_preview.dart` and in-memory sam
 
 ## Build and test
 
+See the [UI/UX V2 development plans](docs/ui-ux-v2/README.md) for the proposed navigation, phased implementation and acceptance criteria.
+
 Use Flutter **3.50.1** (Dart 3.14), JDK 21, Android SDK platforms 35 and 36, Build Tools 36.0.0, NDK 28.2.13676358 and CMake 3.22.1 for Android. Use macOS and Xcode for iOS. GitHub Actions pins Flutter and the same locked Dart dependencies.
 
 ```sh

@@ -84,6 +84,8 @@ App 优先复用可用的本地端口。本地端口变化时，原生登录仍�
 
 ## 开发与构建
 
+UI/UX V2 的总体设计、阶段计划和验收标准见 [UI/UX V2 开发文档](docs/ui-ux-v2/README.md)。
+
 使用 **Flutter 3.50.1**（Dart 3.14）。Android 需要 JDK 21、Android SDK 平台 35 和 36、Build Tools 36.0.0、NDK 28.2.13676358 和 CMake 3.22.1。iOS 构建需要 macOS 和 Xcode。GitHub Actions 使用同一 Flutter 版本及锁定依赖。
 
 ```sh
