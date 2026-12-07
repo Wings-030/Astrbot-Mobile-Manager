@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager · UI/UX V2
 
-Phase 1 已实施并通过代码级验证，运行验收待补。Phase 2–7 尚未开始。
+Phase 1 已实施，并通过代码级验证和 Android 模拟器受控验收。iOS 真机和真实 AstrBot 服务端待验。Phase 2–7 尚未开始。
 
 ## 文档入口
 
