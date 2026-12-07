@@ -9,18 +9,25 @@ class DemoLogRepository implements LogRepository {
 
   @override
   LogState get state => LogState(
-    entries: [
-      for (final entry in _store.management.logs)
-        DashboardLog(
-          at: entry.at,
-          level: entry.level,
-          source: entry.source,
-          message: entry.message,
-          traceId: entry.trace,
-        ),
-    ],
+    entries: List.unmodifiable(
+      [
+        for (final entry in _store.management.logs)
+          DashboardLog(
+            at: entry.at,
+            level: entry.level,
+            source: entry.source,
+            message: entry.message,
+            traceId: entry.trace,
+            id: entry.id,
+          ),
+      ]..sort((a, b) {
+        final order = a.at.compareTo(b.at);
+        return order == 0 ? a.id.compareTo(b.id) : order;
+      }),
+    ),
     connection: LogConnection.sample,
     now: _store.now,
+    historyGeneration: _store.management.logGeneration,
   );
 
   @override

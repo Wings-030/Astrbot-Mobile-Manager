@@ -8,6 +8,7 @@ class DashboardLog {
     required this.at,
     required this.level,
     required this.message,
+    required this.id,
     this.source,
     this.traceId,
   });
@@ -17,6 +18,7 @@ class DashboardLog {
   final String message;
   final String? source;
   final int? traceId;
+  final int id;
 }
 
 enum LogConnection { sample, stopped, offline, connecting, live, interrupted }
@@ -29,15 +31,19 @@ class LogState {
     this.historyLoading = false,
     this.historyProblem,
     this.liveProblem,
+    this.historyGeneration = 0,
+    this.hasOversizedEntries = false,
   });
 
-  /// Newest entries first.
+  /// Oldest entries first.
   final List<DashboardLog> entries;
   final LogConnection connection;
   final DateTime now;
   final bool historyLoading;
   final AstrBotApiProblem? historyProblem;
   final AstrBotApiProblem? liveProblem;
+  final int historyGeneration;
+  final bool hasOversizedEntries;
 }
 
 abstract interface class LogRepository implements Listenable {

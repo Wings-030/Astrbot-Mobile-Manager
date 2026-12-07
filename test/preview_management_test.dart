@@ -244,18 +244,27 @@ void main() {
     (tester) async {
       await _launch(tester, '概览');
       await _tap(tester, _row('运行日志'));
-      await _tap(tester, _row('级别'));
+      await _tap(tester, find.text('全部级别'));
       await _tap(tester, _choice('ERROR'));
-      expect(find.text('服务启动完成'), findsNothing);
-      await _tap(tester, _row('模型请求超时'));
+      final search = find.byKey(const ValueKey('log-search'));
+      await tester.enterText(search, '模型请求');
+      await tester.pumpAndSettle();
+      final timeout = find.textContaining('模型请求超时', findRichText: true);
+      expect(find.textContaining('服务启动完成', findRichText: true), findsNothing);
+      await _tap(tester, timeout);
       await _tap(tester, _row('查看 Trace'));
       await _tap(tester, _row('模型调用'));
       expect(find.textContaining('样例模型超时'), findsOneWidget);
       await _back(tester);
       await _back(tester);
       await _back(tester);
-      await _tap(tester, _row('导出日志'));
+      expect(
+        tester.widget<CupertinoSearchTextField>(search).controller?.text,
+        '模型请求',
+      );
+      await _tap(tester, find.text('导出样例日志'));
       expect(find.textContaining('级别：ERROR'), findsOneWidget);
+      expect(find.textContaining('搜索：模型请求'), findsOneWidget);
       expect(find.textContaining('服务启动完成'), findsNothing);
     },
   );

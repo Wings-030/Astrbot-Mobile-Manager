@@ -1,17 +1,37 @@
 # UI/UX V2 Phase 3 · 日志控制台重构
 
-前置为 Phase 2 已提交及用户已确认一级页面方向。处理 [#12](../ISSUES.md)，交付[连续日志交互](../DESIGN.md#日志控制台)。
+以 Phase 2 的四标签导航及日志入口为基线。处理 [#12](../ISSUES.md)，交付[连续日志交互](../DESIGN.md#日志控制台)。
 
 ## 实施计划
 
-- [ ] 替换逐条卡片布局，使用等宽连续文本、级别着色、完整正文及多行堆栈。时间正序，最新在底部。保留按需查看详情。
-- [ ] 默认跟随，用户向上浏览旧日志时暂停，支持恢复和回到底部。校验筛选、数据追加与缓冲裁剪后的滚动位置。
-- [ ] 将搜索、级别、时间范围、导出和显示设置收进工具栏。支持选择复制、字号、换行／横向滚动及独立控制台主题。保留连接状态、重读及错误反馈。
-- [ ] 延续统一历史与实时订阅、续接、去重、重连、100ms 合并通知、生命周期和服务端脱敏诊断包。评估由 500 条提高至约 5000 条和字节预算，保留惰性渲染。普通文本导出若有交付，单独处理敏感内容和界面说明。
-- [ ] 加入高密度、多行和堆栈 Demo 样例。按实际数据能力处理 Trace，按实现情况记录横屏和全屏。异常聚合、配置联动及 AI 诊断留待后续需求。
+- [x] Demo 和 Live 共用连续控制台。使用等宽字体和级别配色，展示完整正文及多行堆栈。按时间正序排列，保留单条详情。
+- [x] 自动跟随最新日志。向上浏览和选择文本时暂停，接收与裁剪新日志期间保留当前快照。筛选后优先保留可见的匹配条目，当前视野没有匹配项时定位到筛选结果底部。「回到底部」定位到快照末尾，「恢复跟随」回到实时结果。
+- [x] 工具栏提供搜索、级别、时段和导出。「日志选项」提供字号、换行、独立主题及多条选择。关闭换行后共用水平滚动位置。支持文本选区复制和按时间顺序复制选中的整条日志。字号、换行和主题作用于当前打开的控制台。
+- [x] 保留历史与 SSE、`Last-Event-ID`、去重、重连、100 ms 合并通知和生命周期控制。连接状态及错误可查看，在线时可以重新读取。Live 提供按时间范围导出的服务端脱敏 ZIP，搜索和级别仅作用于控制台。Demo 继续导出样例文本。
+- [x] Demo 加入 64 条连续运行样例、完整堆栈及回退模型日志。有关联的样例可从详情打开 Trace。Live Trace 保留概览入口，当前日志数据仅提供时间、级别及正文。横屏采用紧凑布局，独立全屏阅读留作增强。
 
-源码入口为 [`log_page.dart`](../../../lib/mobile_ui/overview/log_page.dart)、[`live_log_page.dart`](../../../lib/mobile_ui/overview/live_log_page.dart)、[`live_log_repository.dart`](../../../lib/data/overview/live_log_repository.dart)、[`log_repository.dart`](../../../lib/data/overview/log_repository.dart)、[`demo_log_repository.dart`](../../../lib/mobile_ui/demo/demo_log_repository.dart)。
+源码入口为 [`log_page.dart`](../../../lib/mobile_ui/overview/log_page.dart)、[`log_console.dart`](../../../lib/mobile_ui/overview/log_console.dart)、[`live_log_page.dart`](../../../lib/mobile_ui/overview/live_log_page.dart) 和 [`live_log_repository.dart`](../../../lib/data/overview/live_log_repository.dart)。
+
+## 缓冲容量
+
+Live 同时执行 **5,000 条、8 MiB 文本预算**，超过任一上限时淘汰最早的条目。按每个 UTF-16 代码单元 2 字节估算级别与正文，条数上限约束条目元数据。单条超过预算时，控制台显示反馈，诊断包仍由服务端生成。暂停最多保留一个独立快照，复用未淘汰条目，理论上额外保留至多一份缓冲的文本。切换账号或清除历史会丢弃当前快照和选区。
+
+5,000 条是原上限的 10 倍。隔离渲染中首屏只构建了不到 100 个控制台文本组件，历史与实时订阅复用有序缓冲，列表按需构建可见行。关闭换行时按需测量已布局的行。容量选择依据为有界保留和隔离测试，设备帧率与长时间内存占用待实测。
 
 ## 验收与交付
 
-按[验收标准](../ACCEPTANCE.md#阶段清单)验证连续阅读与控件、排序和缓冲、跟随及滚动稳定。记录容量选择依据、浅深色截图和 Live SSE、重连、导出的独立验证结果，提交后等待 Phase 4 指令。
+| 范围 | 结果 |
+| --- | --- |
+| 控制台 Widget | 验证时间顺序、跟随、暂停、追加与裁剪、筛选滚动锚点、回到底部、搜索、级别与时段、堆栈、复制、字号、主题、横向滚动、Demo Trace、紧凑横屏及错误重读入口。 |
+| Live SSE | 本机受控 HTTP 验证历史和 SSE 正序合并、回放去重、多行保留、Trace 事件隔离、条数与字节预算。 |
+| Live 重连 | 本机受控 HTTP 验证断开后携带 `Last-Event-ID` 恢复、收到 `connected` 后补读历史，以及切换账号清理缓冲。 |
+| Live 导出 | Widget 验证所选时段参数，受控接口验证 `redact=true`、起始时间、ZIP 响应类型和字节。系统文件选择器及实际服务器脱敏内容待设备联调。 |
+| 全量回归 | 76 项仓库测试及 2 项截图渲染检查通过，包含 5 项 SSH 测试。Dart 静态分析通过，仓库保留信息级 lint。 |
+| Android 打包 | `flutter build apk --debug --no-pub` 通过，生成 `build/app/outputs/flutter-apk/app-debug.apk`。 |
+| Android／iOS 真机 | 待用户验收触摸选区、键盘、横屏、安全区、滚动性能和真实 Live 服务。 |
+
+### 控制台截图
+
+通过隔离 Widget 渲染「概览 → 运行日志」，使用 Demo 数据和 402 × 874 逻辑尺寸，模拟设备安全区。主题使用各自的应用背景与控制台配色。 [浅色](../screenshots/phase-3/log-console-light.png) · [深色](../screenshots/phase-3/log-console-dark.png)
+
+验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)。

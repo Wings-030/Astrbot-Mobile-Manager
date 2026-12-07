@@ -35,6 +35,7 @@ class _LiveLogPageState extends State<_LiveLogPage> {
   );
   CancelToken? _export;
   Object? _exportChannel;
+  int? _exportAccount;
 
   @override
   void initState() {
@@ -46,8 +47,15 @@ class _LiveLogPageState extends State<_LiveLogPage> {
   void _syncSession() {
     final session = widget.session;
     final channel = session.verifiedChannel;
-    if (channel != _exportChannel) _export?.cancel();
-    _repository.bind(channel, authorized: session.authenticated);
+    if (channel != _exportChannel ||
+        session.accountGeneration != _exportAccount) {
+      _export?.cancel();
+    }
+    _repository.bind(
+      channel,
+      authorized: session.authenticated,
+      accountGeneration: session.accountGeneration,
+    );
   }
 
   @override
@@ -75,6 +83,7 @@ class _LiveLogPageState extends State<_LiveLogPage> {
     setState(() {
       _export = request;
       _exportChannel = channel;
+      _exportAccount = session.accountGeneration;
     });
     Directory? staging;
     String? result;

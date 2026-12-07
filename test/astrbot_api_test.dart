@@ -201,16 +201,174 @@ void main() {
         received.complete();
       }
     });
-    logs.bind(connection.channel, authorized: true);
+    logs.bind(connection.channel, authorized: true, accountGeneration: 1);
     logs.setVisible(true);
     await received.future.timeout(const Duration(seconds: 5));
     logs.setVisible(false);
-    expect(logs.state.entries.map((entry) => entry.message), ['模型超时', '已启动']);
-    expect(logs.state.entries.first.level, 'ERROR');
-    expect(logs.state.entries.first.at.millisecondsSinceEpoch, 1780000001500);
-    logs.bind(null, authorized: false);
+    expect(logs.state.entries.map((entry) => entry.message), ['已启动\n', '模型超时']);
+    expect(logs.state.entries.last.level, 'ERROR');
+    expect(logs.state.entries.last.at.millisecondsSinceEpoch, 1780000001500);
+    logs.bind(null, authorized: false, accountGeneration: 2);
     expect(logs.state.entries, isEmpty);
   });
+
+  test(
+    'Live logs reconnect with the cursor and request a redacted ZIP',
+    () async {
+      const first = {'time': 1780000010, 'level': 'INFO', 'data': 'before'};
+      const second = {'time': 1780000011, 'level': 'ERROR', 'data': 'after'};
+      const backfill = {'time': 1780000010.5, 'level': 'WARN', 'data': 'gap'};
+      final zip = base64Decode('UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==');
+      final cursors = <String?>[];
+      var historyReads = 0;
+      dashboard.listen((request) async {
+        switch (request.uri.path) {
+          case '/api/v1/logs/history':
+            historyReads++;
+            await _reply(request, {
+              'logs': [first, if (historyReads >= 3) backfill],
+            });
+          case '/api/v1/logs/live':
+            cursors.add(request.headers.value('last-event-id'));
+            final response = request.response;
+            response.bufferOutput = false;
+            response.headers.contentType = ContentType('text', 'event-stream');
+            response.write(
+              cursors.length == 1 ? ': fixture\n\n' : ': connected\n\n',
+            );
+            final row = cursors.length == 1 ? first : second;
+            response.write(
+              'id: ${row['time']}.0\ndata: ${jsonEncode(row)}\n\n',
+            );
+            if (cursors.length > 1) {
+              response.write('data: {"type":"trace"}\n\n');
+              await response.flush();
+            } else {
+              await response.close();
+            }
+          case '/api/v1/logs/export':
+            expect(request.uri.queryParameters, {
+              'redact': 'true',
+              'start_time': '1780000010',
+            });
+            request.response.headers.contentType = ContentType(
+              'application',
+              'zip',
+            );
+            request.response.add(zip);
+            await request.response.close();
+          default:
+            await _loginFixture(request);
+        }
+      });
+      await auth.signIn('panel', 'test-only');
+      final logs = LiveLogRepository(() => auth.sdk);
+      addTearDown(logs.dispose);
+      final complete = Completer<void>();
+      logs.addListener(() {
+        if (logs.state.entries.length == 3 && !complete.isCompleted) {
+          complete.complete();
+        }
+      });
+      logs.bind(connection.channel, authorized: true, accountGeneration: 1);
+      logs.setVisible(true);
+      await complete.future.timeout(const Duration(seconds: 5));
+      expect(cursors, ['1780000010.0', '1780000010.0']);
+      expect(logs.state.entries.map((row) => row.message), [
+        'before',
+        'gap',
+        'after',
+      ]);
+      expect(
+        await logs
+            .exportArchive(
+              1780000010,
+              ApiCallOptions(
+                onDownloadHeaders: (mime, _, _) =>
+                    expect(mime, 'application/zip'),
+              ),
+            )
+            .expand((chunk) => chunk)
+            .toList(),
+        zip,
+      );
+      logs.setVisible(false);
+      expect(logs.state.entries, hasLength(3));
+      logs.bind(connection.channel, authorized: true, accountGeneration: 2);
+      expect(logs.state.entries, isEmpty);
+    },
+  );
+
+  test(
+    'Live log buffers retain the newest entries within both limits',
+    () async {
+      final large = 'a' * (2200 * 1024);
+      final oversized = 'b' * (4 * 1024 * 1024);
+      var historyReads = 0;
+      final exhausted = Completer<void>();
+      var loadComplete = Completer<void>();
+      dashboard.listen((request) async {
+        switch (request.uri.path) {
+          case '/api/v1/logs/history':
+            historyReads++;
+            await _reply(request, {
+              'logs': [
+                if (historyReads == 3)
+                  {'time': 6002, 'level': 'INFO', 'data': oversized}
+                else if (historyReads == 2) ...[
+                  {'time': 6000, 'level': 'INFO', 'data': large},
+                  {'time': 6001, 'level': 'INFO', 'data': large},
+                ] else
+                  for (var time = 5002; time > 0; time--)
+                    {'time': time, 'level': 'INFO', 'data': '$time'},
+              ],
+            });
+          case '/api/v1/logs/live':
+            request.response.headers.contentType = ContentType(
+              'text',
+              'event-stream',
+            );
+            request.response.write(': fixture\n\n');
+            await request.response.flush();
+            await exhausted.future;
+          default:
+            await _loginFixture(request);
+        }
+      });
+      await auth.signIn('panel', 'test-only');
+      final logs = LiveLogRepository(() => auth.sdk);
+      addTearDown(logs.dispose);
+      addTearDown(exhausted.complete);
+      logs.addListener(() {
+        if (!logs.state.historyLoading && !loadComplete.isCompleted) {
+          loadComplete.complete();
+        }
+      });
+      logs.bind(connection.channel, authorized: true, accountGeneration: 1);
+      loadComplete = Completer<void>();
+      logs.setVisible(true);
+      await loadComplete.future.timeout(const Duration(seconds: 10));
+      final firstBuffer = logs.state.entries;
+      expect(firstBuffer, hasLength(5000));
+      expect(firstBuffer.first.message, '3');
+      expect(firstBuffer.last.message, '5002');
+      expect(identical(logs.state.entries, firstBuffer), isTrue);
+
+      loadComplete = Completer<void>();
+      logs.reload();
+      await loadComplete.future.timeout(const Duration(seconds: 10));
+      expect(logs.state.entries, hasLength(1));
+      expect(logs.state.entries.single.message, large);
+      expect(logs.state.entries.single.at.millisecondsSinceEpoch, 6001000);
+      loadComplete = Completer<void>();
+      logs.reload();
+      await loadComplete.future.timeout(const Duration(seconds: 10));
+      expect(logs.state.hasOversizedEntries, isTrue);
+      expect(logs.state.entries.single.at.millisecondsSinceEpoch, 6001000);
+      expect(firstBuffer.first.message, '3');
+      logs.setVisible(false);
+    },
+  );
 
   test('API rejects setup, redirects and expired authorization', () async {
     var needsSetup = true;

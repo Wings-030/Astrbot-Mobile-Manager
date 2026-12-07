@@ -12,7 +12,8 @@ typedef _LogKey = ({double timestamp, String level, String message});
 class LiveLogRepository extends ChangeNotifier implements LogRepository {
   LiveLogRepository(this._sdk);
 
-  static const _maxEntries = 500;
+  static const _maxEntries = 5000;
+  static const _maxPayloadBytes = 8 * 1024 * 1024;
   static final _ansi = RegExp(r'\x1B\[[0-?]*[ -/]*[@-~]');
 
   final AstrBotSdk Function() _sdk;
@@ -22,6 +23,12 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
     final level = a.level.compareTo(b.level);
     return level == 0 ? a.message.compareTo(b.message) : level;
   });
+  List<DashboardLog>? _snapshot;
+  int _payloadBytes = 0;
+  bool _hasOversizedEntries = false;
+  int _historyGeneration = 0;
+  int _nextId = 0;
+  int? _accountGeneration;
   Object? _channel;
   bool _authorized = false;
   bool _visible = false;
@@ -39,20 +46,34 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
 
   @override
   LogState get state => LogState(
-    entries: List.unmodifiable(_entries.values.toList().reversed),
+    entries: _snapshot ??= List.unmodifiable(_entries.values),
     connection: _connection,
     now: DateTime.now(),
     historyLoading: _historyLoading,
     historyProblem: _historyProblem,
     liveProblem: _liveProblem,
+    historyGeneration: _historyGeneration,
+    hasOversizedEntries: _hasOversizedEntries,
   );
 
-  void bind(Object? channel, {required bool authorized}) {
-    if (channel == _channel && authorized == _authorized) return;
+  void bind(
+    Object? channel, {
+    required bool authorized,
+    required int accountGeneration,
+  }) {
+    final accountChanged = accountGeneration != _accountGeneration;
+    if (channel == _channel && authorized == _authorized && !accountChanged) {
+      return;
+    }
     _channel = channel;
     _authorized = authorized;
-    if (!authorized) {
+    _accountGeneration = accountGeneration;
+    if (!authorized || accountChanged) {
       _entries.clear();
+      _snapshot = null;
+      _payloadBytes = 0;
+      _hasOversizedEntries = false;
+      _historyGeneration++;
       _cursor = null;
       _historyProblem = null;
     }
@@ -110,8 +131,9 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
               onSseComment: (comment) {
                 if (joined ||
                     comment != 'connected' ||
-                    !identical(_request, request))
+                    !identical(_request, request)) {
                   return;
+                }
                 joined = true;
                 // v4.30.3 registers its queue after replaying the cache.
                 unawaited(_readHistory(request, beforeSubscribe: false));
@@ -234,33 +256,46 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
       return (
         timestamp: timestamp.toDouble(),
         level: level.toUpperCase(),
-        message: data.replaceAll(_ansi, '').trimRight(),
+        message: data.replaceAll(_ansi, ''),
       );
     }
     return null;
   }
 
   void _add(_LogKey key) {
-    _entries.putIfAbsent(
-      key,
-      () => DashboardLog(
-        at: DateTime.fromMicrosecondsSinceEpoch(
-          (key.timestamp * 1000000).round(),
-        ),
-        level: key.level,
-        message: key.message,
+    if (_entries.containsKey(key)) return;
+    final bytes = _payloadSize(key);
+    if (bytes > _maxPayloadBytes) {
+      _hasOversizedEntries = true;
+      return;
+    }
+    _entries[key] = DashboardLog(
+      id: _nextId++,
+      at: DateTime.fromMicrosecondsSinceEpoch(
+        (key.timestamp * 1000000).round(),
       ),
+      level: key.level,
+      message: key.message,
     );
-    if (_entries.length > _maxEntries) {
-      _entries.remove(_entries.firstKey());
+    _snapshot = null;
+    _payloadBytes += bytes;
+    while (_entries.length > _maxEntries || _payloadBytes > _maxPayloadBytes) {
+      final oldest = _entries.firstKey()!;
+      _entries.remove(oldest);
+      _payloadBytes -= _payloadSize(oldest);
     }
   }
+
+  // Allow for two bytes per UTF-16 code unit. The entry cap bounds metadata.
+  static int _payloadSize(_LogKey key) =>
+      2 * (key.message.length + key.level.length);
 
   void _stop() {
     final request = _request;
     _request = null;
     request?.cancel();
-    unawaited(_subscription?.cancel());
+    // A closed request can report its cancellation while the stream unwinds.
+    unawaited(_subscription?.cancel().onError<AstrBotApiException>((_, _) {}));
     _subscription = null;
     _retry?.cancel();
     _retry = null;
@@ -275,6 +310,7 @@ class LiveLogRepository extends ChangeNotifier implements LogRepository {
   void dispose() {
     _stop();
     _entries.clear();
+    _snapshot = null;
     super.dispose();
   }
 }

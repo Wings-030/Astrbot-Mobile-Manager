@@ -150,6 +150,8 @@ class DemoManagementStore extends ChangeNotifier {
   int? get neoActive => _neoActive;
   Iterable<int> get neoReleases => _neoReleases.toList().reversed;
   Iterable<ManagedLog> get logs => _logs.reversed;
+  int _logGeneration = 0;
+  int get logGeneration => _logGeneration;
   Iterable<DemoTrace> get traces => _traces.values.toList().reversed;
   DemoTrace? trace(int id) => _traces[id];
   bool isPlatformRegistered(int id) => _registeredPlatforms.contains(id);
@@ -225,6 +227,7 @@ class DemoManagementStore extends ChangeNotifier {
     _documents.clear();
     _imports.clear();
     _logs.clear();
+    _logGeneration++;
     _traces.clear();
     _pluginFiles.clear();
     _viewChecklists.clear();
@@ -325,12 +328,42 @@ class DemoManagementStore extends ChangeNotifier {
       level: 'WARN',
       at: _now.subtract(const Duration(minutes: 5)),
     );
+    for (var index = 0; index < 64; index++) {
+      _record(
+        '运行',
+        switch (index % 4) {
+          0 => '已更新插件工具目录',
+          1 => '调度器等待后续任务',
+          2 => '已同步模型状态',
+          _ => '会话队列为空',
+        },
+        level: index % 4 == 1 ? 'DEBUG' : 'INFO',
+        at: _now.subtract(Duration(seconds: 250 - 2 * index)),
+      );
+    }
     _record(
       '模型',
-      '模型请求超时',
+      '模型响应延迟，等待回退',
+      level: 'WARN',
+      at: _now.subtract(const Duration(seconds: 121)),
+    );
+    _record(
+      '模型',
+      '模型请求超时，准备切换回退模型\n'
+          'Traceback (most recent call last):\n'
+          '  File "demo/provider.py", line 42, in complete\n'
+          '    response = await client.generate(request)\n'
+          'TimeoutError: sample upstream timed out after 1200 ms',
       level: 'ERROR',
       call: true,
       at: _now.subtract(const Duration(minutes: 2)),
+    );
+    _record(
+      '模型',
+      '已切换至样例回退模型\n'
+          'provider=sample-backup request_id=demo-0042 path=/v1/chat/completions retry=1 status=ready',
+      level: 'SUCCESS',
+      at: _now.subtract(const Duration(seconds: 119)),
     );
   }
 
@@ -373,6 +406,7 @@ class DemoManagementStore extends ChangeNotifier {
 
   void clearLogHistory() {
     _logs.clear();
+    _logGeneration++;
     notifyListeners();
   }
 
