@@ -16,6 +16,8 @@ class OverviewPage extends StatelessWidget {
     required this.instanceLabel,
     required this.onOpenMore,
     this.onOpenProfiles,
+    this.profileSection,
+    this.onRefreshProfiles,
     this.onOpenLogs,
     this.onOpenTraces,
     this.onOpenStatistics,
@@ -28,6 +30,8 @@ class OverviewPage extends StatelessWidget {
   final String instanceLabel;
   final VoidCallback onOpenMore;
   final VoidCallback? onOpenProfiles;
+  final Widget? profileSection;
+  final VoidCallback? onRefreshProfiles;
   final VoidCallback? onOpenLogs;
   final VoidCallback? onOpenTraces;
   final VoidCallback? onOpenStatistics;
@@ -89,7 +93,12 @@ class OverviewPage extends StatelessWidget {
           minimumSize: Size.square(PreviewStyle.targetSize),
           child: const Icon(CupertinoIcons.gear, semanticLabel: '打开更多'),
         ),
-        onRefresh: state.online ? () => repository.refresh(force: true) : null,
+        onRefresh: state.online
+            ? () {
+                onRefreshProfiles?.call();
+                return repository.refresh(force: true);
+              }
+            : null,
         sections: [
           PreviewStatusCard(
             status: status,
@@ -123,15 +132,16 @@ class OverviewPage extends StatelessWidget {
                     ],
                   ),
           ),
-          PreviewSection(
-            rows: [
-              PreviewRow(
-                label: '配置档案',
-                detail: '查看或编辑对话模型配置',
-                onTap: onOpenProfiles,
+          profileSection ??
+              PreviewSection(
+                rows: [
+                  PreviewRow(
+                    label: '配置档案',
+                    detail: '查看或编辑对话模型配置',
+                    onTap: onOpenProfiles,
+                  ),
+                ],
               ),
-            ],
-          ),
           PreviewSection(
             rows: [PreviewRow(label: '运行日志', onTap: onOpenLogs)],
           ),

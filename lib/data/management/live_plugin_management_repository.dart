@@ -34,25 +34,27 @@ class LivePluginManagementRepository {
         : raw;
   }
 
-  Future<ConfigEditorData> configuration(String id) async {
+  Future<({ConfigMap values, ConfigMap schema, ConfigMap i18n})> configuration(
+    String id,
+  ) async {
     final sdk = _sdk();
     final raw = managementObject(await sdk.getPluginConfigById(pluginId: id));
     if (raw['config'] == null)
       throw const AstrBotApiException(AstrBotApiProblem.unsupported);
     final metadata = managementOptional(raw['metadata']);
+    final fallback = metadata.isEmpty
+        ? managementObject(await sdk.getPluginConfigSchemaById(pluginId: id))
+        : const <String, dynamic>{};
     final schema = metadata.isEmpty
-        ? managementOptional(
-            managementObject(
-              await sdk.getPluginConfigSchemaById(pluginId: id),
-            )['metadata'],
-          )
+        ? managementOptional(fallback['metadata'])
         : metadata;
+    final wrapper = managementOptional(schema[id]);
     return (
       values: managementObject(raw['config']),
-      schema:
-          managementOptional(managementOptional(schema[id])['items']).isEmpty
-          ? schema
-          : managementOptional(managementOptional(schema[id])['items']),
+      schema: wrapper.containsKey('items')
+          ? managementOptional(wrapper['items'])
+          : schema,
+      i18n: managementOptional(raw['i18n'] ?? fallback['i18n']),
     );
   }
 

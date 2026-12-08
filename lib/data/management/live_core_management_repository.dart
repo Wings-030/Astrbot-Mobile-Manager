@@ -26,35 +26,9 @@ String? managementText(Object? value) =>
 
 ConfigEditorData configEditorData(Object? response) {
   final data = managementObject(response);
-  final metadata = managementOptional(data['metadata']);
-  final schema = <String, dynamic>{};
-  for (final group in metadata.values) {
-    for (final section in managementOptional(
-      managementOptional(group)['metadata'],
-    ).values) {
-      for (final entry in managementOptional(
-        managementOptional(section)['items'],
-      ).entries) {
-        final path = entry.key.split('.');
-        var fields = schema;
-        for (final key in path.take(path.length - 1)) {
-          final field = fields.putIfAbsent(
-            key,
-            () => <String, dynamic>{'type': 'object'},
-          ) as ConfigMap;
-          fields = field.putIfAbsent(
-            'items',
-            () => <String, dynamic>{},
-          ) as ConfigMap;
-        }
-        final previous = managementOptional(fields[path.last]);
-        fields[path.last] = {...previous, ...managementOptional(entry.value)};
-      }
-    }
-  }
   return (
     values: managementObject(data['config']),
-    schema: schema.isEmpty ? metadata : schema,
+    schema: managementOptional(data['metadata']),
   );
 }
 
@@ -127,11 +101,18 @@ class LiveCoreManagementRepository {
     ),
   );
 
-  Future<List<ConfigMap>> providers({String? source}) async {
+  Future<List<ConfigMap>> providers({
+    String? source,
+    String? capability,
+    bool? enabled,
+  }) async {
     final sdk = _sdk();
     final data = source == null
-        ? await sdk.listProviders()
-        : await sdk.listProvidersBySourceId(sourceId: source);
+        ? await sdk.listProviders(capability: capability, enabled: enabled)
+        : await sdk.listProvidersBySourceId(
+            sourceId: source,
+            capability: capability,
+          );
     return managementRows(managementObject(data)['providers']);
   }
 

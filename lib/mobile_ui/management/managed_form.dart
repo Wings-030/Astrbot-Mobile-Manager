@@ -27,11 +27,13 @@ class ManagedSwitch extends StatelessWidget {
   const ManagedSwitch({
     super.key,
     required this.label,
+    this.detail,
     required this.value,
     required this.onChanged,
   });
 
   final String label;
+  final String? detail;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -48,6 +50,7 @@ class ManagedSwitch extends StatelessWidget {
       child: ExcludeSemantics(
         child: PreviewRow(
           label: label,
+          detail: detail,
           onTap: toggle,
           trailing: SizedBox(
             height: PreviewStyle.targetSize,
@@ -133,9 +136,13 @@ class _ManagedFormState extends State<_ManagedForm> {
       _failure = validation;
     });
     if (validation != null) return;
-    final values = _normalized(_fields, _draft);
     final store = widget.store;
     final item = widget.item;
+    final values = {
+      if (item != null && widget.kind == ManagedKind.profile)
+        ...?store.item(item.id)?.values,
+      ..._normalized(_fields, _draft),
+    };
     final issue = store.formConflict(widget.kind, item?.id, values);
     if (issue != null) {
       setState(() => _failure = issue);

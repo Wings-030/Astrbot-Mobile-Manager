@@ -9,6 +9,7 @@ import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
+import 'config_metadata.dart';
 import 'managed_form.dart';
 
 typedef AdminOperation = Future<void> Function();
@@ -370,23 +371,31 @@ Future<bool> editLiveConfiguration(
   ConfigEditorData config,
   AdminSave save, {
   AdminFilePicker? files,
+  ConfigMap pluginTranslations = const {},
   VoidCallback? onResultUnknown,
   bool core = false,
-}) async =>
-    await Navigator.of(context).push<bool>(
-      CupertinoPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => _LiveConfigEditor(
-          title: title,
-          config: config,
-          save: save,
-          files: files,
-          onResultUnknown: onResultUnknown,
-          core: core,
+}) async {
+  final catalogs = await ConfigText.load(DefaultAssetBundle.of(context));
+  if (!context.mounted) return false;
+  final locale = View.of(context).platformDispatcher.locale.languageCode == 'en'
+      ? 'en-US'
+      : 'zh-CN';
+  return await Navigator.of(context).push<bool>(
+        CupertinoPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => _LiveConfigEditor(
+            title: title,
+            config: config,
+            save: save,
+            files: files,
+            onResultUnknown: onResultUnknown,
+            core: core,
+            strings: ConfigText(catalogs, pluginTranslations, locale),
+          ),
         ),
-      ),
-    ) ??
-    false;
+      ) ??
+      false;
+}
 
 class _LiveConfigEditor extends StatefulWidget {
   const _LiveConfigEditor({
@@ -394,6 +403,7 @@ class _LiveConfigEditor extends StatefulWidget {
     required this.config,
     required this.save,
     required this.core,
+    required this.strings,
     this.files,
     this.onResultUnknown,
   });
@@ -403,6 +413,7 @@ class _LiveConfigEditor extends StatefulWidget {
   final AdminFilePicker? files;
   final VoidCallback? onResultUnknown;
   final bool core;
+  final ConfigText strings;
 
   @override
   State<_LiveConfigEditor> createState() => _LiveConfigEditorState();
@@ -413,6 +424,7 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
   bool _saving = false;
   String? _problem;
   String _query = '';
+  final _expanded = <String>{};
 
   static ConfigMap _copy(ConfigMap data) =>
       managementObject(jsonDecode(jsonEncode(data)));
@@ -438,211 +450,228 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
     }
   }
 
-  Iterable<Widget> _fields(
-    ConfigMap values,
-    ConfigMap schema,
-    List<String> parent,
-  ) sync* {
-    final keys = {...values.keys, ...schema.keys};
-    for (final key in keys) {
-      final meta = managementOptional(schema[key]);
-      if (meta['invisible'] == true || key == 'logo_token') continue;
-      final path = [...parent, key];
-      final dotted = path.join('.');
-      final value = values[key];
-      final described = managementText(meta['description']);
-      final label =
-          described == null ||
-              described.contains('config-metadata') ||
-              described.contains('config.metadata') ||
-              described == dotted
-          ? key
-          : described;
-      final type = managementText(meta['type']);
-      final secretMap = type == 'secret_dict';
-      final secret =
-          secretMap ||
-          meta['secret'] == true ||
-          meta['obscure'] == true ||
-          meta['input_type'] == 'password' ||
-          _sensitive(dotted);
-      final locked =
-          meta['readonly'] == true ||
-          meta['read_only'] == true ||
-          widget.core &&
-              (const {
-                    'dashboard.totp',
-                    'dashboard.username',
-                    'dashboard.password',
-                    'dashboard.jwt_secret',
-                    'platform',
-                    'provider',
-                    'provider_sources',
-                  }.contains(dotted) ||
-                  dotted.startsWith('dashboard.totp.') ||
-                  meta['_special'] == 'dashboard_totp_manager');
-      final childSchema = managementOptional(meta['items']);
-      if (!locked &&
-          !secret &&
-          type != 'dict' &&
-          (type == 'object' ||
-              value is ConfigMap ||
-              childSchema.isNotEmpty && value == null)) {
-        final child = value is ConfigMap ? value : <String, dynamic>{};
-        yield* _fields(child, childSchema, path);
-        continue;
-      }
-      if (_query.isNotEmpty && !'$dotted $label'.toLowerCase().contains(_query))
-        continue;
+  bool _locked(String dotted, ConfigMap meta) =>
+      meta['readonly'] == true ||
+      meta['read_only'] == true ||
+      widget.core &&
+          (const {
+                'dashboard.totp',
+                'dashboard.username',
+                'dashboard.password',
+                'dashboard.jwt_secret',
+                'platform',
+                'provider',
+                'provider_sources',
+              }.contains(dotted) ||
+              dotted.startsWith('dashboard.totp.') ||
+              meta['_special'] == 'dashboard_totp_manager');
 
-      void change(Object? next) => setState(() {
-        var target = _draft;
-        for (final step in parent) {
-          if (target[step] is! ConfigMap) target[step] = <String, dynamic>{};
-          target = target[step] as ConfigMap;
+  static bool _secret(String dotted, ConfigMap meta) =>
+      meta['type'] == 'secret_dict' ||
+      meta['secret'] == true ||
+      meta['obscure'] == true ||
+      meta['input_type'] == 'password' ||
+      _sensitive(dotted);
+
+  Widget _field(ConfigField field) {
+    final (:path, :metadata, :value, :parents, advanced: _) = field;
+    final meta = metadata;
+    final dotted = path.join('.');
+    final strings = widget.strings;
+    final label =
+        strings.text(path, 'description', meta['description']) ??
+        strings.text(path, 'name', meta['name']) ??
+        path.last;
+    final hint = strings.text(path, 'hint', meta['hint']);
+    final detail = [...parents, if (hint != null) hint];
+    final type = managementText(meta['type']);
+    final secretMap = type == 'secret_dict';
+    final secret = _secret(dotted, meta);
+    final options = meta['options'];
+
+    void change(Object? next) => setState(() {
+      if (meta['_special'] == 'agent_runtime' && value != next) {
+        final defaults = managementOptional(meta['runtime_defaults']);
+        if (defaults[next] case final ConfigMap config) {
+          setConfigValue(_draft, [
+            ...path.take(path.length - 1),
+            'config',
+          ], _copy(config));
         }
-        if (meta['_special'] == 'agent_runtime' && target[key] != next) {
-          final defaults = managementOptional(meta['runtime_defaults']);
-          if (defaults[next] case final ConfigMap config)
-            target['config'] = _copy(config);
-        }
-        target[key] = next;
-        _problem = null;
-      });
-      if (locked ||
-          !secretMap && (secret && value is Map || _containsSecret(value))) {
-        yield PreviewRow(label: label, detail: dotted, value: '由服务端配置');
-      } else if (!secret &&
-          (type == 'bool' || type == 'boolean' || value is bool)) {
-        yield ManagedSwitch(
-          label: label,
-          value: value == true,
-          onChanged: _saving ? null : change,
-        );
-      } else {
-        yield PreviewRow(
-          label: label,
-          detail: dotted == label ? managementText(meta['hint']) : dotted,
-          value: secret
-              ? (value == null || value == '' ? '未设置' : '已设置')
-              : _summary(value),
-          onTap: _saving
-              ? null
-              : () async {
-                  if (type == 'file' && widget.files != null) {
-                    try {
-                      final next = await widget.files!(context, dotted, value);
-                      if (next != null && mounted) change(next);
-                    } on AstrBotApiException catch (error) {
-                      if (mounted)
-                        setState(() => _problem = error.problem.message);
-                    }
-                    return;
-                  }
-                  final options = meta['options'];
-                  if (!secret &&
-                      options is List &&
-                      options.isNotEmpty &&
-                      value is! List &&
-                      type != 'list' &&
-                      type != 'file') {
-                    final selected = await chatOptions(context, label, {
-                      for (final (index, item) in options.indexed)
-                        index: _optionLabel(meta['labels'], index, item),
-                    });
-                    if (selected != null && mounted) {
-                      final item = options[selected];
-                      change(item is Map ? item['value'] : item);
-                    }
-                    return;
-                  }
-                  final jsonField =
-                      value is List ||
-                      const {'list', 'file', 'template_list'}.contains(type);
-                  final dict = type == 'dict';
-                  final multiline = jsonField || dict || type == 'text';
-                  final current = secret
-                      ? ''
-                      : jsonField || dict
-                      ? const JsonEncoder.withIndent('  ')
-                            .convert(value ?? (dict ? const {} : const []))
-                      : value?.toString() ?? '';
-                  final next = await adminInput<Object>(
-                    context,
-                    label,
-                    initial: current,
-                    secret: secret,
-                    multiline: multiline && !secret,
-                    parse: (text) {
-                      if (secretMap) {
-                        if (text.trim().isEmpty) return <String, dynamic>{};
-                        final decoded = jsonDecode(text);
-                        if (decoded is! ConfigMap ||
-                            decoded.values.any((value) => value is! String)) {
-                          throw const FormatException();
-                        }
-                        return decoded;
-                      }
-                      if (secret && text.isEmpty) {
-                        if (jsonField) return <Object>[];
-                        return '';
-                      }
-                      if (jsonField) {
-                        if (secret)
-                          return text
-                              .split(',')
-                              .map((value) => value.trim())
-                              .where((value) => value.isNotEmpty)
-                              .toList();
-                        final decoded = jsonDecode(text);
-                        if (decoded is! List) throw const FormatException();
-                        return decoded;
-                      }
-                      if (dict) {
-                        final decoded = jsonDecode(text);
-                        if (decoded is! ConfigMap)
-                          throw const FormatException();
-                        return decoded;
-                      }
-                      if (type == 'int' || type == null && value is int)
-                        return int.parse(text);
-                      if (type == 'float' || type == 'number' || value is num) {
-                        final parsed = num.parse(text);
-                        if (!parsed.isFinite) throw const FormatException();
-                        return parsed;
-                      }
-                      return text;
-                    },
-                  );
-                  if (next == null || !mounted) return;
-                  final clearing =
-                      next == '' ||
-                      next is List && next.isEmpty ||
-                      next is Map && next.isEmpty;
-                  if (secret &&
-                      clearing &&
-                      value != null &&
-                      value != '' &&
-                      !await confirmChatDelete(
-                        context,
-                        '清除现有值？',
-                        label,
-                        confirmLabel: '清除',
-                      ))
-                    return;
-                  if (mounted) change(next);
-                },
-        );
       }
+      setConfigValue(_draft, path, next);
+      _problem = null;
+    });
+    if (_locked(dotted, meta) ||
+        !secretMap && (secret && value is Map || _containsSecret(value))) {
+      return PreviewRow(label: label, detail: hint ?? dotted, value: '由服务端配置');
+    } else if (!secret &&
+        (type == 'bool' || type == 'boolean' || value is bool)) {
+      return ManagedSwitch(
+        label: label,
+        detail: detail.isEmpty ? null : detail.join(' · '),
+        value: value == true,
+        onChanged: _saving ? null : change,
+      );
+    } else {
+      final optionIndex = options is List
+          ? options.indexWhere((item) => _optionValue(item) == value)
+          : -1;
+      return PreviewRow(
+        label: label,
+        detail: detail.isEmpty
+            ? (dotted == label ? null : dotted)
+            : detail.join(' · '),
+        value: secret
+            ? (value == null || value == '' ? '未设置' : '已设置')
+            : optionIndex < 0
+            ? _summary(value)
+            : _optionLabel(field, optionIndex, (options as List)[optionIndex]),
+        onTap: _saving
+            ? null
+            : () async {
+                if (type == 'file' && widget.files != null) {
+                  try {
+                    final next = await widget.files!(context, dotted, value);
+                    if (next != null && mounted) change(next);
+                  } on AstrBotApiException catch (error) {
+                    if (mounted)
+                      setState(() => _problem = error.problem.message);
+                  }
+                  return;
+                }
+                if (!secret &&
+                    options is List &&
+                    options.isNotEmpty &&
+                    type != 'file') {
+                  await _pickOptions(
+                    field,
+                    label,
+                    options,
+                    change,
+                    multiple: value is List || type == 'list',
+                  );
+                  return;
+                }
+                final jsonField =
+                    value is List ||
+                    const {'list', 'file', 'template_list'}.contains(type);
+                final dict = type == 'dict';
+                final multiline = jsonField || dict || type == 'text';
+                final current = secret
+                    ? ''
+                    : jsonField || dict
+                    ? const JsonEncoder.withIndent('  ')
+                          .convert(value ?? (dict ? const {} : const []))
+                    : value?.toString() ?? '';
+                final next = await adminInput<Object>(
+                  context,
+                  label,
+                  initial: current,
+                  secret: secret,
+                  multiline: multiline && !secret,
+                  parse: (text) {
+                    if (secretMap) {
+                      if (text.trim().isEmpty) return <String, dynamic>{};
+                      final decoded = jsonDecode(text);
+                      if (decoded is! ConfigMap ||
+                          decoded.values.any((value) => value is! String)) {
+                        throw const FormatException();
+                      }
+                      return decoded;
+                    }
+                    if (secret && text.isEmpty) {
+                      if (jsonField) return <Object>[];
+                      return '';
+                    }
+                    if (jsonField) {
+                      if (secret)
+                        return text
+                            .split(',')
+                            .map((value) => value.trim())
+                            .where((value) => value.isNotEmpty)
+                            .toList();
+                      final decoded = jsonDecode(text);
+                      if (decoded is! List) throw const FormatException();
+                      return decoded;
+                    }
+                    if (dict) {
+                      final decoded = jsonDecode(text);
+                      if (decoded is! ConfigMap) throw const FormatException();
+                      return decoded;
+                    }
+                    if (type == 'int' || type == null && value is int)
+                      return int.parse(text);
+                    if (type == 'float' || type == 'number' || value is num) {
+                      final parsed = num.parse(text);
+                      if (!parsed.isFinite) throw const FormatException();
+                      return parsed;
+                    }
+                    return text;
+                  },
+                );
+                if (next == null || !mounted) return;
+                final clearing =
+                    next == '' ||
+                    next is List && next.isEmpty ||
+                    next is Map && next.isEmpty;
+                if (secret &&
+                    clearing &&
+                    value != null &&
+                    value != '' &&
+                    !await confirmChatDelete(
+                      context,
+                      '清除现有值？',
+                      label,
+                      confirmLabel: '清除',
+                    ))
+                  return;
+                if (mounted) change(next);
+              },
+      );
     }
   }
 
-  static String _optionLabel(Object? labels, int index, Object? item) {
-    if (labels is List && index < labels.length && labels[index] is String)
-      return labels[index] as String;
-    return item is Map
-        ? '${item['title'] ?? item['label'] ?? item['value']}'
-        : '$item';
+  static Object? _optionValue(Object? item) =>
+      item is Map ? item['value'] : item;
+
+  String _optionLabel(ConfigField field, int index, Object? item) =>
+      widget.strings.option(
+        field,
+        'labels',
+        index,
+        fallback: item is Map
+            ? '${item['title'] ?? item['label'] ?? item['value']}'
+            : '$item',
+      );
+
+  Future<void> _pickOptions(
+    ConfigField field,
+    String title,
+    List options,
+    ValueChanged<Object?> change, {
+    required bool multiple,
+  }) async {
+    final picked = await Navigator.of(context).push<List<Object?>>(
+      CupertinoPageRoute(
+        builder: (_) => _ConfigOptionsPage(
+          title: title,
+          selected: multiple
+              ? (field.value is List ? List.of(field.value as List) : [])
+              : [field.value],
+          multiple: multiple,
+          options: [
+            for (final (index, item) in options.indexed)
+              (
+                label: _optionLabel(field, index, item),
+                hint: widget.strings.option(field, 'subtitles', index),
+                value: _optionValue(item),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && mounted) change(multiple ? picked : picked.single);
   }
 
   static bool _sensitive(String path) => RegExp(
@@ -670,31 +699,125 @@ class _LiveConfigEditorState extends State<_LiveConfigEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _fields(_draft, widget.config.schema, const []).toList();
-    return PreviewPage(
-      title: widget.title,
-      leading: CupertinoButton(
-        onPressed: _saving ? null : () => Navigator.of(context).pop(),
-        padding: EdgeInsets.zero,
-        child: const Text('关闭'),
-      ),
-      trailing: CupertinoButton(
-        onPressed: _saving ? null : _save,
-        padding: EdgeInsets.zero,
-        child: const Text('保存'),
-      ),
-      sections: [
-        CupertinoSearchTextField(
-          placeholder: '搜索配置字段',
-          onChanged: (value) =>
-              setState(() => _query = value.trim().toLowerCase()),
+    final sections = <Widget>[];
+    for (final section in configSections(
+      _draft,
+      widget.config.schema,
+      widget.strings,
+      canExpand: (path, meta, _) {
+        final dotted = path.join('.');
+        return !_locked(dotted, meta) &&
+            !_secret(dotted, meta) &&
+            meta['type'] != 'dict';
+      },
+    )) {
+      final fields = section.fields.where(
+        (field) => widget.strings.matches(field, _query),
+      );
+      final hasAdvanced = fields.any((field) => field.advanced);
+      final expanded = _expanded.contains(section.id) || _query.isNotEmpty;
+      if (fields.isEmpty) continue;
+      sections.add(
+        PreviewSection(
+          key: ValueKey(section.id),
+          title: section.title,
+          rows: [
+            if (section.hint case final hint?) ManagedFeedback(hint),
+            for (final field in fields)
+              if (!field.advanced || expanded) _field(field),
+            if (hasAdvanced && _query.isEmpty)
+              PreviewRow(
+                label: expanded ? '收起高级字段' : '显示高级字段',
+                onTap: () => setState(() {
+                  if (!_expanded.remove(section.id)) _expanded.add(section.id);
+                }),
+              ),
+          ],
         ),
-        if (_saving) const Center(child: CupertinoActivityIndicator()),
-        if (_problem case final problem?) ManagedFeedback(problem),
-        if (rows.isEmpty)
-          const PreviewSection(rows: [PreviewRow(label: '没有可编辑的字段')]),
-        if (rows.isNotEmpty) PreviewSection(rows: rows),
-      ],
+      );
+    }
+    return PopScope(
+      canPop: !_saving,
+      child: PreviewPage(
+        title: widget.title,
+        leading: CupertinoButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          padding: EdgeInsets.zero,
+          child: const Text('关闭'),
+        ),
+        trailing: CupertinoButton(
+          onPressed: _saving ? null : _save,
+          padding: EdgeInsets.zero,
+          child: const Text('保存'),
+        ),
+        sections: [
+          CupertinoSearchTextField(
+            placeholder: '搜索配置字段',
+            onChanged: (value) =>
+                setState(() => _query = value.trim().toLowerCase()),
+          ),
+          if (_saving) const Center(child: CupertinoActivityIndicator()),
+          if (_problem case final problem?) ManagedFeedback(problem),
+          if (sections.isEmpty)
+            const PreviewSection(rows: [PreviewRow(label: '没有可编辑的字段')]),
+          ...sections,
+        ],
+      ),
     );
   }
+}
+
+class _ConfigOptionsPage extends StatefulWidget {
+  const _ConfigOptionsPage({
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.multiple,
+  });
+
+  final String title;
+  final List<({String label, String hint, Object? value})> options;
+  final List<Object?> selected;
+  final bool multiple;
+
+  @override
+  State<_ConfigOptionsPage> createState() => _ConfigOptionsPageState();
+}
+
+class _ConfigOptionsPageState extends State<_ConfigOptionsPage> {
+  late final _selected = List<Object?>.of(widget.selected);
+
+  @override
+  Widget build(BuildContext context) => PreviewPage(
+    title: widget.title,
+    trailing: widget.multiple
+        ? CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.of(context).pop(_selected),
+            child: const Text('完成'),
+          )
+        : null,
+    sections: [
+      PreviewSection(
+        rows: [
+          for (final option in widget.options)
+            PreviewRow(
+              label: option.label,
+              detail: option.hint.isEmpty ? null : option.hint,
+              selected: _selected.contains(option.value),
+              onTap: () {
+                if (!widget.multiple) {
+                  Navigator.of(context).pop([option.value]);
+                } else {
+                  setState(() {
+                    if (!_selected.remove(option.value))
+                      _selected.add(option.value);
+                  });
+                }
+              },
+            ),
+        ],
+      ),
+    ],
+  );
 }

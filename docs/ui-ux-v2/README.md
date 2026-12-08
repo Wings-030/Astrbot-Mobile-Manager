@@ -1,10 +1,11 @@
 # AstrBot Mobile Manager · UI/UX V2
 
-Phase 1–3 已实施，Phase 4–7 尚未开始。各阶段的验证环境和待验项见[阶段路线图](phases/README.md)。
+Phase 1–4 已实施，Phase 5–7 尚未开始。各阶段的验证环境和待验项见[阶段路线图](phases/README.md)。
 
 - [Phase 1 · 公共组件与导航基础修复](phases/PHASE_1.md)已通过代码级验证和 Android 模拟器受控验收。
 - [Phase 2 · 四标签导航与一级页面重构](phases/PHASE_2.md)已通过隔离测试和 Android 打包，记录了四个一级页面的浅深色渲染。
 - [Phase 3 · 日志控制台重构](phases/PHASE_3.md)已通过隔离测试、受控 Live 接口验证和 Android 打包，附浅深色控制台截图。真机交互、真实 AstrBot 服务端和系统文件保存待手动验收。
+- [Phase 4 · 配置系统与快捷模型切换](phases/PHASE_4.md)接入配置翻译、分组规则和首页模型切换。设备与真实服务端待手动验收。
 
 ## 文档入口
 

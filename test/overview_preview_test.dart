@@ -188,6 +188,8 @@ void main() {
       await _launch(tester, const Size(320, 800));
       final messages = find.byKey(_messages);
       final tokens = find.byKey(_tokens);
+      await tester.scrollUntilVisible(messages, 200);
+      await tester.pumpAndSettle();
       expect(
         tester.getBottomLeft(messages).dy,
         lessThan(tester.getTopLeft(tokens).dy),
@@ -209,12 +211,19 @@ void main() {
       await _tap(tester, _tab('更多'));
       await _tap(tester, _row('部分服务异常'));
       await _tap(tester, _tab('概览'));
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       expect(find.text('部分服务异常'), findsOneWidget);
       await _tap(tester, _tab('更多'));
       await _tap(tester, _row('连接中断'));
       await _tap(tester, _tab('概览'));
       expect(find.text('连接中断'), findsOneWidget);
       expect(find.text('香港服务器 · 最后更新 12:00'), findsOneWidget);
+      await tester.scrollUntilVisible(tokens, 200);
+      await tester.pumpAndSettle();
       expect(find.text('82.6K'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

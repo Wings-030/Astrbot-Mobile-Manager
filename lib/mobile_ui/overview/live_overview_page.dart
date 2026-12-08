@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/astrbot_api.dart';
+import '../../data/management/live_core_management_repository.dart';
+import '../../data/management/profile_models.dart';
 import '../../services/connection_controller.dart';
 import '../components/dashboard_shell.dart';
 import '../components/preview_page.dart';
@@ -15,6 +17,7 @@ import 'activity_metric.dart';
 import 'live_activity_trend_page.dart';
 import 'live_log_page.dart';
 import 'overview_page.dart';
+import 'overview_profile_models.dart';
 
 class LiveOverviewPage extends StatefulWidget {
   const LiveOverviewPage({
@@ -44,6 +47,8 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   bool _signingIn = false;
   Timer? _refreshTimer;
   bool _visible = false;
+  int _profileRefresh = 0;
+  LiveProfileModelsRepository? _profileModels;
 
   DashboardSession get _session => widget.session;
 
@@ -66,9 +71,11 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _visible =
+    final visible =
         TickerMode.valuesOf(context).enabled &&
         ModalRoute.isCurrentOf(context) == true;
+    if (visible && !_visible) _profileRefresh++;
+    _visible = visible;
   }
 
   @override
@@ -211,8 +218,25 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
         repository: repository,
         instanceLabel: _session.profile.displayName,
         onOpenMore: () => DashboardTab.more.select(context),
-        onOpenProfiles: _session.authenticated
-            ? () => openLiveResource(context, _session, LiveResource.profiles)
+        onRefreshProfiles: () => setState(() => _profileRefresh++),
+        profileSection: _session.authenticated
+            ? OverviewProfileModels(
+                repository: _profileModels ??= LiveProfileModelsRepository(
+                  LiveCoreManagementRepository(_session.scopedSdk()),
+                ),
+                online: _session.verifiedChannel != null,
+                refresh: _profileRefresh,
+                onOpenProfiles: _session.verifiedChannel == null
+                    ? null
+                    : () async {
+                        await openLiveResource(
+                          context,
+                          _session,
+                          LiveResource.profiles,
+                        );
+                        if (mounted) setState(() => _profileRefresh++);
+                      },
+              )
             : null,
         onOpenLogs: _session.authenticated
             ? () => openLiveLogs(context, _session)

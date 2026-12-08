@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
+import 'package:astrbot_mobile_manager/core/api/astrbot_sdk.dart';
 import 'package:astrbot_mobile_manager/data/overview/overview_repository.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/dashboard_shell.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
@@ -138,6 +139,8 @@ class _Session extends Fake implements DashboardSession {
   String? get username => authenticated ? 'panel' : null;
   @override
   OverviewData? get overview => overviewRepository.state.data;
+  @override
+  AstrBotSdk Function() scopedSdk() => _OverviewSdk.new;
 
   @override
   void addListener(VoidCallback listener) => _changes.addListener(listener);
@@ -177,6 +180,22 @@ class _Session extends Fake implements DashboardSession {
     accountGeneration++;
     updateOverview(OverviewState(online: true, now: _Repository.observedAt));
   }
+}
+
+class _OverviewSdk extends Fake implements AstrBotSdk {
+  @override
+  Future<Object?> json(
+    AstrBotOperation operation, {
+    Map<String, String> path = const {},
+    Map<String, Object?> query = const {},
+    Map<String, String> headers = const {},
+    Object? body,
+    String? contentType,
+    ApiCallOptions options = const ApiCallOptions(),
+  }) async => switch (operation) {
+    AstrBotOperation.listConfigProfiles => {'info_list': []},
+    _ => throw StateError('Unexpected operation: ${operation.name}'),
+  };
 }
 
 void main() {

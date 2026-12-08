@@ -10,6 +10,8 @@ Android and iOS project scaffolding originates from the Flutter 3.50.1 applicati
 
 The vendored OpenAPI specification comes from AstrBot v4.30.3 and is distributed under its upstream AGPL license. [Specification](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/openspec/openapi-v1.yaml) · [License](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/LICENSE)
 
+The Simplified Chinese and English configuration metadata dictionaries are copied from the same upstream revision under the AGPL. [Chinese metadata](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/i18n/locales/zh-CN/features/config-metadata.json) · [English metadata](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/i18n/locales/en-US/features/config-metadata.json)
+
 ## Launcher artwork
 
 The Android and iOS launcher assets are resized copies of AstrBotDevs' [AstrBot Desktop application icon](https://github.com/AstrBotDevs/AstrBot-desktop/blob/32b0e693ca865276f8162bab9fdf7ecb08d11fa9/src-tauri/icons/icon.png). These are the default resources for both local and CI builds. See the [upstream license](https://github.com/AstrBotDevs/AstrBot-desktop/blob/32b0e693ca865276f8162bab9fdf7ecb08d11fa9/LICENSE). AstrBot Mobile Manager identifies itself as an independent community client.

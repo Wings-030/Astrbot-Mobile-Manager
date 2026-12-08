@@ -350,7 +350,7 @@ class _PluginPages {
     await editLiveConfiguration(
       context,
       '插件配置',
-      original,
+      (values: original.values, schema: original.schema),
       (next) async {
         requireSameConfig(
           original.values,
@@ -360,6 +360,7 @@ class _PluginPages {
         changed();
       },
       files: (context, field, value) => _configFiles(context, id, field, value),
+      pluginTranslations: original.i18n,
       onResultUnknown: changed,
     );
   }

@@ -8,12 +8,14 @@ import 'package:qr/qr.dart';
 
 import '../../core/api/dashboard_protocol.dart';
 import '../../data/management/live_core_management_repository.dart';
+import '../../data/management/profile_models.dart';
 import '../components/preview_page.dart';
 import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import '../conversations/live_conversation_groups.dart' show pickLiveOrigin;
 import 'live_admin_widgets.dart';
+import 'profile_model_picker.dart';
 
 enum CoreAdmin { bots, providers, profiles, routes, commands, tools, system }
 
@@ -601,6 +603,19 @@ class _CorePages {
           name,
           (context, run, redraw) => [
             PreviewRow(label: '名称', value: name),
+            PreviewRow(
+              label: '快捷模型切换',
+              onTap: () => run(() async {
+                if (await openProfileModelPicker(
+                      context,
+                      LiveProfileModelsRepository(repo),
+                      (id: id, name: name),
+                    ) !=
+                    null) {
+                  changed();
+                }
+              }),
+            ),
             PreviewRow(
               label: '编辑配置',
               onTap: () =>

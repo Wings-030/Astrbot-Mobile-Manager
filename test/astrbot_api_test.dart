@@ -624,10 +624,13 @@ void main() {
     final editor = await repository.system();
     expect(editor.values, original);
     expect(editor.schema, {
-      'plugin_options': {
-        'type': 'object',
-        'items': {
-          'revision': {'type': 'int'},
+      'system': {
+        'metadata': {
+          'general': {
+            'items': {
+              'plugin_options.revision': {'type': 'int'},
+            },
+          },
         },
       },
     });
