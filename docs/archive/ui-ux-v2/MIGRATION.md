@@ -29,7 +29,7 @@ Live 路由默认保留认证、连接状态、权限及版本判断。Demo 对�
 | 管理 → 配置与任务 → 会话路由 | 配置 → 高级配置 → 会话路由 | `CoreAdmin.routes`。保留配置映射及当前版本支持的会话覆盖和路由规则。 |
 | 管理 → 系统配置；设置 → 系统设置 → 管理系统配置 | 配置 → 高级配置 → 系统配置 | `CoreAdmin.system`、`LiveCoreManagementRepository` 与现有动态表单。更多仍可保留系统运行信息及前往同一编辑页的入口。 |
 
-Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/management/live_management_page.dart) 和 [`live_core_management_page.dart`](../../lib/mobile_ui/management/live_core_management_page.dart)，Demo 对应 [`management_page.dart`](../../lib/mobile_ui/management/management_page.dart)、`ManagedKind` 和 `ServiceListPage`。
+Live 的基础分派在 [`live_management_page.dart`](../../../lib/mobile_ui/management/live_management_page.dart) 和 [`live_core_management_page.dart`](../../../lib/mobile_ui/management/live_core_management_page.dart)，Demo 对应 [`management_page.dart`](../../../lib/mobile_ui/management/management_page.dart)、`ManagedKind` 和 `ServiceListPage`。
 
 ## 扩展
 
@@ -44,7 +44,7 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 | 管理 → 配置与任务 → 知识库 | 扩展 → 知识与自动化 → 知识库 | `openLiveContent(skills: false)`，保留库设置、文档、导入、文本块及检索。旧插件知识库仍使用动态插件入口。 |
 | 管理 → 配置与任务 → 计划任务／文转图 | 扩展 → 知识与自动化 → 计划任务／文转图 | `openLiveExtensions(ExtensionAdmin.jobs/templates)`，保留计划任务启停及运行，文转图模板预览、编辑、启用和恢复默认。 |
 
-插件入口见 [`live_plugin_management_page.dart`](../../lib/mobile_ui/management/live_plugin_management_page.dart) 和 [`app.dart`](../../lib/app.dart)。保留现有 SSH WebView 与允许时的直连外部浏览器以及旧接口回退逻辑。扩展与内容继续使用 [`live_extension_page.dart`](../../lib/mobile_ui/management/live_extension_page.dart)、[`live_content_page.dart`](../../lib/mobile_ui/management/live_content_page.dart)。Demo 保留已有插件视图、市场及资源样例。
+插件入口见 [`live_plugin_management_page.dart`](../../../lib/mobile_ui/management/live_plugin_management_page.dart) 和 [`app.dart`](../../../lib/app.dart)。保留现有 SSH WebView 与允许时的直连外部浏览器以及旧接口回退逻辑。扩展与内容继续使用 [`live_extension_page.dart`](../../../lib/mobile_ui/management/live_extension_page.dart)、[`live_content_page.dart`](../../../lib/mobile_ui/management/live_content_page.dart)。Demo 保留已有插件视图、市场及资源样例。
 
 ## 更多
 
@@ -63,7 +63,7 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 | 设置 → 离线样例／重置离线样例 | 更多 → 离线样例 | `PreviewSettingsPage`，保留正常、空、部分服务异常、断线及重置流程。 |
 | 管理、会话、设置或未登录概览 → 打开 WebUI | 更多 → 打开官方 WebUI；认证和插件等场景保留必要跳转 | 复用 `onOpenWebUi` 及 `app.dart` 的打开逻辑。遵循 `canOpenWebUi`、认证和连接条件。 |
 
-复用 [`live_conversations_page.dart`](../../lib/mobile_ui/conversations/live_conversations_page.dart)、[`live_chat_records.dart`](../../lib/mobile_ui/conversations/live_chat_records.dart)、[`live_settings_page.dart`](../../lib/mobile_ui/settings/live_settings_page.dart) 与 [`live_maintenance_page.dart`](../../lib/mobile_ui/settings/live_maintenance_page.dart) 的现有页面。
+复用 [`live_conversations_page.dart`](../../../lib/mobile_ui/conversations/live_conversations_page.dart)、[`live_chat_records.dart`](../../../lib/mobile_ui/conversations/live_chat_records.dart)、[`live_settings_page.dart`](../../../lib/mobile_ui/settings/live_settings_page.dart) 与 [`live_maintenance_page.dart`](../../../lib/mobile_ui/settings/live_maintenance_page.dart) 的现有页面。
 
 会话分组、实时通信和官方 WebUI 走 Live。Demo 提供本地会话、项目、工作区、历史、插件视图和服务器及账号样例。
 
@@ -75,4 +75,4 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 | 未连接、登录、初始化、升级密码、恢复或验证 | 继续使用相应的连接、认证及恢复流程 | `LiveOverviewPage`、`DashboardSignInPrompt`、会话及连接控制器。保留 SSH 指纹确认、TLS 证书验证、凭据安全存储及登录／退出后的导航。 |
 | 聊天消息卡片、工作台与链接触发的插件入口 | 相同上下文进入插件页面；通用入口在扩展工作台 | 核对现有客户端回调、桥接和旧 WebUI 回退；按当前上游契约验证动态页面与实际权限。 |
 
-旧 Figma 二级画板用来复核页面和状态，历史覆盖文档用来查找更细的操作、路由别名和动态入口。实施时以实际可用业务与版本为准。 [旧 Figma 迁移索引](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=15-10497) · [旧 UI 覆盖表](../archive/MOBILE_UI_COVERAGE.md) · [API 契约与覆盖](../architecture/api/) · [架构回归记录](../archive/architecture-refactor/PHASE_7.md)
+旧 Figma 二级画板用来复核页面和状态，历史覆盖文档用来查找更细的操作、路由别名和动态入口。实施时以实际可用业务与版本为准。 [旧 Figma 迁移索引](https://www.figma.com/design/qZK6FZtDojk51mSODDiOwj/Astrbot-Mobie?node-id=15-10497) · [旧 UI 覆盖表](../MOBILE_UI_COVERAGE.md) · [API 契约与覆盖](../../architecture/api/) · [架构回归记录](../architecture-refactor/PHASE_7.md)

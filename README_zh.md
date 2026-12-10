@@ -87,7 +87,7 @@ python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-u
 - SDK 固定适配 AstrBot v4.30.3。可用的管理动作取决于服务器版本、账号权限和已安装的插件。 [AstrBot 对应源码](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f)
 - 原生界面使用简体中文。WebUI 的语言与外观由 AstrBot 控制。
 - 可保存多个服务器配置，同时使用一个活动连接。
-- 代码级检查、Android 受控验证及待测的设备和服务端场景见 UI/UX V2 记录。 [开发与验收记录](docs/ui-ux-v2/README.md)
+- 代码级检查、Android 受控验证及待测的设备和服务端场景见 UI/UX V2 记录。 [开发与验收记录](docs/archive/ui-ux-v2/README.md)
 
 ## 开源许可与上游
 

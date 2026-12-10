@@ -10,7 +10,7 @@ Phase 2–4 已提交。Phase 5 接入插件 WebUI 工作台和概览自定义�
 - [x] 概览展示最多四个常用插件，按置顶及收藏顺序排列。「编辑」提供模块显隐、排序和恢复默认布局。运行状态固定显示，常用插件随收藏同步。
 - [x] 保留安装、更新、失败修复、插件配置、配置文件和模板、市场、插件源及 AI 扩展的管理入口。
 
-工作台入口见 [`plugin_workbench_page.dart`](../../../lib/mobile_ui/management/plugin_workbench_page.dart)，页面发现及状态见 [`live_plugin_management_repository.dart`](../../../lib/data/management/live_plugin_management_repository.dart) 和 [`plugin_workbench.dart`](../../../lib/data/management/plugin_workbench.dart)。概览编辑见 [`overview_module_settings.dart`](../../../lib/mobile_ui/overview/overview_module_settings.dart)。连接偏好和 WebUI 宿主见 [`connection_store.dart`](../../../lib/core/storage/connection_store.dart)、[`app.dart`](../../../lib/app.dart) 和 [`webui_screen.dart`](../../../lib/screens/webui/webui_screen.dart)。
+工作台入口见 [`plugin_workbench_page.dart`](../../../../lib/mobile_ui/management/plugin_workbench_page.dart)，页面发现及状态见 [`live_plugin_management_repository.dart`](../../../../lib/data/management/live_plugin_management_repository.dart) 和 [`plugin_workbench.dart`](../../../../lib/data/management/plugin_workbench.dart)。概览编辑见 [`overview_module_settings.dart`](../../../../lib/mobile_ui/overview/overview_module_settings.dart)。连接偏好和 WebUI 宿主见 [`connection_store.dart`](../../../../lib/core/storage/connection_store.dart)、[`app.dart`](../../../../lib/app.dart) 和 [`webui_screen.dart`](../../../../lib/screens/webui/webui_screen.dart)。
 
 连接中断时，工作台保留收藏供整理，已读取的页面带有离线提示。部分插件读取失败时，其余结果仍可用。确认页面消失后，工作台保留不可用收藏，概览隐藏对应快捷入口。使用相同插件 ID 和页面名重装后，刷新即可恢复入口。退出账号后隐藏其收藏，重新登录同一账号时恢复。删除服务器会清理该服务器保存的首页设置。
 

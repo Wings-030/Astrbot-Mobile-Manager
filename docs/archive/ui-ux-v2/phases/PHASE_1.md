@@ -9,7 +9,7 @@
 - [x] 普通与分页列表使用 Cupertino 下拉刷新，短列表与空列表也可下拉。分页刷新读取当前页，筛选变化时回到第一页，末页失效时回退到最近的有效页。分页控件留在独立区域。
 - [x] 保留现有四标签及业务页面结构。
 
-源码入口为 [`live_admin_widgets.dart`](../../../lib/mobile_ui/management/live_admin_widgets.dart)、[`live_admin_pagination.dart`](../../../lib/mobile_ui/management/live_admin_pagination.dart)、[`live_core_management_page.dart`](../../../lib/mobile_ui/management/live_core_management_page.dart) 和 [`live_maintenance_page.dart`](../../../lib/mobile_ui/settings/live_maintenance_page.dart)。
+源码入口为 [`live_admin_widgets.dart`](../../../../lib/mobile_ui/management/live_admin_widgets.dart)、[`live_admin_pagination.dart`](../../../../lib/mobile_ui/management/live_admin_pagination.dart)、[`live_core_management_page.dart`](../../../../lib/mobile_ui/management/live_core_management_page.dart) 和 [`live_maintenance_page.dart`](../../../../lib/mobile_ui/settings/live_maintenance_page.dart)。
 
 ## 验收与交付
 
@@ -27,7 +27,7 @@
 | Android 模拟器，受控 Live 接口 | 2026-12-07 通过。Android 15（API 35、x86_64），浅色主题，安装从 `9bfce4c` 构建的正式客户端 Debug APK（`0.3.0-beta+3`）。通过本机 HTTPS 模拟面板走正式连接、登录和管理路径。 |
 | iOS 真机与真实 Live | 待验。#7、#9 的原始现场来自 iOS 真机。Android 验证使用受控服务端和合成数据。 |
 
-Widget 测试使用内存数据和 SDK 回包。验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)，回归用例见 [live_admin_lists_test.dart](../../../test/live_admin_lists_test.dart)。
+Widget 测试使用内存数据和 SDK 回包。验收场景见[阶段清单](../ACCEPTANCE.md#阶段清单)，回归用例见 [live_admin_lists_test.dart](../../../../test/live_admin_lists_test.dart)。
 
 ### Android 模拟器操作记录
 

@@ -87,7 +87,7 @@ To build both packages in GitHub Actions, run **Mobile build and release** on yo
 - The SDK targets AstrBot v4.30.3. Available management actions depend on server version, permissions, and installed plugins. [Pinned AstrBot source](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f)
 - The native interface is in Simplified Chinese. AstrBot controls the language and appearance of its WebUI.
 - Multiple server profiles can be saved, with one active connection at a time.
-- The UI/UX V2 records cover code-level checks, controlled Android scenarios, and remaining device and server checks. [Development and verification records](docs/ui-ux-v2/README.md)
+- The UI/UX V2 records cover code-level checks, controlled Android scenarios, and remaining device and server checks. [Development and verification records](docs/archive/ui-ux-v2/README.md)
 
 ## License and upstream
 

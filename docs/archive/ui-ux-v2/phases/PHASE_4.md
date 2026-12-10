@@ -9,7 +9,7 @@
 - [x] 概览显示所选档案、对话模型及有序回退模型。Live 和 Demo 共用支持搜索、取消与显式保存的快捷选择页。Live 档案详情也提供快捷入口。
 - [x] 复用 `profiles()`、`profile(id)`、`providers()`、`writeConfig()`，按所选档案 ID 写入。保存前重新载入完整档案并检查目标字段的并发改动。
 
-源码入口为 [`live_admin_widgets.dart`](../../../lib/mobile_ui/management/live_admin_widgets.dart)、[`live_core_management_page.dart`](../../../lib/mobile_ui/management/live_core_management_page.dart)、[`live_core_management_repository.dart`](../../../lib/data/management/live_core_management_repository.dart)、[`live_overview_page.dart`](../../../lib/mobile_ui/overview/live_overview_page.dart) 及插件配置调用侧。
+源码入口为 [`live_admin_widgets.dart`](../../../../lib/mobile_ui/management/live_admin_widgets.dart)、[`live_core_management_page.dart`](../../../../lib/mobile_ui/management/live_core_management_page.dart)、[`live_core_management_repository.dart`](../../../../lib/data/management/live_core_management_repository.dart)、[`live_overview_page.dart`](../../../../lib/mobile_ui/overview/live_overview_page.dart) 及插件配置调用侧。
 
 上游参考按 #11 所引 `4942cf3` 版本固定。 [文本解析器](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/composables/useConfigTextResolver.js) · [中文元数据](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/i18n/locales/zh-CN/features/config-metadata.json) · [英文元数据](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/i18n/locales/en-US/features/config-metadata.json) · [核心编辑器包装组件](https://github.com/AstrBotDevs/AstrBot/blob/4942cf36c7f00f369486e58caff35780250d9b9f/dashboard/src/components/config/AstrBotCoreConfigWrapper.vue)
 

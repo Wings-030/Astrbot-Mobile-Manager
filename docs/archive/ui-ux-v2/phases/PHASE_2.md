@@ -11,7 +11,7 @@
 - [x] 配置档案进入现有编辑器，扩展工作台进入现有插件页列表。[Phase 3](PHASE_3.md) 已接入连续日志控制台，模型快捷编辑与插件收藏分别见 Phase 4 和 Phase 5。
 - [x] 沿用认证、连接、安全、主题、减少透明度和安全区支持。官方 WebUI 按现有连接条件提供，插件页面继续走原有回调与兼容分支。
 
-源码入口为 [`dashboard_shell.dart`](../../../lib/mobile_ui/components/dashboard_shell.dart)、[`preview_tabs.dart`](../../../lib/mobile_ui/components/preview_tabs.dart)、[`live_dashboard.dart`](../../../lib/mobile_ui/connected/live_dashboard.dart)、[`preview_app.dart`](../../../lib/mobile_ui/preview_app.dart) 与 [`dashboard_feedback.dart`](../../../lib/mobile_ui/connected/dashboard_feedback.dart)。设计参照[总体设计](../DESIGN.md#figma-对照)。
+源码入口为 [`dashboard_shell.dart`](../../../../lib/mobile_ui/components/dashboard_shell.dart)、[`preview_tabs.dart`](../../../../lib/mobile_ui/components/preview_tabs.dart)、[`live_dashboard.dart`](../../../../lib/mobile_ui/connected/live_dashboard.dart)、[`preview_app.dart`](../../../../lib/mobile_ui/preview_app.dart) 与 [`dashboard_feedback.dart`](../../../../lib/mobile_ui/connected/dashboard_feedback.dart)。设计参照[总体设计](../DESIGN.md#figma-对照)。
 
 ## 验收与交付
 

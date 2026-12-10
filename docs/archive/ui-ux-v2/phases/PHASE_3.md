@@ -10,7 +10,7 @@
 - [x] 保留历史与 SSE、`Last-Event-ID`、去重、重连、100 ms 合并通知和生命周期控制。连接状态及错误可查看，在线时可以重新读取。Live 提供按时间范围导出的服务端脱敏 ZIP，搜索和级别仅作用于控制台。Demo 继续导出样例文本。
 - [x] Demo 加入 64 条连续运行样例、完整堆栈及回退模型日志。有关联的样例可从详情打开 Trace。Live Trace 保留概览入口，当前日志数据仅提供时间、级别及正文。横屏采用紧凑布局，独立全屏阅读留作增强。
 
-源码入口为 [`log_page.dart`](../../../lib/mobile_ui/overview/log_page.dart)、[`log_console.dart`](../../../lib/mobile_ui/overview/log_console.dart)、[`live_log_page.dart`](../../../lib/mobile_ui/overview/live_log_page.dart) 和 [`live_log_repository.dart`](../../../lib/data/overview/live_log_repository.dart)。
+源码入口为 [`log_page.dart`](../../../../lib/mobile_ui/overview/log_page.dart)、[`log_console.dart`](../../../../lib/mobile_ui/overview/log_console.dart)、[`live_log_page.dart`](../../../../lib/mobile_ui/overview/live_log_page.dart) 和 [`live_log_repository.dart`](../../../../lib/data/overview/live_log_repository.dart)。
 
 ## 缓冲容量
 

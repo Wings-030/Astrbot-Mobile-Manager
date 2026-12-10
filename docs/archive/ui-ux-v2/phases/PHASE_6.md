@@ -10,7 +10,7 @@
 - [x] Demo 和 Live 的最近、项目及历史会话复用列表组件。普通模式点按进入，左滑或长按菜单触发单条删除确认。编辑模式通过导航栏全选、取消全选和完成，左侧圆圈标识选择，底栏显示数量、删除及适用的导出操作。Live 历史会话的全选作用于当前页，同一筛选范围内保留跨页选择。
 - [x] Live 支持空列表和短列表下拉刷新，读取失败保留已读数据和重试入口。删除取消保留选中项，确认后的结果以重新读取的数据为准，部分失败显示数量。连接变化使之前的选择和待确认删除失效。最近及历史会话从详情返回时按列表相关变更重读。
 
-首次连接、新增及编辑入口见 [app.dart](../../../lib/app.dart) 和 [settings_screen.dart](../../../lib/screens/settings/settings_screen.dart)，表单见 [connection_screen.dart](../../../lib/screens/connection/connection_screen.dart)。列表组件及使用方见 [conversation_list_page.dart](../../../lib/mobile_ui/conversations/conversation_list_page.dart)、[conversations_page.dart](../../../lib/mobile_ui/conversations/conversations_page.dart)、[live_conversations_page.dart](../../../lib/mobile_ui/conversations/live_conversations_page.dart) 和 [live_chat_records.dart](../../../lib/mobile_ui/conversations/live_chat_records.dart)。
+首次连接、新增及编辑入口见 [app.dart](../../../../lib/app.dart) 和 [settings_screen.dart](../../../../lib/screens/settings/settings_screen.dart)，表单见 [connection_screen.dart](../../../../lib/screens/connection/connection_screen.dart)。列表组件及使用方见 [conversation_list_page.dart](../../../../lib/mobile_ui/conversations/conversation_list_page.dart)、[conversations_page.dart](../../../../lib/mobile_ui/conversations/conversations_page.dart)、[live_conversations_page.dart](../../../../lib/mobile_ui/conversations/live_conversations_page.dart) 和 [live_chat_records.dart](../../../../lib/mobile_ui/conversations/live_chat_records.dart)。
 
 ## 验收与交付
 
