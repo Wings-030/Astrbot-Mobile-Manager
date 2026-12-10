@@ -15,7 +15,9 @@ class LiveDashboard extends StatefulWidget {
     super.key,
     required this.session,
     required this.theme,
+    required this.reduceTransparency,
     required this.onThemeSelected,
+    required this.onReduceTransparencyChanged,
     required this.onOpenServer,
     required this.onOpenWebUi,
     required this.onOpenPluginView,
@@ -24,7 +26,9 @@ class LiveDashboard extends StatefulWidget {
 
   final DashboardSession session;
   final PreviewTheme theme;
+  final bool reduceTransparency;
   final ValueChanged<PreviewTheme> onThemeSelected;
+  final ValueChanged<bool> onReduceTransparencyChanged;
   final VoidCallback onOpenServer;
   final VoidCallback onOpenWebUi;
   final void Function(String plugin, String view) onOpenPluginView;
@@ -37,7 +41,6 @@ class LiveDashboard extends StatefulWidget {
 class _LiveDashboardState extends State<LiveDashboard> {
   DashboardSession get _session => widget.session;
   GlassMode _glassMode = GlassMode.automatic;
-  bool _reduceTransparency = false;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -55,7 +58,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
         },
         theme: widget.theme,
         glassMode: _glassMode,
-        reduceTransparency: _reduceTransparency,
+        reduceTransparency: widget.reduceTransparency,
         overview: (_) => LiveOverviewPage(
           session: _session,
           onOpenWebUi: widget.onOpenWebUi,
@@ -72,8 +75,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
           session: _session,
           onThemeSelected: widget.onThemeSelected,
           onGlassSelected: (mode) => setState(() => _glassMode = mode),
-          onReduceTransparencyChanged: (value) =>
-              setState(() => _reduceTransparency = value),
+          onReduceTransparencyChanged: widget.onReduceTransparencyChanged,
           onOpenServer: widget.onOpenServer,
           onOpenWebUi: widget.onOpenWebUi,
         ),

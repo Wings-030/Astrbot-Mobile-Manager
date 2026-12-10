@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'core/api/dashboard_network.dart';
@@ -34,43 +35,65 @@ class AstrBotMobileApp extends StatefulWidget {
 }
 
 class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
-  ThemeMode _theme = ThemeMode.system;
+  static const _themeKey = 'ui.theme';
+  static const _reduceTransparencyKey = 'ui.reduceTransparency';
 
-  void _setTheme(ThemeMode theme) {
+  PreviewTheme? _theme;
+  bool? _reduceTransparency;
+  Future<void> _appearanceWrites = Future<void>.value();
+
+  void _setTheme(PreviewTheme theme) {
     setState(() => _theme = theme);
-    unawaited(
-      widget.store.preferences
-          .setString('ui.theme', theme.name)
-          .then<void>((_) {}, onError: (Object _, StackTrace _) {}),
+    _saveAppearance(
+      (preferences) => preferences.setString(_themeKey, theme.name),
     );
+  }
+
+  void _setReduceTransparency(bool value) {
+    setState(() => _reduceTransparency = value);
+    _saveAppearance(
+      (preferences) => preferences.setBool(_reduceTransparencyKey, value),
+    );
+  }
+
+  void _saveAppearance(Future<void> Function(SharedPreferencesAsync) save) {
+    final preferences = widget.store.preferences;
+    _appearanceWrites = _appearanceWrites
+        .then((_) => save(preferences))
+        .then<void>((_) {}, onError: (Object _, StackTrace _) {});
   }
 
   @override
   void initState() {
     super.initState();
-    unawaited(_restoreTheme());
+    unawaited(_restoreAppearance());
   }
 
-  Future<void> _restoreTheme() async {
+  Future<void> _restoreAppearance() async {
     try {
-      final saved = await widget.store.preferences.getString('ui.theme');
-      if (saved != null && mounted) {
-        setState(() => _theme = ThemeMode.values.byName(saved));
-      }
+      final saved = await widget.store.preferences.getAll(
+        allowList: {_themeKey, _reduceTransparencyKey},
+      );
+      if (!mounted) return;
+      setState(() {
+        _theme ??= PreviewTheme.values.asNameMap()[saved[_themeKey]];
+        _reduceTransparency ??= saved[_reduceTransparencyKey] == true;
+      });
     } catch (_) {
-      // Use the system theme if the preference is unavailable.
+      // Keep the current appearance if local preferences cannot be read.
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = PreviewTheme.values.byName(_theme.name);
+    final theme = _theme ?? PreviewTheme.system;
+    final reduceTransparency = _reduceTransparency ?? false;
     return MaterialApp(
       title: 'Astrbot',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.light),
       darkTheme: ThemeData(brightness: Brightness.dark),
-      themeMode: _theme,
+      themeMode: ThemeMode.values.byName(theme.name),
       localizationsDelegates: const [
         cupertino.GlobalCupertinoLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
@@ -86,7 +109,7 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
               bottomInset: MediaQuery.paddingOf(context).bottom,
               theme: theme,
               glassMode: GlassMode.automatic,
-              reduceTransparency: false,
+              reduceTransparency: reduceTransparency,
               systemReduceTransparency: false,
               highContrast: MediaQuery.highContrastOf(context),
               child: child!,
@@ -96,8 +119,10 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
       ),
       home: _ManagerHome(
         store: widget.store,
-        theme: _theme,
+        theme: theme,
+        reduceTransparency: reduceTransparency,
         onTheme: _setTheme,
+        onReduceTransparency: _setReduceTransparency,
       ),
     );
   }
@@ -107,12 +132,16 @@ class _ManagerHome extends StatefulWidget {
   const _ManagerHome({
     required this.store,
     required this.theme,
+    required this.reduceTransparency,
     required this.onTheme,
+    required this.onReduceTransparency,
   });
 
   final ConnectionStore store;
-  final ThemeMode theme;
-  final ValueChanged<ThemeMode> onTheme;
+  final PreviewTheme theme;
+  final bool reduceTransparency;
+  final ValueChanged<PreviewTheme> onTheme;
+  final ValueChanged<bool> onReduceTransparency;
 
   @override
   State<_ManagerHome> createState() => _ManagerHomeState();
@@ -410,7 +439,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
   Widget _serverList() => ServerListScreen(
     servers: _servers,
     connection: _connection,
-    onTheme: (theme) => widget.onTheme(ThemeMode.values.byName(theme.name)),
+    onTheme: widget.onTheme,
     onAdd: () async {
       final firstActive = _profile == null;
       if (await _edit() && firstActive && mounted) {
@@ -590,9 +619,10 @@ class _ManagerHomeState extends State<_ManagerHome> {
                 child: LiveDashboard(
                   key: ValueKey(dashboard.profile.instanceId),
                   session: dashboard,
-                  theme: PreviewTheme.values.byName(widget.theme.name),
-                  onThemeSelected: (theme) =>
-                      widget.onTheme(ThemeMode.values.byName(theme.name)),
+                  theme: widget.theme,
+                  reduceTransparency: widget.reduceTransparency,
+                  onThemeSelected: widget.onTheme,
+                  onReduceTransparencyChanged: widget.onReduceTransparency,
                   onOpenServer: _openServers,
                   onOpenWebUi: () => unawaited(_openWebUi()),
                   onOpenPluginView: (plugin, view) => unawaited(

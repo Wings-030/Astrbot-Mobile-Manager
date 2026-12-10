@@ -43,7 +43,9 @@ Future<void> _mount(
     LiveDashboard(
       session: session,
       theme: PreviewTheme.dark,
+      reduceTransparency: false,
       onThemeSelected: (_) {},
+      onReduceTransparencyChanged: (_) {},
       onOpenServer: () {},
       onOpenWebUi: onOpenWebUi ?? () {},
       onOpenPluginView: (_, _) {},

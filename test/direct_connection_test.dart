@@ -3,21 +3,143 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:astrbot_mobile_manager/app.dart';
 import 'package:astrbot_mobile_manager/core/api/astrbot_sdk.dart';
 import 'package:astrbot_mobile_manager/core/api/dashboard_network.dart';
 import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
 import 'package:astrbot_mobile_manager/data/local/dashboard_database.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/components/preview_style.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/connected/live_dashboard.dart';
 import 'package:astrbot_mobile_manager/models/connection_problem.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
 import 'package:astrbot_mobile_manager/services/dashboard_session.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_store.dart';
 
 void main() {
+  testWidgets(
+    'Live appearance survives a server switch and restart independently of iOS',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      const events = MethodChannel('app.astrbotmobile/preview_transparency');
+      messenger.setMockMethodCallHandler(events, (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(events, null));
+      await tester.binding.setSurfaceSize(const Size(460, 1500));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final store = testStore();
+      const reduceTransparencyKey = 'ui.reduceTransparency';
+      await store.preferences.setString('ui.theme', 'dark');
+      final (primary, secondary) = (await tester.runAsync(() async {
+        final first = await _dashboard('primary', 0);
+        final second = await _dashboard('secondary', 0);
+        return (
+          _directProfile('primary', first.port),
+          _directProfile('secondary', second.port),
+        );
+      }))!;
+      await store.save(primary, null);
+      await store.save(secondary, null, activate: false);
+
+      final toggle = find.byKey(const ValueKey('reduce-transparency'));
+      CupertinoSwitch transparencySwitch() => tester.widget(toggle);
+      PreviewChrome chrome() => PreviewChrome.of(tester.element(toggle));
+
+      Future<void> systemTransparency(bool value) async {
+        await messenger.handlePlatformMessage(
+          events.name,
+          const StandardMethodCodec().encodeSuccessEnvelope(value),
+          (_) {},
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> waitForServer(ConnectionProfile profile) async {
+        final dashboard = find.byWidgetPredicate(
+          (widget) =>
+              widget is LiveDashboard &&
+              widget.session.profile.instanceId == profile.instanceId &&
+              widget.session.online,
+        );
+        final timer = Stopwatch()..start();
+        while (dashboard.evaluate().isEmpty &&
+            timer.elapsed < const Duration(seconds: 5)) {
+          await Future<void>.delayed(const Duration(milliseconds: 15));
+          await tester.pump();
+        }
+        expect(dashboard, findsOneWidget);
+      }
+
+      Future<void> startApp(ConnectionProfile profile) async {
+        await tester.pumpWidget(AstrBotMobileApp(store: store));
+        await waitForServer(profile);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('tab-更多')));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.runAsync(
+        () => HttpOverrides.runWithHttpOverrides(
+          () async {
+            await startApp(primary);
+            expect(chrome().theme, PreviewTheme.dark);
+            await systemTransparency(true);
+            expect(transparencySwitch().value, isTrue);
+            expect(transparencySwitch().onChanged, isNull);
+            expect(
+              await store.preferences.getBool(reduceTransparencyKey),
+              isNull,
+            );
+            await systemTransparency(false);
+            expect(transparencySwitch().value, isFalse);
+            await tester.tap(toggle);
+            await tester.pumpAndSettle();
+            expect(chrome().reduceTransparency, isTrue);
+            expect(
+              await store.preferences.getBool(reduceTransparencyKey),
+              isTrue,
+            );
+
+            await tester.tap(find.text('服务器'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(secondary.displayName));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('切换并连接'));
+            await waitForServer(secondary);
+            await tester.pumpAndSettle();
+            await tester.tap(find.byKey(const ValueKey('tab-更多')));
+            await tester.pumpAndSettle();
+            await systemTransparency(false);
+            expect(transparencySwitch().value, isTrue);
+            expect(chrome().reduceTransparency, isTrue);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await startApp(secondary);
+            await systemTransparency(false);
+            expect(chrome().theme, PreviewTheme.dark);
+            expect(transparencySwitch().value, isTrue);
+            await tester.tap(toggle);
+            await tester.pumpAndSettle();
+            expect(transparencySwitch().value, isFalse);
+            expect(
+              await store.preferences.getBool(reduceTransparencyKey),
+              isFalse,
+            );
+            await tester.pumpWidget(const SizedBox.shrink());
+          },
+          _LoopbackTransport({primary.address!.port, secondary.address!.port}),
+        ),
+      );
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
   test(
     'Direct connection requires an AstrBot API response without credentials',
     () async {
@@ -273,6 +395,7 @@ void main() {
 ConnectionProfile _directProfile(String id, int port) =>
     ConnectionProfile.direct(
       id: id,
+      name: id,
       method: ConnectionMethod.localHttp,
       address: Uri.parse('http://192.168.42.1:$port'),
     );
