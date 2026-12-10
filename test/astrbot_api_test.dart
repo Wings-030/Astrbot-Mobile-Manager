@@ -9,6 +9,7 @@ import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
 import 'package:astrbot_mobile_manager/data/local/dashboard_database.dart';
 import 'package:astrbot_mobile_manager/data/management/live_core_management_repository.dart';
+import 'package:astrbot_mobile_manager/data/overview/diagnostic_archive.dart';
 import 'package:astrbot_mobile_manager/data/overview/live_log_repository.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
@@ -251,6 +252,10 @@ void main() {
               await response.close();
             }
           case '/api/v1/logs/export':
+            expect(
+              request.headers.value(HttpHeaders.acceptEncodingHeader),
+              'identity',
+            );
             expect(request.uri.queryParameters, {
               'redact': 'true',
               'start_time': '1780000010',
@@ -259,6 +264,7 @@ void main() {
               'application',
               'zip',
             );
+            request.response.contentLength = zip.length;
             request.response.add(zip);
             await request.response.close();
           default:
@@ -283,23 +289,61 @@ void main() {
         'gap',
         'after',
       ]);
-      expect(
-        await logs
-            .exportArchive(
-              1780000010,
-              ApiCallOptions(
-                onDownloadHeaders: (mime, _, _) =>
-                    expect(mime, 'application/zip'),
-              ),
-            )
-            .expand((chunk) => chunk)
-            .toList(),
-        zip,
+      final cache = await Directory.systemTemp.createTemp('diagnostics-test-');
+      addTearDown(() => cache.delete(recursive: true));
+      final progress = <DiagnosticArchiveProgress>[];
+      await withDiagnosticArchive(
+        cache: cache,
+        download: (options) => logs.exportArchive(1780000010, options),
+        cancellation: CancelToken(),
+        onProgress: progress.add,
+        save: (file) async => expect(await file.readAsBytes(), zip),
       );
+      expect(progress.last, (received: zip.length, total: zip.length));
+      expect(await cache.list().toList(), isEmpty);
       logs.setVisible(false);
       expect(logs.state.entries, hasLength(3));
       logs.bind(connection.channel, authorized: true, accountGeneration: 2);
       expect(logs.state.entries, isEmpty);
+    },
+  );
+
+  test(
+    'Diagnostic deadline cancels the request before archive headers arrive',
+    () async {
+      final requested = Completer<void>();
+      final release = Completer<void>();
+      addTearDown(() => release.complete());
+      dashboard.listen((request) async {
+        if (request.uri.path != '/api/v1/logs/export') {
+          await _loginFixture(request);
+          return;
+        }
+        requested.complete();
+        await release.future;
+      });
+
+      await auth.signIn('panel', 'test-only');
+      final logs = LiveLogRepository(() => auth.sdk);
+      addTearDown(logs.dispose);
+      final cache = await Directory.systemTemp.createTemp('diagnostics-test-');
+      addTearDown(() => cache.delete(recursive: true));
+
+      final finished = expectLater(
+        withDiagnosticArchive(
+          cache: cache,
+          download: (options) => logs.exportArchive(null, options),
+          cancellation: CancelToken(),
+          timeout: const Duration(milliseconds: 700),
+          onProgress: (_) =>
+              fail('The server did not send any archive headers'),
+          save: (_) async => fail('A timed-out archive cannot be saved'),
+        ),
+        throwsA(DiagnosticArchiveFailure.timedOut),
+      );
+      await requested.future.timeout(const Duration(seconds: 5));
+      await finished.timeout(const Duration(seconds: 5));
+      expect(await cache.list().toList(), isEmpty);
     },
   );
 

@@ -358,7 +358,11 @@ class AstrBotSdk {
     operation,
     path,
     query,
-    headers,
+    {
+      ...headers,
+      if (operation == AstrBotOperation.exportLogs)
+        'accept-encoding': 'identity',
+    },
     body,
     contentType,
     options,
@@ -366,9 +370,14 @@ class AstrBotSdk {
     receiveTimeout: DashboardNetwork.transferTimeout,
     decode: (response) async* {
       final disposition = response.headers.value('content-disposition');
-      final length = int.tryParse(
-        response.headers.value('content-length') ?? '',
-      );
+      final encoding = response.headers
+          .value('content-encoding')
+          ?.toLowerCase();
+      // The stream can be decoded by the HTTP client while the header still
+      // describes the encoded response.
+      final length = encoding == null || encoding == 'identity'
+          ? int.tryParse(response.headers.value('content-length') ?? '')
+          : null;
       if (response.isJson &&
           disposition == null &&
           (length == null || length <= DashboardNetwork.maxResponseSize)) {

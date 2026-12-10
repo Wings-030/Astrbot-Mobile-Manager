@@ -13,6 +13,7 @@ import 'core/ssh/ssh_connector.dart';
 import 'core/storage/connection_store.dart';
 import 'data/conversations/chat_drafts.dart';
 import 'data/local/dashboard_database.dart';
+import 'data/overview/diagnostic_archive.dart';
 import 'mobile_ui/components/preview_page.dart';
 import 'mobile_ui/components/preview_style.dart';
 import 'mobile_ui/connected/live_dashboard.dart';
@@ -67,6 +68,7 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
   void initState() {
     super.initState();
     unawaited(_restoreAppearance());
+    unawaited(pruneDiagnosticArchives());
   }
 
   Future<void> _restoreAppearance() async {

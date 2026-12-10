@@ -17,7 +17,7 @@ class LogPage extends StatefulWidget {
     this.onAdvance,
     this.onOpenTrace,
     this.onExportArchive,
-    this.exporting = false,
+    this.archiveStatus,
   });
 
   final LogRepository repository;
@@ -26,7 +26,7 @@ class LogPage extends StatefulWidget {
   final VoidCallback? onAdvance;
   final void Function(BuildContext, int)? onOpenTrace;
   final Future<void> Function(int? startTime)? onExportArchive;
-  final bool exporting;
+  final Widget? archiveStatus;
 
   @override
   State<LogPage> createState() => _LogPageState();
@@ -65,15 +65,10 @@ class _LogPageState extends State<LogPage> {
       _live.connection != LogConnection.offline &&
       _live.connection != LogConnection.connecting;
   bool get _canExport =>
-      !widget.exporting &&
+      widget.archiveStatus == null &&
       (_sample ||
           widget.onExportArchive != null &&
               _live.connection != LogConnection.offline);
-  String get _exportLabel => _sample
-      ? '导出样例日志'
-      : widget.exporting
-      ? '正在导出诊断包'
-      : '导出诊断包';
 
   @override
   void initState() {
@@ -319,6 +314,7 @@ class _LogPageState extends State<LogPage> {
                     )
                   else
                     const SizedBox(height: 6),
+                  ?widget.archiveStatus,
                   Expanded(
                     child: LogConsole(
                       key: _console,
@@ -428,7 +424,7 @@ class _LogPageState extends State<LogPage> {
       if (_selected.isNotEmpty) () => _copy(entries): _copyLabel,
       if (_paused != null) _jumpToBottom: '回到底部',
       if (_canExport)
-        () => _export(entries): _sample ? _exportLabel : '导出脱敏 ZIP · 按时间',
+        () => _export(entries): _sample ? '导出样例日志' : '导出脱敏 ZIP · 按时间',
       if (_canReload) widget.onReload!: '重新读取日志',
       ?widget.onAdvance: '推进 1 分钟',
       () => _showStatus(status): '连接状态',
