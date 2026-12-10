@@ -284,7 +284,7 @@ class _AboutScreen extends StatelessWidget {
         rows: [
           PreviewRow(
             label: 'Astrbot',
-            detail: 'v0.3.0-beta · 非官方社区客户端\nAGPL-3.0-or-later',
+            detail: 'v0.4.0-beta · 非官方社区客户端\nAGPL-3.0-or-later',
           ),
         ],
       ),

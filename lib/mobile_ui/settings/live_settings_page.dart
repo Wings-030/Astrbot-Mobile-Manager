@@ -138,7 +138,7 @@ class LiveSettingsPage extends StatelessWidget {
                   : null,
             ),
         ],
-        about: const PreviewRow(label: 'Astrbot', value: '0.3.0-beta'),
+        about: const PreviewRow(label: 'Astrbot', value: '0.4.0-beta'),
       );
     },
   );

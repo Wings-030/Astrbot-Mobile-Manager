@@ -1,126 +1,96 @@
 # AstrBot Mobile Manager
 
-[简体中文](README_zh.md) · [v0.3.0-beta](https://github.com/Wings-030/Astrbot-Mobile-Manager/releases/tag/v0.3.0-beta) · AGPL-3.0-or-later
+[Simplified Chinese](README_zh.md) · [0.4.0 Beta release notes](docs/RELEASE_NOTES_0.4.0-beta.md#english) · [Downloads](https://github.com/Wings-030/Astrbot-Mobile-Manager/releases)
 
-AstrBot Mobile Manager is an independent, unofficial iOS and Android client. It manages existing AstrBot deployments through a native Cupertino interface using the official AstrBot API over SSH, HTTPS, or private-network HTTP.
-
-In SSH mode the app reuses the server's SSH service and calls the AstrBot HTTP API through a loopback port forward. The dashboard port can stay private.
+AstrBot Mobile Manager is an independent, unofficial iOS and Android client for managing an existing AstrBot deployment. It uses the official AstrBot API and connects over SSH, HTTPS, or HTTP on a private network.
 
 ## Screenshots
 
-Four iOS device screenshots with the server IP and account name masked.
+The four tabs on an iPhone in dark mode. The server address and account name have been replaced with sample values.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/app-ios-overview.png" width="200" alt="Overview tab"><br><sub>Overview</sub></td>
-    <td align="center"><img src="docs/screenshots/app-ios-conversations.png" width="200" alt="Conversations tab"><br><sub>Conversations</sub></td>
-    <td align="center"><img src="docs/screenshots/app-ios-management.png" width="200" alt="Management tab"><br><sub>Management</sub></td>
-    <td align="center"><img src="docs/screenshots/app-ios-settings.png" width="200" alt="Settings tab"><br><sub>Settings</sub></td>
+    <td align="center"><img src="docs/screenshots/app-ios-overview.jpg" width="190" alt="Overview with server status, model shortcuts, and activity"><br><sub>Overview</sub></td>
+    <td align="center"><img src="docs/screenshots/app-ios-configuration.jpg" width="190" alt="Configuration with profiles, providers, and system settings"><br><sub>Configuration</sub></td>
+    <td align="center"><img src="docs/screenshots/app-ios-extensions.jpg" width="190" alt="Extensions with plugins, AI tools, and automation"><br><sub>Extensions</sub></td>
+    <td align="center"><img src="docs/screenshots/app-ios-more.jpg" width="190" alt="More with servers, conversations, and maintenance"><br><sub>More</sub></td>
   </tr>
 </table>
 
-A floating Liquid Glass navigation bar switches between the four modules without leaving the connection.
+## What you can do
 
-## Modules
+| Tab | Features |
+| --- | --- |
+| **Overview** | Check service status, CPU, memory, disk, and activity trends. Select a configuration profile and set its chat model or ordered fallback models. Customize the overview, open favorite plugin pages, and jump to the live log console. |
+| **Configuration** | Manage profiles, model providers, messaging platforms, personas, sub-agents, conversation routes, and system settings. The dynamic editor groups fields and lets you search by label or key. |
+| **Extensions** | Manage installed plugins and browse the marketplace. Search, favorite, pin, and reorder plugin pages. Manage MCP, Skills, commands, tools, knowledge bases, and scheduled jobs. |
+| **More** | Switch servers, manage your account, and open chats, history, groups, projects, and workspace files. Manage backups, storage, updates, and dependencies. Choose a theme or enable reduced transparency. |
 
-### Overview
-
-After sign-in, the overview shows CPU, memory and disk usage, activity trends and service status. Edit the overview to show, hide or reorder modules. Favorite plugin pages appear as shortcuts. If the connection drops, the last known readings stay visible with their timestamp. The logs page offers history, search, filters and a live stream.
-
-### Conversations
-
-Search recent and historical conversations, manage groups and projects, and work with files and attachments. Native chat supports SSE streaming replies, stopping a run and live voice.
-
-### Management
-
-Configure platforms, model providers and profiles, manage plugins and marketplace sources, and operate routes, commands, tools, personas, sub-agents, knowledge bases, scheduled jobs, MCP, Skills and text-to-image templates. Available actions depend on the server version.
-
-Open **Extensions → Plugin Pages** to search, favorite, pin and reorder standalone plugin WebUI pages. The interface labels are **扩展 → 插件页面**.
-
-### Settings
-
-Switch between saved servers and manage the dashboard account and API keys. System and maintenance covers runtime information, backups and restores, storage, updates and dependency installation. Appearance includes system, light and dark themes, reduced transparency and a material comparison view.
-
-### WebUI compatibility entry
-
-SSH connections can open the embedded WebUI over the same tunnel with a separate WebView sign-in. HTTPS profiles that use a system-trusted certificate open WebUI in the external browser. Fingerprint-based HTTPS and private-network HTTP profiles use the native dashboard.
-
-## Server requirements
-
-- For SSH, the phone must reach the SSH port and the SSH account must be allowed to open local TCP forwards. In OpenSSH, check `AllowTcpForwarding` and `PermitOpen`. The default destination is `127.0.0.1:6185` as seen from the SSH server.
-- For a direct connection, the phone must reach the dashboard or its reverse proxy at the configured origin.
-- Set a strong dashboard password through AstrBot's normal setup and enable TOTP as needed. The dashboard account, password and six-digit code are entered on the app's sign-in page.
-
-## Connect
-
-1. Choose a connection method. SSH requires a host, port, username, and password or key. For HTTPS enter a dashboard origin such as `https://bot.example.com`. For private-network HTTP enter a literal private IP address such as `http://192.168.1.10:6185` and confirm that you control the network.
-2. For SSH, enter AstrBot's destination host and port. Tap **保存并连接** (Save and connect).
-3. For SSH, compare the displayed SHA-256 host-key fingerprint with a trusted server console or administrator. On the SSH server, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` shows the Ed25519 fingerprint. For HTTPS with a private certificate, enter its independently verified SHA-256 fingerprint in the connection form.
-4. Sign in with your dashboard account from **概览** (Overview). Add, edit, remove or switch servers from **设置 → 服务器** (Settings → Servers).
-5. If an SSH host key changes, verify the new fingerprint before choosing **重置 SSH 主机指纹** (Reset SSH host fingerprint) in the server details. If a pinned HTTPS certificate changes, verify the new fingerprint and edit the saved configuration.
-
-The app stores the native dashboard token in encrypted storage and resumes a valid sign-in for the same instance after reconnecting or restarting. Use **设置 → 账号 → 退出登录** (Settings → Account → Sign out) to remove that instance’s saved native sign-in. [Privacy notice](PRIVACY.md)
-
-## Tunnel and session
-
-```text
-App → 127.0.0.1:<device port> → SSH local forwarding → AstrBot HTTP API / WebUI
-```
-
-An OS-assigned device port is used on the first connection. The listener is IPv4 loopback only. Each accepted connection gets a separate SSH direct-tcpip channel. HTTP, SSE and WebView traffic share the one SSH connection.
-
-The app reuses the local port when available. The native sign-in follows the AstrBot instance across local port changes. A different instance uses its own saved credentials. On return to the foreground, the app checks the SSH and dashboard sessions and reconnects as needed. OS suspension can interrupt an in-flight streaming reply.
-
-The phone-to-SSH-server leg is encrypted. If AstrBot runs on another host, the connection from the SSH server to that destination follows that network's HTTP security.
+The log console supports live following, history, search, level filters, expandable stack traces, copying selected entries, and redacted ZIP export. Native chat supports streamed replies, stopping a run, attachments, and live voice. When the connection drops, Overview keeps the last readings and shows their timestamp.
 
 ## Install
 
-- **Android 7.0+ (API 24)** — The release page ships the universal `app-debug.apk`. It uses debug signing keys, so updating an existing installation needs the same key and a compatible version code.
-- **iOS 15+** — The release page ships `astrbot-mobile-unsigned.ipa`. Sign it with a tool such as SideStore or Sideloadly before installing, or configure signing in Xcode and build for your device. Changing the signing team or bundle identifier can affect access to existing Keychain data.
+| Platform | Package |
+| --- | --- |
+| **Android 7.0+ (API 24)** | Install the universal, debug-signed `app-debug.apk`. In-place upgrades require the same signing key and a compatible version code. |
+| **iOS 15+** | Sign `astrbot-mobile-unsigned.ipa` with SideStore or Sideloadly, or configure signing in Xcode and build for your device. Changing the signing team or bundle ID can affect access to existing Keychain data. |
 
-The `v0.3.0-beta` tag corresponds to project version `0.3.0-beta+3`. The tag workflow runs analysis, tests and builds on both platforms, then publishes both packages and the third-party notices as the latest GitHub Release. [Release notes and known issues](docs/RELEASE_NOTES_0.3.0-beta.md)
+The `v0.4.0-beta` tag corresponds to project version `0.4.0-beta+4`. The tag workflow publishes both packages and the third-party notices after analysis, tests, and builds pass on both platforms. [GitHub Releases](https://github.com/Wings-030/Astrbot-Mobile-Manager/releases)
 
-For a manual build, open **Actions → Mobile build and release → Run workflow**, pick a branch, and download both packages under **Artifacts**.
+## Connect to AstrBot
 
-The **UI Preview Build** workflow uses `lib/main_preview.dart` and in-memory sample data. The platform Test Preview Build workflows and the release workflow build the live client from `lib/main.dart`.
+1. Choose a connection method and make sure your phone can reach the endpoint.
+
+   | Method | What to enter |
+   | --- | --- |
+   | **SSH** | The SSH host, port, username, and password or private key. The dashboard destination defaults to `127.0.0.1:6185` as seen from the SSH server. The account needs local TCP forwarding permission. OpenSSH controls this with `AllowTcpForwarding` and `PermitOpen`. |
+   | **HTTPS** | The dashboard or reverse-proxy origin, such as `https://bot.example.com`. For a private certificate, enter its SHA-256 fingerprint after verifying it independently. |
+   | **Private-network HTTP** | A literal private IP address, such as `http://192.168.1.10:6185`. Confirm that you control the network. |
+
+2. Save and connect. For SSH, check the displayed SHA-256 host-key fingerprint against a trusted copy. For example, the server command `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` prints the Ed25519 fingerprint.
+3. Open **Overview** and sign in with your AstrBot dashboard credentials. Enter the six-digit TOTP code if your account requires it.
+4. Manage saved profiles from **More → Server**. If the SSH host key changes, verify the new fingerprint before resetting it in the server details. If a pinned HTTPS certificate changes, verify the new fingerprint and update the saved configuration.
+
+SSH forwards dashboard requests through an IPv4 loopback listener on the phone, so the dashboard port can stay private. SSH encrypts traffic between the phone and the SSH server. If AstrBot runs on a separate host, the last leg uses that network's HTTP connection.
+
+The app stores the native dashboard token in encrypted storage for each instance. It checks the connection and dashboard session on return to the foreground and reconnects when needed. OS suspension can interrupt an in-flight stream. Use **More → Account → Sign out** to clear the saved sign-in for the active instance. [Privacy notice](PRIVACY.md)
+
+### Official WebUI and plugin pages
+
+Open the official dashboard from **More** or find plugin-defined pages under **Extensions → Plugin Pages**. SSH opens WebUI in an embedded browser over the existing tunnel, with a separate WebUI sign-in. HTTPS profiles using a system-trusted certificate open it in your system browser. Fingerprint-pinned HTTPS and private-network HTTP support the native dashboard.
+
+Embedded WebUI navigation stays on the tunnel origin. Some plugin pages depend on browser capabilities beyond the embedded WebView. On Android, embedded WebUI exports one file at a time, up to 256 MiB.
 
 ## Build and test
 
-See the [UI/UX V2 development plans](docs/ui-ux-v2/README.md) for the proposed navigation, phased implementation and acceptance criteria.
-
-Use Flutter **3.50.1** (Dart 3.14), JDK 21, Android SDK platforms 35 and 36, Build Tools 36.0.0, NDK 28.2.13676358 and CMake 3.22.1 for Android. Use macOS and Xcode for iOS. GitHub Actions pins Flutter and the same locked Dart dependencies.
+Use Flutter **3.50.1** with Dart **3.14**. Android builds need JDK 21, Android SDK platforms 35 and 36, Build Tools 36.0.0, NDK 28.2.13676358, and CMake 3.22.1. Build iOS on macOS with Xcode.
 
 ```sh
 flutter pub get --enforce-lockfile
 flutter analyze --no-pub --no-fatal-infos
-flutter test
-flutter build apk --release --split-per-abi
+flutter test --no-pub
+flutter build apk --debug --no-pub -t lib/main.dart
 ```
 
-The Android APKs land in `build/app/outputs/flutter-apk/`. Use `app-arm64-v8a-release.apk` for an ARM64 phone. On macOS, Swift Package Manager resolves the iOS plugin dependencies as part of the Flutter build.
+The APK is at `build/app/outputs/flutter-apk/app-debug.apk`. To include the loopback SSH integration test, install Paramiko 5.1.0 and set `ASTRBOT_SSH_TEST=1` before running the tests.
 
 ```sh
 flutter precache --ios
-flutter build ios --release --no-codesign
+flutter build ios --release --no-codesign --no-pub -t lib/main.dart
 python3 tool/package_ipa.py build/ios/iphoneos/Runner.app build/astrbot-mobile-unsigned.ipa
 ```
 
-### SSH integration tests
+To build both packages in GitHub Actions, run **Mobile build and release** on your branch and download the workflow artifacts. Platform Test Preview builds also use the live entry point, `lib/main.dart`. **UI Preview Build** uses offline sample data from `lib/main_preview.dart`.
 
-`flutter test` skips the SSH fixture by default. To include it, install Paramiko 5.1.0 and set `ASTRBOT_SSH_TEST=1` before running the tests.
+## Compatibility
 
-## Known limitations
+- The SDK targets AstrBot v4.30.3. Available management actions depend on server version, permissions, and installed plugins. [Pinned AstrBot source](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f)
+- The native interface is in Simplified Chinese. AstrBot controls the language and appearance of its WebUI.
+- Multiple server profiles can be saved, with one active connection at a time.
+- The UI/UX V2 records cover code-level checks, controlled Android scenarios, and remaining device and server checks. [Development and verification records](docs/ui-ux-v2/README.md)
 
-- The SDK targets AstrBot v4.30.3. Older versions may lack some endpoints. Plugin-defined pages use the official WebUI. See the [compatibility and verification record](docs/archive/architecture-refactor/PHASE_7.md#api-与兼容性).
-- The native interface is in Simplified Chinese. AstrBot controls the WebUI language and appearance.
-- You can save multiple server profiles and use one active connection at a time.
+## License and upstream
 
-## Scope and upstream
+Distributed under [AGPL-3.0-or-later](LICENSE). Binary distributions must include the complete corresponding source, build instructions, license, and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The client connects to one AstrBot instance at a time. Embedded WebUI top-level navigation stays on the tunnel origin, and Android exports one file at a time up to 256 MiB. Some plugin pages can require browser capabilities beyond the embedded WebView.
-
-The upstream projects and relevant documents are [AstrBot](https://github.com/AstrBotDevs/AstrBot), [AstrBot Desktop](https://github.com/AstrBotDevs/AstrBot-desktop), the [official site](https://astrbot.app/), the upstream [EULA](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md) and [project notice](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md). This client is independent of AstrBotDevs. The API is pinned to [AstrBot v4.30.3](https://github.com/AstrBotDevs/AstrBot/tree/4942cf36c7f00f369486e58caff35780250d9b9f). The launcher artwork comes from [AstrBot Desktop 32b0e69](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9).
-
-## License
-
-This project is free and open-source under [AGPL-3.0-or-later](LICENSE). When distributing binaries, include the complete corresponding source, build instructions, [license](LICENSE), and [third-party notices](THIRD_PARTY_NOTICES.md). See the [privacy notice](PRIVACY.md).
+The project uses the official AstrBot API and launcher artwork from AstrBot Desktop. [AstrBot](https://github.com/AstrBotDevs/AstrBot) · [Official site](https://astrbot.app/) · [Upstream EULA](https://github.com/AstrBotDevs/AstrBot/blob/master/EULA.md) · [Upstream project notice](https://github.com/AstrBotDevs/AstrBot/blob/master/FIRST_NOTICE.md) · [Artwork source](https://github.com/AstrBotDevs/AstrBot-desktop/tree/32b0e693ca865276f8162bab9fdf7ecb08d11fa9)
