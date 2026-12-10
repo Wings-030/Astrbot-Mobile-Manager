@@ -28,6 +28,7 @@ class LocalTunnel {
   final _connections = <_ForwardedConnection>{};
   SshSession? _session;
   ConnectionProfile? _profile;
+  HttpClient? _probe;
   int _generation = 0;
 
   Uri get uri =>
@@ -83,7 +84,7 @@ class LocalTunnel {
   }
 
   Future<void> checkDashboard() async {
-    final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    final client = _probe = HttpClient()..findProxy = (_) => 'DIRECT';
     try {
       final request = await client.getUrl(uri).timeout(timeout);
       request.followRedirects = false;
@@ -99,8 +100,11 @@ class LocalTunnel {
       throw const ConnectionFailure(ConnectionProblem.dashboardUnavailable);
     } finally {
       client.close(force: true);
+      if (identical(_probe, client)) _probe = null;
     }
   }
+
+  void cancelDashboardCheck() => _probe?.close(force: true);
 
   void detach() {
     _generation++;

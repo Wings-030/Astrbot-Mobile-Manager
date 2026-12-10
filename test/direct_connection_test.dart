@@ -58,8 +58,75 @@ void main() {
     }, _LoopbackTransport({server.port}));
   });
 
-  test('Direct reconnect restores the tab and draft; switching servers isolates tokens and SQLite data', () async {
-    final primary = await _dashboard('primary-token', 17);
+  test('Backgrounded direct connection and health probes are replaced on foreground', () async {
+    final connectProbeStarted = Completer<void>();
+    final healthProbeStarted = Completer<void>();
+    final release = Completer<void>();
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() async {
+      if (!release.isCompleted) release.complete();
+      await server.close(force: true);
+    });
+    var probes = 0;
+    server.listen((request) async {
+      final probe = ++probes;
+      if (probe == 1 || probe == 3) {
+        (probe == 1 ? connectProbeStarted : healthProbeStarted).complete();
+        await release.future;
+        return;
+      }
+      await _reply(request, {'setup_required': false});
+    });
+    final store = testStore();
+    final controller = ConnectionController(store, SshConnector(store));
+    addTearDown(controller.dispose);
+    final profile = _directProfile('local', server.port);
+
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final first = controller.start(profile);
+      await connectProbeStarted.future.timeout(const Duration(seconds: 3));
+      expect(controller.phase, ConnectionPhase.connecting);
+
+      await controller.setForeground(false);
+      expect(controller.phase, ConnectionPhase.retrying);
+      expect(controller.connectionRequested, isTrue);
+      await controller.setForeground(true).timeout(const Duration(seconds: 3));
+      await first.timeout(const Duration(seconds: 3));
+      expect(controller.phase, ConnectionPhase.connected);
+      expect(probes, 2);
+      expect(controller.profile, same(profile));
+
+      final healthyChannel = controller.channel;
+      await controller.setForeground(false);
+      final firstResume = controller.setForeground(true);
+      await healthProbeStarted.future.timeout(const Duration(seconds: 3));
+      await controller.setForeground(false);
+      await controller.setForeground(true).timeout(const Duration(seconds: 3));
+      await firstResume.timeout(const Duration(seconds: 3));
+      expect(controller.channel, healthyChannel);
+      expect(probes, 4);
+
+      await controller.setForeground(false);
+      await controller.disconnect();
+      await controller.setForeground(true);
+      expect(controller.phase, ConnectionPhase.idle);
+      expect(controller.connectionRequested, isFalse);
+      expect(controller.profile, same(profile));
+      expect(probes, 4);
+    }, _LoopbackTransport({server.port}));
+  });
+
+  test('Direct foreground recovery restores the tab and draft; switching servers isolates tokens and SQLite data', () async {
+    var failNextProbe = false;
+    final primary = await _dashboard(
+      'primary-token',
+      17,
+      probeStatus: () {
+        if (!failNextProbe) return HttpStatus.ok;
+        failNextProbe = false;
+        return HttpStatus.serviceUnavailable;
+      },
+    );
     final secondary = await _dashboard('secondary-token', 42);
     final firstProfile = _directProfile('primary', primary.port);
     final secondProfile = _directProfile('secondary', secondary.port);
@@ -107,14 +174,19 @@ void main() {
       first.writeChatDraft('same-chat', 'primary draft');
 
       first.suspend();
-      await controller.disconnect();
+      await controller.setForeground(false);
       expect(first.verifiedChannel, isNull);
       expect(first.overviewRepository.state.cached, isTrue);
       expect(first.overview?.messages, 17);
       expect(firstSdk, throwsA(_problem(AstrBotApiProblem.unavailable)));
 
-      await first.resume(controller.start(firstProfile));
+      final intent = controller.connectionIntent;
+      failNextProbe = true;
+      await first
+          .resume(controller.setForeground(true))
+          .timeout(const Duration(seconds: 3));
       expect(first.verifiedChannel!.generation, greaterThan(generation));
+      expect(controller.connectionIntent, intent);
       expect(firstSdk().instanceId, firstProfile.instanceId);
       expect(first.selectedTab, 1);
       expect(first.readChatDraft('same-chat'), 'primary draft');
@@ -190,14 +262,20 @@ class _LoopbackTransport extends HttpOverrides {
         };
 }
 
-Future<HttpServer> _dashboard(String token, int messageCount) async {
+Future<HttpServer> _dashboard(
+  String token,
+  int messageCount, {
+  int Function()? probeStatus,
+}) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   addTearDown(() => server.close(force: true));
   server.listen((request) async {
     final bearer = request.headers.value('authorization');
     if (request.uri.path == '/api/v1/auth/setup-status') {
       expect(bearer, isNull);
-      await _reply(request, {'setup_required': false});
+      await _reply(request, {
+        'setup_required': false,
+      }, status: probeStatus?.call() ?? HttpStatus.ok);
     } else if (request.uri.path == '/api/v1/stats/version') {
       expect(bearer, 'Bearer $token');
       await _reply(request, {'version': '4.30.3'});

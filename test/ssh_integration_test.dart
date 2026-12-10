@@ -33,10 +33,21 @@ void main() {
     () {
       late HttpServer dashboard;
       late _Fixture fixture;
+      var failNextDashboardProbe = false;
+
+      Future<void> serve(HttpRequest request) async {
+        if (request.uri.path == '/' && failNextDashboardProbe) {
+          failNextDashboardProbe = false;
+          request.response.statusCode = HttpStatus.serviceUnavailable;
+          await request.response.close();
+          return;
+        }
+        await _serve(request);
+      }
 
       setUpAll(() async {
         dashboard = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        dashboard.listen(_serve);
+        dashboard.listen(serve);
         fixture = await _Fixture.start(dashboard.port);
       });
 
@@ -205,7 +216,7 @@ void main() {
             InternetAddress.loopbackIPv4,
             selected.dashboardPort,
           );
-          dashboard.listen(_serve);
+          dashboard.listen(serve);
         },
       );
 
@@ -244,6 +255,70 @@ void main() {
           );
         },
       );
+
+      test(
+        'A delayed SSH attempt cannot block or replace foreground recovery',
+        () async {
+          final selected = profile();
+          final store = testStore();
+          await store.save(selected, password);
+          final connector = _DelayedConnector(store);
+          addTearDown(connector.release);
+          final controller = ConnectionController(store, connector);
+          addTearDown(controller.dispose);
+          controller.addListener(() {
+            if (controller.hostKey case final key? when key.expected == null) {
+              controller.answerHostTrust(true);
+            }
+          });
+
+          final first = controller.start(selected);
+          await connector.started.future.timeout(const Duration(seconds: 5));
+          await controller.setForeground(false);
+          expect(connector.aborted, isTrue);
+          expect(controller.phase, ConnectionPhase.retrying);
+
+          await controller
+              .setForeground(true)
+              .timeout(const Duration(seconds: 5));
+          final replacement = controller.channel;
+          expect(replacement, isNotNull);
+          connector.release();
+          await first;
+          expect(controller.channel, replacement);
+          expect(controller.problem, isNull);
+        },
+      );
+
+      test('A failed Dashboard probe reconnects SSH on foreground with the same origin', () async {
+        final selected = profile();
+        final store = testStore();
+        await store.save(selected, password);
+        final controller = ConnectionController(store, SshConnector(store));
+        addTearDown(controller.dispose);
+        controller.addListener(() {
+          if (controller.hostKey case final key? when key.expected == null) {
+            controller.answerHostTrust(true);
+          }
+        });
+
+        await controller.start(selected);
+        final original = controller.channel!;
+        final pin = controller.verifiedHostPin;
+        await controller.setForeground(false);
+        failNextDashboardProbe = true;
+        await controller
+            .setForeground(true)
+            .timeout(const Duration(seconds: 5));
+        expect(failNextDashboardProbe, isFalse);
+        expect(controller.phase, ConnectionPhase.connected);
+        expect(
+          controller.channel!.generation,
+          greaterThan(original.generation),
+        );
+        expect(controller.channel!.address, original.address);
+        expect(controller.verifiedHostPin, pin);
+      });
     },
     skip: Platform.environment['ASTRBOT_SSH_TEST'] != '1'
         ? 'Enable ASTRBOT_SSH_TEST=1 with Paramiko installed'
@@ -299,6 +374,39 @@ Future<void> _serve(HttpRequest request) async {
     response.write(path);
   }
   await response.close();
+}
+
+class _DelayedConnector extends SshConnector {
+  _DelayedConnector(super.store);
+
+  final started = Completer<void>();
+  final _released = Completer<void>();
+  bool aborted = false;
+
+  void release() {
+    if (!_released.isCompleted) _released.complete();
+  }
+
+  @override
+  Future<SshSession> connect(
+    ConnectionProfile profile,
+    SshCredentials credentials,
+    AskHostTrust askHostTrust, {
+    void Function(void Function())? onAbortAvailable,
+  }) async {
+    if (!started.isCompleted) {
+      onAbortAvailable?.call(() => aborted = true);
+      started.complete();
+      await _released.future;
+      throw const ConnectionFailure(ConnectionProblem.authentication);
+    }
+    return super.connect(
+      profile,
+      credentials,
+      askHostTrust,
+      onAbortAvailable: onAbortAvailable,
+    );
+  }
 }
 
 class _Fixture {

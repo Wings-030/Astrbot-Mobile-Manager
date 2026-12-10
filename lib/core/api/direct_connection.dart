@@ -95,6 +95,9 @@ class DirectConnection {
       request.followRedirects = false;
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       final response = await request.close();
+      if (response.statusCode >= 500) {
+        throw const ConnectionFailure(ConnectionProblem.directUnreachable);
+      }
       if (response.statusCode == 404 || response.statusCode == 405) {
         await _body(response);
         continue;

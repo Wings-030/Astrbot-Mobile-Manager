@@ -56,6 +56,7 @@ class ConnectionController extends ChangeNotifier {
   bool _disposed = false;
   int _intent = 0;
   int _generation = 0;
+  int _foregroundRevision = 0;
   int _retries = 0;
   Future<void>? _checking;
   Future<void>? _attempt;
@@ -93,10 +94,19 @@ class ConnectionController extends ChangeNotifier {
   }
 
   Future<void> _connect() {
-    if (_closing != null || _disposed) return Future<void>.value();
-    return _attempt ??= Future<void>.microtask(_establish).whenComplete(() {
-      _attempt = null;
-    });
+    if (_closing != null || _disposed || !_foreground) {
+      return Future<void>.value();
+    }
+    if (_attempt case final pending?) return pending;
+    final generation = _generation;
+    late final Future<void> attempt;
+    attempt =
+        Future<void>.microtask(() async {
+          if (_current(generation)) await _establish();
+        }).whenComplete(() {
+          if (identical(_attempt, attempt)) _attempt = null;
+        });
+    return _attempt = attempt;
   }
 
   Future<void> _establish() async {
@@ -110,14 +120,14 @@ class ConnectionController extends ChangeNotifier {
       return;
     }
     final generation = ++_generation;
+    _retry?.cancel();
     phase = ConnectionPhase.connecting;
     problem = null;
     hostKey = null;
     _notify();
 
-    SshSession? opened;
-    LocalTunnel? created;
     try {
+      if (!_current(generation)) return;
       if (!selected.usesSsh) {
         final direct = _direct = DirectConnection(selected);
         await direct.check();
@@ -126,7 +136,7 @@ class ConnectionController extends ChangeNotifier {
       }
       final credentials = await _loadCredentials(selected);
       if (!_current(generation)) return;
-      final session = opened = await connector.connect(
+      final session = await connector.connect(
         selected,
         credentials,
         (challenge) => _askTrust(generation, challenge),
@@ -138,7 +148,10 @@ class ConnectionController extends ChangeNotifier {
           }
         },
       );
-      if (!_current(generation)) return;
+      if (!_current(generation)) {
+        session.close();
+        return;
+      }
       _cancelSshAttempt = null;
       _session = session;
       unawaited(
@@ -148,17 +161,20 @@ class ConnectionController extends ChangeNotifier {
         ),
       );
 
-      final tunnel =
-          _tunnel ??
-          (created = await LocalTunnel.bind(
-            preferredPort: await store.preferredPort(selected),
-          ));
-      if (!_current(generation)) return;
-      if (created != null) {
-        _tunnel = tunnel;
+      var tunnel = _tunnel;
+      if (tunnel == null) {
+        final preferredPort = await store.preferredPort(selected);
+        if (!_current(generation)) return;
+        final bound = await LocalTunnel.bind(preferredPort: preferredPort);
+        if (!_current(generation)) {
+          await bound.close();
+          return;
+        }
+        tunnel = bound;
+        _tunnel = bound;
         unawaited(
-          tunnel.done.then<void>((_) {
-            if (identical(_tunnel, tunnel)) _listenerLost(tunnel);
+          bound.done.then<void>((_) {
+            if (identical(_tunnel, bound)) _listenerLost(bound);
           }),
         );
       }
@@ -177,11 +193,6 @@ class ConnectionController extends ChangeNotifier {
       if (_current(generation)) _failed(ConnectionProblem.invalidDashboard);
     } catch (_) {
       if (_current(generation)) _failed(ConnectionProblem.storage);
-    } finally {
-      if (opened != null && !identical(_session, opened)) opened.close();
-      if (created != null && !identical(_tunnel, created)) {
-        await created.close();
-      }
     }
   }
 
@@ -228,23 +239,33 @@ class ConnectionController extends ChangeNotifier {
   }
 
   Future<void> setForeground(bool foreground) async {
-    if (_foreground == foreground) return;
+    if (_disposed || _foreground == foreground) return;
     _foreground = foreground;
-    _notify();
+    final revision = ++_foregroundRevision;
     if (!foreground) {
       _retry?.cancel();
-      _heartbeat?.cancel();
-      _heartbeat = null;
+      if (phase != ConnectionPhase.connected && _attempt != null) {
+        _stopAttempt();
+        if (phase == ConnectionPhase.connecting) {
+          phase = ConnectionPhase.retrying;
+          hostKey = null;
+        }
+      } else {
+        _stopHeartbeat();
+      }
+      _notify();
       return;
     }
+    _notify();
     await _closing;
-    if (_disposed || !_foreground) return;
-    if (_requested &&
-        (phase == ConnectionPhase.retrying || phase == ConnectionPhase.idle)) {
-      await _connect();
-    } else if (phase == ConnectionPhase.connected) {
+    if (_disposed || revision != _foregroundRevision || !_requested) return;
+    if (phase == ConnectionPhase.connected) {
       await _check();
+      if (_disposed || revision != _foregroundRevision || !_requested) return;
       _startHeartbeat();
+    }
+    if (phase == ConnectionPhase.retrying || phase == ConnectionPhase.idle) {
+      await _connect();
     }
   }
 
@@ -256,26 +277,36 @@ class ConnectionController extends ChangeNotifier {
     );
   }
 
+  void _stopHeartbeat() {
+    _heartbeat?.cancel();
+    _heartbeat = null;
+    _checking = null;
+    _direct?.close();
+    _tunnel?.cancelDashboardCheck();
+  }
+
   Future<void> _check() {
     if (!_foreground || phase != ConnectionPhase.connected) {
       return Future.value();
     }
-    return _checking ??= _ping(_generation);
+    return _checking ??= _probeChannel(_generation, _foregroundRevision);
   }
 
-  Future<void> _ping(int generation) async {
+  Future<void> _probeChannel(int generation, int revision) async {
+    bool current() => _current(generation) && revision == _foregroundRevision;
+
     try {
       if (_direct case final direct?) {
         await direct.check();
       } else {
-        await _session?.ping().timeout(const Duration(seconds: 5));
+        await _tunnel!.checkDashboard();
       }
     } on ConnectionFailure catch (error) {
-      if (_current(generation)) _failed(error.problem);
+      if (current()) _failed(error.problem);
     } catch (_) {
-      if (_current(generation)) _failed(ConnectionProblem.lost);
+      if (current()) _failed(ConnectionProblem.lost);
     } finally {
-      if (_current(generation)) _checking = null;
+      if (current()) _checking = null;
     }
   }
 
@@ -321,17 +352,16 @@ class ConnectionController extends ChangeNotifier {
 
   void _stopAttempt() {
     _generation++;
+    // A cancelled attempt can finish later while the replacement connects.
+    _attempt = null;
     _retry?.cancel();
-    _heartbeat?.cancel();
-    _heartbeat = null;
-    _checking = null;
+    _stopHeartbeat();
     final pendingTrust = _trust;
     _trust = null;
     pendingTrust?.complete(false);
     final cancel = _cancelSshAttempt;
     _cancelSshAttempt = null;
     cancel?.call();
-    _direct?.close();
     _direct = null;
     _tunnel?.detach();
     final session = _session;
