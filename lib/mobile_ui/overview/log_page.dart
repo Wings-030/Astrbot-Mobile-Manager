@@ -234,7 +234,6 @@ class _LogPageState extends State<LogPage> {
         ? '$status · 历史读取失败'
         : status;
     final media = MediaQuery.of(context);
-    final largeTitle = media.size.height - media.viewInsets.bottom >= 600;
     final navBackground = chrome.opaque
         ? CupertinoColors.systemGroupedBackground
         : null;
@@ -258,28 +257,23 @@ class _LogPageState extends State<LogPage> {
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: largeTitle
-          ? CupertinoNavigationBar.large(
-              largeTitle: const Text('日志'),
-              trailing: actions,
-              border: null,
-              backgroundColor: navBackground,
-              enableBackgroundFilterBlur: !chrome.opaque,
-              transitionBetweenRoutes: !media.disableAnimations,
-            )
-          : CupertinoNavigationBar(
-              middle: const Text('日志'),
-              trailing: actions,
-              border: null,
-              backgroundColor: navBackground,
-              enableBackgroundFilterBlur: !chrome.opaque,
-              transitionBetweenRoutes: !media.disableAnimations,
-            ),
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('日志'),
+        trailing: actions,
+        border: null,
+        backgroundColor: navBackground,
+        enableBackgroundFilterBlur: !chrome.opaque,
+        transitionBetweenRoutes: !media.disableAnimations,
+      ),
       child: SafeArea(
         bottom: false,
-        minimum: const EdgeInsets.symmetric(horizontal: PreviewStyle.pageInset),
         child: Padding(
-          padding: EdgeInsets.only(top: 4, bottom: chrome.bottomInset),
+          padding: EdgeInsets.fromLTRB(
+            PreviewStyle.pageInset,
+            4,
+            PreviewStyle.pageInset,
+            chrome.bottomInset,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final compact =
@@ -347,32 +341,20 @@ class _LogPageState extends State<LogPage> {
                       onEntry: _openEntry,
                     ),
                   ),
-                  if (!compact)
+                  if (!compact && (_selecting || _paused != null))
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: _selecting
-                                ? _button(
-                                    _copyLabel,
-                                    _selected.isEmpty
-                                        ? null
-                                        : () => _copy(entries),
-                                  )
-                                : _button(
-                                    _exportLabel,
-                                    _canExport ? () => _export(entries) : null,
-                                  ),
+                        if (_selecting) ...[
+                          Flexible(
+                            child: _button(
+                              _copyLabel,
+                              _selected.isEmpty ? null : () => _copy(entries),
+                            ),
                           ),
-                        ),
-                        Flexible(
-                          child: _selecting
-                              ? _button('完成选择', _toggleSelection)
-                              : _paused != null
-                              ? _button('回到底部', _jumpToBottom)
-                              : const SizedBox.shrink(),
-                        ),
+                          Flexible(child: _button('完成选择', _toggleSelection)),
+                        ] else
+                          Flexible(child: _button('回到底部', _jumpToBottom)),
                       ],
                     ),
                 ],

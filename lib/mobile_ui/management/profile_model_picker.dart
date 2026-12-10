@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/api/astrbot_sdk.dart';
 import '../../data/management/profile_models.dart';
 import '../components/preview_page.dart';
+import '../components/preview_style.dart';
 import '../connected/dashboard_feedback.dart';
 import '../conversations/chat_controls.dart';
 import 'managed_form.dart';
@@ -167,6 +168,7 @@ class _ProfileModelPickerState extends State<_ProfileModelPicker> {
         canPop: !_saving,
         child: PreviewPage(
           title: '快捷模型切换',
+          largeTitle: false,
           leading: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
@@ -184,7 +186,7 @@ class _ProfileModelPickerState extends State<_ProfileModelPicker> {
               rows: [
                 PreviewRow(
                   label: '配置档案',
-                  detail: _profile.name,
+                  value: _profile.name,
                   onTap: !_saving && widget.profiles.length > 1
                       ? _selectProfile
                       : null,
@@ -298,7 +300,11 @@ class _ProfileModelPickerState extends State<_ProfileModelPicker> {
           for (final choice in visible)
             PreviewRow(
               label: choice.name,
-              detail: choice.id == choice.name ? choice.model : choice.id,
+              detail: choice.model != null && choice.model != choice.name
+                  ? choice.model
+                  : choice.id == choice.name
+                  ? null
+                  : choice.id,
               selected: useFallbacks
                   ? fallbacks.contains(choice.id)
                   : primary == choice.id,
@@ -318,7 +324,16 @@ class _ProfileModelPickerState extends State<_ProfileModelPicker> {
             PreviewRow(label: query.isEmpty ? '暂无可用对话模型' : '没有匹配的模型'),
         ],
       ),
-      const ManagedFeedback('保存仅修改所选档案的模型设置。会话路由和覆盖规则仍会影响实际使用的模型。'),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: PreviewStyle.pageInset),
+        child: Text(
+          '更改仅保存到当前档案。实际使用的模型还取决于会话路由和覆盖规则。',
+          style: TextStyle(
+            color: PreviewStyle.secondaryText(context),
+            fontSize: 13,
+          ),
+        ),
+      ),
     ];
   }
 

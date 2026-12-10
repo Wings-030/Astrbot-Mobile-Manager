@@ -111,7 +111,7 @@ class _OverviewProfileModelsState extends State<OverviewProfileModels>
           rows: [
             PreviewRow(
               label: '配置档案',
-              detail:
+              value:
                   data?.selected?.name ??
                   (!widget.online
                       ? '等待连接'
@@ -127,7 +127,9 @@ class _OverviewProfileModelsState extends State<OverviewProfileModels>
             if (models?.editable == true)
               PreviewRow(
                 label: ModelTarget.primary.label,
-                detail: models!.primary.isEmpty ? '自动选择' : models.primary,
+                value: models!.primary.isEmpty
+                    ? '自动选择'
+                    : models.displayName(models.primary),
                 onTap: editable
                     ? () => _open(data!, ModelTarget.primary)
                     : null,
@@ -135,7 +137,9 @@ class _OverviewProfileModelsState extends State<OverviewProfileModels>
             if (models?.fallbacks case final fallbacks?)
               PreviewRow(
                 label: ModelTarget.fallbacks.label,
-                detail: fallbacks.isEmpty ? '未设置' : fallbacks.join(' → '),
+                value: fallbacks.isEmpty
+                    ? '未设置'
+                    : fallbacks.map(models!.displayName).join(' → '),
                 onTap: editable
                     ? () => _open(data!, ModelTarget.fallbacks)
                     : null,

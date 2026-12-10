@@ -36,8 +36,8 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 | 旧入口 | V2 入口 | 复用目标及保留能力 |
 | --- | --- | --- |
 | 管理 → 扩展 → 插件页面（原 Demo 为插件视图），插件详情 → 可用页面 | 扩展 → 插件页面 → 插件工作台；插件详情 → 插件页面 | 工作台通过 `installed()` 和 `pages(pluginId)` 发现页面，支持搜索、收藏、置顶和排序。工作台、概览和已安装详情复用 `onOpenPluginView(pluginId, view)`。 |
-| 管理 → 服务 → 已安装插件 | 扩展 → 插件管理 → 已安装／加载失败 | `PluginAdmin.installed`。保留启停、安装、更新、重载、卸载、失败修复、说明和变更日志、设置、日志级别及插件配置模板或文件。 |
-| 管理 → 扩展 → 插件市场 | 扩展 → 插件管理 → 插件市场 → 插件源 | `PluginAdmin.market` 及现有插件源和安装流程。保留搜索、源配置、功能支持时的分类，以及市场、Git、URL 或 ZIP 安装方式。 |
+| 管理 → 服务 → 已安装插件 | 扩展 → 插件 → 已安装／加载失败 | `PluginAdmin.installed`。保留启停、安装、更新、重载、卸载、失败修复、说明和变更日志、设置、日志级别及插件配置模板或文件。 |
+| 管理 → 扩展 → 插件市场 | 扩展 → 插件 → 插件市场 → 插件源 | `PluginAdmin.market` 及现有插件源和安装流程。保留搜索、源配置、功能支持时的分类，以及市场、Git、URL 或 ZIP 安装方式。 |
 | 管理 → 扩展 → MCP | 扩展 → AI 扩展 → MCP | `openLiveExtensions(ExtensionAdmin.mcp)`，保留服务管理、测试和同步。 |
 | 管理 → 扩展 → Skills | 扩展 → AI 扩展 → Skills／Neo | `openLiveContent(skills: true)`，保留文件编辑、导入导出、批量操作及 Neo 候选、评估、发布和回滚。 |
 | 管理 → 扩展 → 命令／工具 | 扩展 → AI 扩展 → 命令／工具 | `CoreAdmin.commands/tools`，保留启停、权限、别名及命令冲突处理。 |

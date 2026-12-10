@@ -31,6 +31,11 @@ class DemoProfileModelsRepository implements ProfileModelsRepository {
       schema: ProfileModelSchema.builtIn,
       primary: item.field<String>('provider_id') ?? '',
       fallbacks: item.field<List<String>>('fallback_provider_ids') ?? const [],
+      modelNames: {
+        for (final provider in _store.items(ManagedKind.provider))
+          provider.id.toString():
+              provider.field<String>('model') ?? provider.name,
+      },
     );
   }
 
@@ -42,8 +47,8 @@ class DemoProfileModelsRepository implements ProfileModelsRepository {
           const {'对话', '视觉'}.contains(item.values['type']))
         (
           id: item.id.toString(),
-          name: item.name,
-          model: item.field<String>('model'),
+          name: item.field<String>('model') ?? item.name,
+          model: item.name,
         ),
   ];
 

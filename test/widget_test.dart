@@ -17,6 +17,11 @@ void main() {
     await tester.pumpWidget(AstrBotMobileApp(store: testStore()));
     await tester.pumpAndSettle();
     expect(find.text('连接服务器'), findsOneWidget);
+    final formContext = tester.element(find.byType(ConnectionScreen));
+    expect(
+      DefaultTextStyle.of(formContext).style,
+      CupertinoTheme.of(formContext).textTheme.textStyle,
+    );
     expect(find.text('127.0.0.1'), findsNothing);
     await tester.tap(find.text('高级设置'));
     await tester.pumpAndSettle();

@@ -83,14 +83,14 @@ class _GlassSurfaceState extends State<GlassSurface> {
         final solid = treatment == GlassTreatment.solid;
         final lens =
             treatment == GlassTreatment.refractive && _refraction != null;
-        final tintOpacity = lens ? (dark ? 0.70 : 0.61) : (dark ? 0.82 : 0.76);
+        final tintOpacity = lens ? (dark ? 0.84 : 0.83) : (dark ? 0.88 : 0.85);
         return DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: capsule,
             boxShadow: [
               BoxShadow(
                 color: CupertinoColors.black.withValues(
-                  alpha: dark ? 0.32 : 0.12,
+                  alpha: dark ? 0.25 : 0.08,
                 ),
                 blurRadius: 16,
                 offset: const Offset(0, 4),

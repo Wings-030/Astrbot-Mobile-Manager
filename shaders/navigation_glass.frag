@@ -19,9 +19,9 @@ void main() {
   float lens_radius = min(radius, 0.5 * u_lens_height);
   // Bend the sampled image inward at the rim; keep the center stationary.
   // Flutter 3.50 uses top-down render-target textures on all Impeller backends.
-  vec2 uv = (point - normal * (0.30 * lens_radius * rim * rim)) / u_size;
-  vec2 blur = (lens_radius * 0.08) / u_size;
-  frag_color = 0.40 * texture(u_backdrop, uv) + 0.15 * (
+  vec2 uv = (point - normal * (0.18 * lens_radius * rim * rim)) / u_size;
+  vec2 blur = (lens_radius * 0.12) / u_size;
+  frag_color = 0.24 * texture(u_backdrop, uv) + 0.19 * (
       texture(u_backdrop, uv + vec2(blur.x, 0.0)) +
       texture(u_backdrop, uv - vec2(blur.x, 0.0)) +
       texture(u_backdrop, uv + vec2(0.0, blur.y)) +

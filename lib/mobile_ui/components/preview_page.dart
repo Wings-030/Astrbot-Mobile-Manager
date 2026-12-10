@@ -41,6 +41,7 @@ class PreviewPage extends StatelessWidget {
     this.listSliver,
     this.onRefresh,
     this.bottomBar,
+    this.largeTitle = true,
   });
 
   final String title;
@@ -51,12 +52,17 @@ class PreviewPage extends StatelessWidget {
   final Widget? listSliver;
   final Future<void> Function()? onRefresh;
   final Widget? bottomBar;
+  final bool largeTitle;
 
   @override
   Widget build(BuildContext context) {
     final chrome = PreviewChrome.of(context);
     final padding = MediaQuery.paddingOf(context);
     final bottomInset = bottomBar == null ? chrome.bottomInset : 0.0;
+    final navBackground = chrome.opaque
+        ? CupertinoColors.systemGroupedBackground
+        : null;
+    final transition = !MediaQuery.disableAnimationsOf(context);
     final scroll = CustomScrollView(
       controller: controller,
       physics: onRefresh == null
@@ -65,24 +71,23 @@ class PreviewPage extends StatelessWidget {
               parent: AlwaysScrollableScrollPhysics(),
             ),
       slivers: [
-        CupertinoSliverNavigationBar(
-          largeTitle: Text(title),
-          alwaysShowMiddle: false,
-          leading: leading,
-          automaticallyImplyLeading: leading == null,
-          trailing: trailing,
-          backgroundColor: chrome.opaque
-              ? CupertinoColors.systemGroupedBackground
-              : null,
-          enableBackgroundFilterBlur: !chrome.opaque,
-          transitionBetweenRoutes: !MediaQuery.disableAnimationsOf(context),
-        ),
+        if (largeTitle)
+          CupertinoSliverNavigationBar(
+            largeTitle: Text(title),
+            alwaysShowMiddle: false,
+            leading: leading,
+            automaticallyImplyLeading: leading == null,
+            trailing: trailing,
+            backgroundColor: navBackground,
+            enableBackgroundFilterBlur: !chrome.opaque,
+            transitionBetweenRoutes: transition,
+          ),
         if (onRefresh case final refresh?)
           CupertinoSliverRefreshControl(onRefresh: refresh),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             padding.left + PreviewStyle.pageInset,
-            0,
+            largeTitle ? 0 : 6,
             padding.right + PreviewStyle.pageInset,
             listSliver == null ? bottomInset + PreviewStyle.pageInset : 0,
           ),
@@ -112,19 +117,34 @@ class PreviewPage extends StatelessWidget {
       ],
     );
     final bar = bottomBar;
+    final content = Column(
+      children: [
+        Expanded(child: scroll),
+        if (bar != null)
+          SafeArea(
+            top: false,
+            minimum: EdgeInsets.only(bottom: chrome.bottomInset),
+            child: bar,
+          ),
+      ],
+    );
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: Column(
-        children: [
-          Expanded(child: scroll),
-          if (bar != null)
-            SafeArea(
-              top: false,
-              minimum: EdgeInsets.only(bottom: chrome.bottomInset),
-              child: bar,
+      navigationBar: largeTitle
+          ? null
+          : CupertinoNavigationBar(
+              middle: Text(title),
+              leading: leading,
+              automaticallyImplyLeading: leading == null,
+              trailing: trailing,
+              border: null,
+              backgroundColor: navBackground,
+              enableBackgroundFilterBlur: !chrome.opaque,
+              transitionBetweenRoutes: transition,
             ),
-        ],
-      ),
+      child: largeTitle
+          ? content
+          : SafeArea(left: false, right: false, bottom: false, child: content),
     );
   }
 }
@@ -138,8 +158,28 @@ class PreviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoListSection.insetGrouped(
     margin: EdgeInsets.zero,
+    topMargin: 0,
+    hasLeading: rows.any(
+      (row) => switch (row) {
+        PreviewRow(:final leading) ||
+        CupertinoListTile(:final leading) => leading != null,
+        _ => false,
+      },
+    ),
     decoration: PreviewStyle.cardDecoration(context),
-    header: title == null ? null : Semantics(header: true, child: Text(title!)),
+    header: title == null
+        ? null
+        : Semantics(
+            header: true,
+            child: Text(
+              title!,
+              style: TextStyle(
+                color: PreviewStyle.secondaryText(context),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
     children: rows,
   );
 }
@@ -168,7 +208,16 @@ class PreviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stackValue = MediaQuery.textScalerOf(context).scale(17) > 23;
+    if (value == null) return _buildTile(context);
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _buildTile(context, valueWidth: constraints.maxWidth * 0.45),
+    );
+  }
+
+  Widget _buildTile(BuildContext context, {double valueWidth = 0}) {
+    final stackValue =
+        MediaQuery.textScalerOf(context).scale(17) > 23 || valueWidth < 130;
     final reading = value;
     final description = [?detail, if (stackValue && reading != null) reading];
     final tile = CupertinoListTile.notched(
@@ -179,14 +228,15 @@ class PreviewRow extends StatelessWidget {
           : Text(description.join(' · '), maxLines: 4),
       additionalInfo: reading == null || stackValue
           ? null
-          : Text(
-              reading,
-              style:
-                  valueStyle ??
-                  TextStyle(
-                    color: CupertinoColors.label.resolveFrom(context),
-                    fontWeight: FontWeight.w600,
-                  ),
+          : ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: valueWidth),
+              child: Text(
+                reading,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    valueStyle ??
+                    TextStyle(color: PreviewStyle.secondaryText(context)),
+              ),
             ),
       trailing:
           trailing ??

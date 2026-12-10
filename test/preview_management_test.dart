@@ -262,6 +262,7 @@ void main() {
         tester.widget<CupertinoSearchTextField>(search).controller?.text,
         '模型请求',
       );
+      await _tap(tester, find.bySemanticsLabel('日志选项'));
       await _tap(tester, find.text('导出样例日志'));
       expect(find.textContaining('级别：ERROR'), findsOneWidget);
       expect(find.textContaining('搜索：模型请求'), findsOneWidget);

@@ -60,14 +60,19 @@ class _WorkbenchPageState extends State<_WorkbenchPage> {
     PluginPage page,
     PluginFavorite? favorite,
   ) async {
-    final selected = await chatOptions(context, page.title, {
-      _FavoriteAction.toggle: favorite == null ? '添加收藏' : '取消收藏',
-      if (favorite != null) ...{
-        _FavoriteAction.pin: favorite.pinned ? '取消置顶' : '置顶',
-        if (_workbench.canMoveFavorite(page.id, -1)) _FavoriteAction.up: '上移',
-        if (_workbench.canMoveFavorite(page.id, 1)) _FavoriteAction.down: '下移',
+    final selected = await chatOptions(
+      context,
+      '${page.pluginTitle} · ${page.title}',
+      {
+        _FavoriteAction.toggle: favorite == null ? '添加收藏' : '取消收藏',
+        if (favorite != null) ...{
+          _FavoriteAction.pin: favorite.pinned ? '取消置顶' : '置顶',
+          if (_workbench.canMoveFavorite(page.id, -1)) _FavoriteAction.up: '上移',
+          if (_workbench.canMoveFavorite(page.id, 1))
+            _FavoriteAction.down: '下移',
+        },
       },
-    });
+    );
     if (!mounted) return;
     switch (selected) {
       case _FavoriteAction.toggle:
@@ -90,6 +95,12 @@ class _WorkbenchPageState extends State<_WorkbenchPage> {
       final query = _query.trim().toLowerCase();
       final favorites = _workbench.favorites;
       final favoriteIds = favorites.map((entry) => entry.page.id).toSet();
+      final duplicates = _duplicateTitles(
+        {
+          for (final favorite in favorites) favorite.page.id: favorite.page,
+          for (final page in _workbench.pages) page.id: page,
+        }.values,
+      );
       final matchingFavorites = favorites.where(
         (favorite) => _workbench.currentPage(favorite.page).matches(query),
       );
@@ -114,6 +125,7 @@ class _WorkbenchPageState extends State<_WorkbenchPage> {
         page,
         widget.onOpenPage,
         pinned: favorite?.pinned ?? false,
+        showIdentifier: duplicates.contains((page.pluginTitle, page.title)),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           minimumSize: Size.square(PreviewStyle.targetSize),
@@ -121,8 +133,9 @@ class _WorkbenchPageState extends State<_WorkbenchPage> {
               ? () => _favoriteActions(page, favorite)
               : null,
           child: Icon(
-            CupertinoIcons.ellipsis_circle,
-            semanticLabel: '${page.title}收藏操作',
+            CupertinoIcons.ellipsis,
+            semanticLabel: '${page.pluginTitle} · ${page.title}收藏操作',
+            size: 19,
           ),
         ),
       );
@@ -171,7 +184,7 @@ class _WorkbenchPageState extends State<_WorkbenchPage> {
             ),
           if (otherPages.isNotEmpty)
             PreviewSection(
-              title: '插件页面',
+              title: matchingFavorites.isEmpty ? null : '其他页面',
               rows: [for (final page in otherPages) row(page)],
             )
           else if (_workbench.hasCatalog &&
@@ -217,23 +230,39 @@ class PluginFavoritesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final favorites = workbench.favorites
         .where((entry) => !workbench.isMissing(entry.page.id))
+        .take(4)
+        .map(
+          (entry) =>
+              (page: workbench.currentPage(entry.page), pinned: entry.pinned),
+        )
         .toList();
     if (favorites.isEmpty) return const SizedBox.shrink();
+    final duplicates = _duplicateTitles(favorites.map((entry) => entry.page));
     return PreviewSection(
       title: '常用插件',
       rows: [
-        for (final favorite in favorites.take(4))
+        for (final (:page, :pinned) in favorites)
           _pluginRow(
             context,
             workbench,
-            workbench.currentPage(favorite.page),
+            page,
             onOpenPage,
-            pinned: favorite.pinned,
+            pinned: pinned,
+            showIdentifier: duplicates.contains((page.pluginTitle, page.title)),
           ),
         PreviewRow(label: '打开插件工作台', onTap: onBrowse),
       ],
     );
   }
+}
+
+Set<(String, String)> _duplicateTitles(Iterable<PluginPage> pages) {
+  final seen = <(String, String)>{};
+  return {
+    for (final page in pages)
+      if (!seen.add((page.pluginTitle, page.title)))
+        (page.pluginTitle, page.title),
+  };
 }
 
 PreviewRow _pluginRow(
@@ -242,6 +271,7 @@ PreviewRow _pluginRow(
   PluginPage page,
   OpenWorkbenchPlugin onOpenPage, {
   required bool pinned,
+  required bool showIdentifier,
   Widget? trailing,
 }) {
   final availability = workbench.availability(page.id);
@@ -252,21 +282,21 @@ PreviewRow _pluginRow(
     PluginPageAvailability.failed => '读取失败',
     PluginPageAvailability.missing => '页面已不可用',
   };
+  final detail = [
+    if (page.title != page.pluginTitle) page.title,
+    if (showIdentifier) '${page.id.plugin}/${page.id.name}',
+    ?status,
+    ?page.description,
+  ];
   return PreviewRow(
     key: ValueKey(page.id),
-    label: page.title,
+    label: page.pluginTitle,
     leading: Icon(
       pinned ? CupertinoIcons.pin_fill : CupertinoIcons.square_grid_2x2,
       semanticLabel: pinned ? '已置顶' : null,
       size: 19,
     ),
-    detail: [
-      page.pluginTitle,
-      if (page.pluginTitle != page.id.plugin) page.id.plugin,
-      if (page.title != page.id.name) page.id.name,
-      ?status,
-      ?page.description,
-    ].join(' · '),
+    detail: detail.isEmpty ? null : detail.join(' · '),
     trailing: trailing,
     onTap: availability == PluginPageAvailability.available
         ? () {

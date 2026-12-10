@@ -57,8 +57,7 @@ class ExtensionsIndex extends StatelessWidget {
   Widget build(BuildContext context) => PreviewPage(
     title: '扩展',
     sections: [
-      PreviewSection(title: '插件工作台', rows: [pages]),
-      PreviewSection(title: '插件管理', rows: [installed, market]),
+      PreviewSection(title: '插件', rows: [pages, installed, market]),
       PreviewSection(title: 'AI 扩展', rows: ai),
       PreviewSection(title: '知识与自动化', rows: automation),
     ],

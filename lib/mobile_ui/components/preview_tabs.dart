@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 
 import 'glass_surface.dart';
 import 'preview_style.dart';
@@ -142,6 +143,22 @@ class _PreviewTabsState extends State<PreviewTabs> {
                   _navigator(index),
               ],
             ),
+            if (!keyboard &&
+                safe.bottom > 0 &&
+                defaultTargetPlatform == TargetPlatform.android)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: safe.bottom,
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: CupertinoColors.systemGroupedBackground.resolveFrom(
+                      context,
+                    ),
+                  ),
+                ),
+              ),
             if (!keyboard)
               Positioned(
                 left: safe.left + PreviewStyle.pageInset,

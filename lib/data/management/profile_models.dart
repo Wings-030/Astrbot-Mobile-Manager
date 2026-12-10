@@ -15,6 +15,7 @@ class ProfileModels {
     required this.schema,
     required this.primary,
     this.fallbacks,
+    this.modelNames = const {},
   });
 
   factory ProfileModels.fromConfig(ConfigMap config) {
@@ -55,8 +56,11 @@ class ProfileModels {
   final ProfileModelSchema schema;
   final String primary;
   final List<String>? fallbacks;
+  final Map<String, String> modelNames;
 
   bool get editable => schema != ProfileModelSchema.unsupported;
+
+  String displayName(String id) => modelNames[id] ?? id;
 }
 
 class ProfileModelsConflict implements Exception {

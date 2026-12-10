@@ -66,6 +66,7 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
     final theme = PreviewTheme.values.byName(_theme.name);
     return MaterialApp(
       title: 'Astrbot',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.light),
       darkTheme: ThemeData(brightness: Brightness.dark),
       themeMode: _theme,
@@ -77,14 +78,19 @@ class _AstrBotMobileAppState extends State<AstrBotMobileApp> {
       locale: const Locale('zh', 'CN'),
       builder: (context, child) => cupertino.CupertinoTheme(
         data: cupertino.CupertinoThemeData(brightness: theme.brightness),
-        child: PreviewChrome(
-          bottomInset: MediaQuery.paddingOf(context).bottom,
-          theme: theme,
-          glassMode: GlassMode.automatic,
-          reduceTransparency: false,
-          systemReduceTransparency: false,
-          highContrast: MediaQuery.highContrastOf(context),
-          child: child!,
+        child: Builder(
+          builder: (context) => DefaultTextStyle(
+            style: cupertino.CupertinoTheme.of(context).textTheme.textStyle,
+            child: PreviewChrome(
+              bottomInset: MediaQuery.paddingOf(context).bottom,
+              theme: theme,
+              glassMode: GlassMode.automatic,
+              reduceTransparency: false,
+              systemReduceTransparency: false,
+              highContrast: MediaQuery.highContrastOf(context),
+              child: child!,
+            ),
+          ),
         ),
       ),
       home: _ManagerHome(

@@ -1,6 +1,6 @@
 # AstrBot Mobile Manager · UI/UX V2
 
-Phase 1–6 已实施，Phase 7 尚未开始。各阶段的验证环境和待验项见[阶段路线图](phases/README.md)。
+Phase 1–7 已实施，Phase 7 已复验 Android 模拟器核心路径。各阶段的验证环境和待验项见[阶段路线图](phases/README.md)。
 
 - [Phase 1 · 公共组件与导航基础修复](phases/PHASE_1.md)已通过代码级验证和 Android 模拟器受控验收。
 - [Phase 2 · 四标签导航与一级页面重构](phases/PHASE_2.md)已通过隔离测试和 Android 打包，记录了四个一级页面的浅深色渲染。
@@ -8,6 +8,7 @@ Phase 1–6 已实施，Phase 7 尚未开始。各阶段的验证环境和待验
 - [Phase 4 · 配置系统与快捷模型切换](phases/PHASE_4.md)接入配置翻译、分组规则和首页模型切换。设备与真实服务端待手动验收。
 - [Phase 5 · 插件工作台与首页收藏](phases/PHASE_5.md)接入页面发现、收藏与置顶、概览常用插件和模块设置。真实插件及设备 WebUI 待手动验收。
 - [Phase 6 · 连接表单与会话交互优化](phases/PHASE_6.md)统一三种连接入口的分组表单，并为 Demo 和 Live 会话提供列表编辑、下拉刷新与删除确认。设备与真实服务端待手动验收。
+- [Phase 7 · 视觉打磨与最终整合](phases/PHASE_7.md)在 Android 模拟器操作 Demo 和受控 Live，打磨模型、日志和插件场景，复测 #13 连接恢复，并记录截图及待验范围。
 
 ## 文档入口
 
