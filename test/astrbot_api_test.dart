@@ -7,11 +7,15 @@ import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
 import 'package:astrbot_mobile_manager/core/api/dashboard_network.dart';
 import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/storage/connection_store.dart';
+import 'package:astrbot_mobile_manager/data/local/dashboard_database.dart';
 import 'package:astrbot_mobile_manager/data/management/live_core_management_repository.dart';
 import 'package:astrbot_mobile_manager/data/overview/live_log_repository.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
 import 'package:astrbot_mobile_manager/services/dashboard_auth.dart';
+import 'package:astrbot_mobile_manager/services/dashboard_session.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_store.dart';
@@ -527,7 +531,7 @@ void main() {
         expect(request.headers.value('authorization'), 'Bearer fixture-token');
         await _reply(request, {'version': '4.30.3'});
       });
-      final restored = _whenAuthChanges(auth, () => auth.authenticated);
+      final restored = _whenChanged(auth, () => auth.authenticated);
       connection.attach(profile, replacement.port);
       await restored;
       expect(auth.username, 'panel');
@@ -535,6 +539,67 @@ void main() {
       await auth.signOut();
       expect(auth.cacheIdentity, isNull);
       expect(await store.readDashboardCredential(profile.instanceId), isNull);
+    },
+  );
+
+  test(
+    'SSH account changes and both sign-out paths reset the embedded WebUI',
+    () async {
+      final logoutReceived = Completer<void>();
+      final finishLogout = Completer<void>();
+      dashboard.listen((request) async {
+        switch (request.uri.path) {
+          case '/api/v1/auth/logout':
+            logoutReceived.complete();
+            await finishLogout.future;
+            await _reply(request, {});
+          case '/api/v1/stats/version':
+            await _reply(request, {'version': '4.30.3'});
+          default:
+            await _loginFixture(request);
+        }
+      });
+      await store.writePin(profile.sshPinKey, connection.verifiedHostPin!);
+      await store.saveDashboardCredential(
+        profile.instanceId,
+        DashboardCredential(
+          username: 'first',
+          token: 'first-fixture-token',
+          hostPin: connection.verifiedHostPin!,
+        ),
+      );
+      final database = DashboardDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      var resets = 0;
+      final session = DashboardSession(
+        connection,
+        network,
+        profile,
+        database,
+        clearEmbeddedWebUi: () async {
+          resets++;
+        },
+      );
+      addTearDown(session.dispose);
+      await _whenChanged(session, () => session.verifiedChannel != null);
+      expect(session.username, 'first');
+      expect(resets, 0);
+
+      final channel = connection.channel;
+      final signOut = session.signOutFromSettings();
+      await logoutReceived.future.timeout(const Duration(seconds: 5));
+      expect(resets, 1);
+      finishLogout.complete();
+      await signOut;
+      expect(session.authenticated, isFalse);
+
+      await session.signIn('second', 'test-only');
+      expect(session.username, 'second');
+      expect(connection.channel, channel);
+      expect(resets, 2);
+
+      await session.signOut();
+      expect(resets, 3);
     },
   );
 
@@ -790,21 +855,18 @@ class _TestConnection extends ConnectionController {
   }
 }
 
-Future<void> _whenAuthChanges(
-  DashboardAuth auth,
-  bool Function() predicate,
-) async {
+Future<void> _whenChanged(Listenable source, bool Function() predicate) async {
   final done = Completer<void>();
   void check() {
     if (predicate() && !done.isCompleted) done.complete();
   }
 
-  auth.addListener(check);
+  source.addListener(check);
   try {
     check();
-    await done.future;
+    await done.future.timeout(const Duration(seconds: 5));
   } finally {
-    auth.removeListener(check);
+    source.removeListener(check);
   }
 }
 

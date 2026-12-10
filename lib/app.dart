@@ -19,6 +19,7 @@ import 'models/connection_profile.dart';
 import 'screens/connection/connection_screen.dart';
 import 'screens/connection/connection_status.dart';
 import 'screens/settings/settings_screen.dart';
+import 'screens/webui/webui_isolation.dart';
 import 'screens/webui/webui_screen.dart';
 import 'services/connection_controller.dart';
 import 'services/dashboard_session.dart';
@@ -118,6 +119,8 @@ class _ManagerHome extends StatefulWidget {
 }
 
 class _ManagerHomeState extends State<_ManagerHome> {
+  static const _webUiCleanupPendingKey = 'webui.cleanupPending';
+
   late final ConnectionController _connection;
   late final DashboardNetwork _network;
   final _database = DashboardDatabase.live();
@@ -125,6 +128,15 @@ class _ManagerHomeState extends State<_ManagerHome> {
   final _refresh = ValueNotifier(0);
   final _servers = ValueNotifier<SavedServers>((profiles: [], active: null));
   final _drafts = <String, ChatDrafts>{};
+  late final _webUiIsolation = WebUiIsolation(
+    unmount: _unmountWebUi,
+    clearWebsiteData: WebUiScreen.clearWebsiteData,
+    readPending: () async =>
+        await widget.store.preferences.getBool(_webUiCleanupPendingKey) ??
+        false,
+    writePending: (pending) =>
+        widget.store.preferences.setBool(_webUiCleanupPendingKey, pending),
+  );
   DashboardSession? _dashboard;
   bool _starting = true;
   bool _startupError = false;
@@ -133,7 +145,6 @@ class _ManagerHomeState extends State<_ManagerHome> {
   bool _showWebUi = false;
   bool _webUiOpened = false;
   ({int revision, String fragment})? _webUiEntry;
-  int? _pluginWebUiGeneration;
 
   ConnectionProfile? get _profile => _servers.value.active;
 
@@ -198,6 +209,9 @@ class _ManagerHomeState extends State<_ManagerHome> {
       profile,
       _database,
       drafts: _drafts.putIfAbsent(profile.instanceId, ChatDrafts.new),
+      clearEmbeddedWebUi: () async {
+        await _webUiIsolation.invalidate();
+      },
     );
     if (!_connection.foreground) _dashboard?.suspend();
     unawaited(_connection.start(profile, connect: connect));
@@ -208,17 +222,25 @@ class _ManagerHomeState extends State<_ManagerHome> {
     setState(() {
       _dashboard?.dispose();
       _dashboard = null;
-      _showWebUi = false;
-      _webUiOpened = false;
-      _webUiEntry = null;
-      _pluginWebUiGeneration = null;
+      _resetWebUi();
     });
+    final website = clearWebsite ? _webUiIsolation.invalidate() : null;
     await closing;
-    if (clearWebsite) {
-      // Wait for the old WebView to leave the widget tree before clearing data.
-      await WidgetsBinding.instance.endOfFrame;
-      await WebUiScreen.clearWebsiteData();
+    if (website != null && !await website) {
+      throw StateError('无法清理内嵌 WebUI 登录数据。');
     }
+  }
+
+  void _resetWebUi() {
+    _showWebUi = false;
+    _webUiOpened = false;
+    _webUiEntry = null;
+  }
+
+  Future<void> _unmountWebUi() async {
+    if (!mounted) return;
+    if (_webUiOpened) setState(_resetWebUi);
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   Future<void> _update(
@@ -487,6 +509,23 @@ class _ManagerHomeState extends State<_ManagerHome> {
       if (mounted) await _message('无法打开系统浏览器。');
       return;
     }
+    if (dashboard == null || dashboard.restoring) return;
+    final account = dashboard.accountGeneration;
+    final clean = await _webUiIsolation.ensureClean();
+    if (!mounted ||
+        _changing ||
+        !identical(_dashboard, dashboard) ||
+        dashboard.restoring ||
+        dashboard.accountGeneration != account ||
+        _connection.channel != channel ||
+        (fragment != null && dashboard.verifiedChannel != channel)) {
+      return;
+    }
+    if (!clean) {
+      await _message('无法清理内嵌 WebUI 登录数据。请重试打开。');
+      return;
+    }
+    if (_webUiIsolation.blocked) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       if (fragment != null) {
@@ -494,10 +533,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
           revision: (_webUiEntry?.revision ?? 0) + 1,
           fragment: fragment,
         );
-        _pluginWebUiGeneration = dashboard?.accountGeneration;
       } else {
         _webUiEntry = null;
-        _pluginWebUiGeneration = null;
       }
       _showWebUi = true;
       _webUiOpened = true;
@@ -535,14 +572,11 @@ class _ManagerHomeState extends State<_ManagerHome> {
           dashboard != null &&
           !_connection.trustBlocked &&
           (origin != null || showCachedDashboard);
-      final webUiCurrent =
-          _pluginWebUiGeneration == null ||
-          _pluginWebUiGeneration == dashboard?.accountGeneration;
       final keepWebUi =
           _webUiOpened &&
           origin != null &&
           !_connection.trustBlocked &&
-          webUiCurrent;
+          !_webUiIsolation.blocked;
       final showWebUi = showDashboard && keepWebUi && _showWebUi;
       return IndexedStack(
         index: showWebUi ? 1 : (showDashboard ? 0 : 2),
@@ -617,6 +651,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   onClose: () => setState(() => _showWebUi = false),
                   refresh: _refresh,
                   entry: _webUiEntry,
+                  onRetire: _webUiIsolation.retire,
                 ),
               ),
               if (!connected) _connectionStatus(),

@@ -27,7 +27,9 @@ class DashboardSession extends ChangeNotifier {
     this.profile,
     this._database, {
     ChatDrafts? drafts,
+    Future<void> Function()? clearEmbeddedWebUi,
   }) : _drafts = drafts ?? ChatDrafts(),
+       _clearEmbeddedWebUi = profile.usesSsh ? clearEmbeddedWebUi : null,
        _auth = DashboardAuth(connection.store, network, profile.instanceId) {
     _api = AstrBotApi(network, _auth);
     pluginWorkbench = PluginWorkbench(
@@ -69,6 +71,8 @@ class DashboardSession extends ChangeNotifier {
   late final ChatFilesRepository chatFiles;
   late final ChatCommunicationRepository chatCommunication;
   final ChatDrafts _drafts;
+  final Future<void> Function()? _clearEmbeddedWebUi;
+  ({String username, String hostPin})? _webUiIdentity;
   AccountScope? _scope;
   int _scopeGeneration = 0;
   bool _wasAuthenticated = false;
@@ -148,7 +152,17 @@ class DashboardSession extends ChangeNotifier {
   }
 
   void _changed() {
-    final identity = connection.trustBlocked ? null : _auth.cacheIdentity;
+    final account = _auth.cacheIdentity;
+    final previous = _webUiIdentity;
+    _webUiIdentity = account;
+    // Restoring the saved identity at launch keeps that account's website
+    // session. An interactive sign-in or loss of an identity resets it.
+    if (previous != account &&
+        (previous != null || _auth.authenticated) &&
+        _signOutInProgress == null) {
+      unawaited(_clearEmbeddedWebUi?.call());
+    }
+    final identity = connection.trustBlocked ? null : account;
     final scope = identity == null
         ? null
         : accountScope(profile.instanceId, identity.username, identity.hostPin);
@@ -197,29 +211,30 @@ class DashboardSession extends ChangeNotifier {
     String? code,
   }) => _auth.upgradePassword(name, current, next, code: code);
 
-  Future<void> signOutFromSettings() async {
-    try {
-      await _auth.notifyLogout();
-    } on AstrBotApiException {
-      // Local sign-out also works if the verified connection has gone away.
-    } finally {
-      await signOut();
-    }
-  }
+  Future<void> signOutFromSettings() => _signOut(notifyServer: true);
 
-  Future<void> signOut() =>
-      _signOutInProgress ??= Future<void>.microtask(_clearSession)
+  Future<void> signOut() => _signOut(notifyServer: false);
+
+  Future<void> _signOut({required bool notifyServer}) => _signOutInProgress ??=
+      Future<void>.microtask(() => _clearSession(notifyServer: notifyServer))
           .whenComplete(() {
             _signOutInProgress = null;
             if (!_disposed) notifyListeners();
           });
 
-  Future<void> _clearSession() async {
-    // Auth invalidation is synchronous, so an in-flight read loses its lease
-    // before cache removal starts. Try both stores even if either fails.
-    _drafts.clear();
-    final credentials = _auth.signOut();
-    await Future.wait([credentials, _clearCache()]);
+  Future<void> _clearSession({required bool notifyServer}) async {
+    final website = _clearEmbeddedWebUi?.call();
+    try {
+      if (notifyServer) await _auth.notifyLogout();
+    } on AstrBotApiException {
+      // Local sign-out also works if the verified connection has gone away.
+    } finally {
+      // Auth invalidation is synchronous, so an in-flight read loses its lease
+      // before cache removal starts. Clean each store even if another fails.
+      _drafts.clear();
+      final credentials = _auth.signOut();
+      await Future.wait([credentials, _clearCache(), ?website]);
+    }
   }
 
   Future<void> _clearCache() async {

@@ -225,6 +225,11 @@ void main() {
         network,
         secondProfile,
         database,
+        clearEmbeddedWebUi: () async {
+          fail(
+            'Direct connection sign-out must not clear embedded website data',
+          );
+        },
       );
       addTearDown(second.dispose);
       await _waitForVerified(second);

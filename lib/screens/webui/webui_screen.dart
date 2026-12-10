@@ -18,6 +18,7 @@ class WebUiScreen extends StatefulWidget {
     this.onClose,
     required this.refresh,
     this.entry,
+    this.onRetire,
   });
 
   final Uri origin;
@@ -26,6 +27,7 @@ class WebUiScreen extends StatefulWidget {
   final VoidCallback? onClose;
   final ValueNotifier<int> refresh;
   final ({int revision, String fragment})? entry;
+  final void Function(Future<void> Function())? onRetire;
 
   static Future<void> clearWebsiteData() async {
     final browser = WebViewController();
@@ -48,6 +50,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
   bool _loading = true;
   bool _goingBack = false;
   bool _canGoBack = false;
+  Future<void>? _retirement;
 
   @override
   void initState() {
@@ -62,6 +65,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
   Future<void> _setup() async {
     try {
       await _browser.setJavaScriptMode(JavaScriptMode.unrestricted);
+      if (!mounted) return;
       await _browser.setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
@@ -86,6 +90,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
             }
           },
           onUrlChange: (url) {
+            if (!mounted) return;
             final page = Uri.tryParse(url.url ?? '');
             if (page != null && isDashboardUri(widget.origin, page)) {
               _lastPage = page;
@@ -113,13 +118,13 @@ class _WebUiScreenState extends State<WebUiScreen> {
         await platform.setAllowFileAccess(false);
         await platform.setGeolocationEnabled(false);
         await platform.setOnShowFileSelector((params) async {
-          if (!widget.online) return [];
+          if (!mounted || !widget.online) return [];
           try {
-            return await webFiles.invokeListMethod<String>('pickFiles', {
-                  'accept': params.acceptTypes,
-                  'multiple': params.mode == FileSelectorMode.openMultiple,
-                }) ??
-                [];
+            final files = await webFiles.invokeListMethod<String>('pickFiles', {
+              'accept': params.acceptTypes,
+              'multiple': params.mode == FileSelectorMode.openMultiple,
+            });
+            return mounted && widget.online ? files ?? [] : [];
           } on PlatformException {
             _message('无法打开系统文件选择器。');
             return [];
@@ -136,6 +141,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
         await downloads.attach();
       } else if (platform is WebKitWebViewController) {
         await platform.setAllowsBackForwardNavigationGestures(true);
+        if (!mounted) return;
         await webFiles.invokeMethod<void>('attach', {
           'id': platform.webViewIdentifier,
           'port': widget.origin.port,
@@ -273,6 +279,31 @@ class _WebUiScreenState extends State<WebUiScreen> {
     }
   }
 
+  Future<void> _retire() =>
+      _retirement ??= _unloadPage().onError((Object error, StackTrace stack) {
+        _retirement = null;
+        Error.throwWithStackTrace(error, stack);
+      });
+
+  Future<void> _unloadPage() async {
+    const blankPage = 'about:blank';
+    final unloaded = Completer<void>();
+    // A detached platform view can outlive its Flutter widget. Replace the
+    // old document before clearing the shared cookie and storage stores.
+    await _browser.setNavigationDelegate(
+      NavigationDelegate(
+        onNavigationRequest: (request) => request.url == blankPage
+            ? NavigationDecision.navigate
+            : NavigationDecision.prevent,
+        onPageFinished: (url) {
+          if (url == blankPage && !unloaded.isCompleted) unloaded.complete();
+        },
+      ),
+    );
+    await _browser.loadRequest(Uri.parse(blankPage));
+    await unloaded.future.timeout(const Duration(seconds: 5));
+  }
+
   @override
   void dispose() {
     widget.refresh.removeListener(_refresh);
@@ -285,6 +316,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
             .then<void>((_) {}, onError: (Object _, StackTrace _) {}),
       );
     }
+    widget.onRetire?.call(_retire);
     super.dispose();
   }
 
