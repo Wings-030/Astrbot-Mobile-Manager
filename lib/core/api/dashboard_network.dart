@@ -11,7 +11,7 @@ import 'package:dio/io.dart';
 
 import '../../services/connection_controller.dart';
 import 'dashboard_protocol.dart';
-import 'direct_connection.dart';
+import 'dashboard_probe.dart';
 
 typedef DashboardAuthorization = ({
   String token,

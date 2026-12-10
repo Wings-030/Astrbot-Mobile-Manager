@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import '../core/api/direct_connection.dart';
+import '../core/api/dashboard_probe.dart';
 import '../core/ssh/ssh_connector.dart';
 import '../core/storage/connection_store.dart';
 import '../core/tunnel/local_tunnel.dart';
@@ -66,7 +66,7 @@ class ConnectionController extends ChangeNotifier {
   Completer<bool>? _trust;
   LocalTunnel? _tunnel;
   SshSession? _session;
-  DirectConnection? _direct;
+  DashboardProbe? _dashboardProbe;
   VoidCallback? _cancelSshAttempt;
 
   Future<void> start(
@@ -98,6 +98,9 @@ class ConnectionController extends ChangeNotifier {
       return Future<void>.value();
     }
     if (_attempt case final pending?) return pending;
+    if (phase == ConnectionPhase.retrying && _dashboardProbe != null) {
+      return _check();
+    }
     final generation = _generation;
     late final Future<void> attempt;
     attempt =
@@ -129,9 +132,14 @@ class ConnectionController extends ChangeNotifier {
     try {
       if (!_current(generation)) return;
       if (!selected.usesSsh) {
-        final direct = _direct = DirectConnection(selected);
-        await direct.check();
-        if (_current(generation)) _connected(direct.address);
+        final address = parseDashboardAddress(
+          selected.method,
+          selected.address.toString(),
+        );
+        await _verifyDashboard(
+          DashboardProbe(address, fingerprint: selected.certificateFingerprint),
+          generation,
+        );
         return;
       }
       final credentials = await _loadCredentials(selected);
@@ -186,9 +194,12 @@ class ConnectionController extends ChangeNotifier {
         // An active tunnel still works if the next launch cannot reuse its origin.
       }
       if (!_current(generation)) return;
-      _connected(tunnel.uri);
+      await _verifyDashboard(
+        DashboardProbe(tunnel.uri, viaSsh: true),
+        generation,
+      );
     } on ConnectionFailure catch (error) {
-      if (_current(generation)) _failed(error.problem);
+      if (_current(generation)) _probeFailed(error.problem);
     } on FormatException {
       if (_current(generation)) _failed(ConnectionProblem.invalidDashboard);
     } catch (_) {
@@ -196,9 +207,17 @@ class ConnectionController extends ChangeNotifier {
     }
   }
 
+  Future<void> _verifyDashboard(DashboardProbe probe, int generation) async {
+    _dashboardProbe = probe;
+    await probe.check();
+    if (_current(generation)) _connected(probe.address);
+  }
+
   void _connected(Uri address) {
+    _retry?.cancel();
     _retries = 0;
     uri = address;
+    problem = null;
     phase = ConnectionPhase.connected;
     _startHeartbeat();
     _notify();
@@ -281,33 +300,57 @@ class ConnectionController extends ChangeNotifier {
     _heartbeat?.cancel();
     _heartbeat = null;
     _checking = null;
-    _direct?.close();
-    _tunnel?.cancelDashboardCheck();
+    _dashboardProbe?.close();
   }
 
   Future<void> _check() {
-    if (!_foreground || phase != ConnectionPhase.connected) {
+    final probe = _dashboardProbe;
+    if (!_foreground || probe == null) {
       return Future.value();
     }
-    return _checking ??= _probeChannel(_generation, _foregroundRevision);
+    if (_checking case final pending?) return pending;
+    late final Future<void> checking;
+    checking = _probeChannel(probe, _generation, _foregroundRevision)
+        .whenComplete(() {
+          if (identical(_checking, checking)) _checking = null;
+        });
+    return _checking = checking;
   }
 
-  Future<void> _probeChannel(int generation, int revision) async {
+  Future<void> _probeChannel(
+    DashboardProbe probe,
+    int generation,
+    int revision,
+  ) async {
     bool current() => _current(generation) && revision == _foregroundRevision;
 
     try {
-      if (_direct case final direct?) {
-        await direct.check();
-      } else {
-        await _tunnel!.checkDashboard();
+      await probe.check();
+      if (current() && phase == ConnectionPhase.retrying) {
+        _connected(probe.address);
       }
     } on ConnectionFailure catch (error) {
-      if (current()) _failed(error.problem);
+      if (current()) _probeFailed(error.problem);
     } catch (_) {
       if (current()) _failed(ConnectionProblem.lost);
-    } finally {
-      if (current()) _checking = null;
     }
+  }
+
+  void _probeFailed(ConnectionProblem failure) {
+    final retryApi =
+        failure == ConnectionProblem.dashboardApiUnavailable ||
+        (failure == ConnectionProblem.invalidDashboard &&
+            phase != ConnectionPhase.connecting);
+    if (!retryApi) {
+      _failed(failure);
+      return;
+    }
+    if (phase == ConnectionPhase.connected) _generation++;
+    _stopHeartbeat();
+    problem = failure;
+    phase = ConnectionPhase.retrying;
+    _scheduleRetry();
+    _notify();
   }
 
   void _lost(SshSession session) {
@@ -336,18 +379,22 @@ class ConnectionController extends ChangeNotifier {
     };
     if (_requested && transient) {
       phase = ConnectionPhase.retrying;
-      if (_foreground) {
-        final seconds = min(30, 2 << min(_retries++, 4));
-        final delay = Duration(
-          milliseconds: seconds * 1000 + Random().nextInt(500),
-        );
-        _retry = Timer(delay, () => unawaited(_connect()));
-      }
+      _scheduleRetry();
     } else {
       phase = ConnectionPhase.error;
     }
     if (failure != ConnectionProblem.hostKeyChanged) hostKey = null;
     _notify();
+  }
+
+  void _scheduleRetry() {
+    _retry?.cancel();
+    if (!_requested || !_foreground) return;
+    final seconds = min(30, 2 << min(_retries++, 4));
+    final delay = Duration(
+      milliseconds: seconds * 1000 + Random().nextInt(500),
+    );
+    _retry = Timer(delay, () => unawaited(_connect()));
   }
 
   void _stopAttempt() {
@@ -362,7 +409,7 @@ class ConnectionController extends ChangeNotifier {
     final cancel = _cancelSshAttempt;
     _cancelSshAttempt = null;
     cancel?.call();
-    _direct = null;
+    _dashboardProbe = null;
     _tunnel?.detach();
     final session = _session;
     _session = null;

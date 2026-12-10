@@ -7,6 +7,7 @@ import 'package:astrbot_mobile_manager/mobile_ui/components/dashboard_shell.dart
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_style.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/connected/live_dashboard.dart';
+import 'package:astrbot_mobile_manager/models/connection_problem.dart';
 import 'package:astrbot_mobile_manager/models/connection_profile.dart';
 import 'package:astrbot_mobile_manager/services/connection_controller.dart';
 import 'package:astrbot_mobile_manager/services/dashboard_session.dart';
@@ -92,6 +93,9 @@ class _Repository extends ChangeNotifier implements OverviewRepository {
 class _Connection extends Fake implements ConnectionController {
   @override
   ConnectionPhase get phase => ConnectionPhase.connected;
+
+  @override
+  ConnectionProblem? problem;
 }
 
 class _Session extends Fake implements DashboardSession {
@@ -292,6 +296,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('连接中断'), findsOneWidget);
+      session.connection.problem = ConnectionProblem.dashboardApiUnavailable;
+      session.updateOverview(session.overviewRepository.state);
+      await tester.pumpAndSettle();
+      expect(find.text('面板 API 暂不可用'), findsOneWidget);
       expect(find.textContaining('缓存 · 已过期'), findsOneWidget);
       await _tap(tester, _row('资源监控'));
       expect(find.text('8.0%'), findsOneWidget);

@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 
 import '../../models/connection_problem.dart';
-import '../../models/connection_profile.dart';
 
 /// The probe, native HTTP pool and WebSocket handshake share this policy.
 HttpClient dashboardHttpClient(Uri origin, {String? certificateFingerprint}) {
@@ -31,17 +30,18 @@ HttpClient dashboardHttpClient(Uri origin, {String? certificateFingerprint}) {
   return client;
 }
 
-class DirectConnection {
-  DirectConnection(ConnectionProfile profile)
-    : address = parseDashboardAddress(
-        profile.method,
-        profile.address.toString(),
-      ),
-      fingerprint = profile.certificateFingerprint;
+/// Checks API availability independently of the user's Dashboard session.
+class DashboardProbe {
+  DashboardProbe(this.address, {this.fingerprint, this.viaSsh = false});
 
   final Uri address;
   final String? fingerprint;
+  final bool viaSsh;
   HttpClient? _probe;
+
+  ConnectionProblem get _unreachable => viaSsh
+      ? ConnectionProblem.dashboardUnavailable
+      : ConnectionProblem.directUnreachable;
 
   Future<void> check() async {
     const timeout = Duration(seconds: 8);
@@ -62,22 +62,24 @@ class DirectConnection {
     } on SocketException catch (error) {
       final code = error.osError?.errorCode;
       throw ConnectionFailure(
-        code == 1 || code == 13
+        !viaSsh && (code == 1 || code == 13)
             ? ConnectionProblem.networkPermission
-            : ConnectionProblem.directUnreachable,
+            : _unreachable,
       );
     } on UnsupportedError {
-      throw const ConnectionFailure(ConnectionProblem.cleartextBlocked);
+      throw ConnectionFailure(
+        viaSsh ? _unreachable : ConnectionProblem.cleartextBlocked,
+      );
     } on StateError {
       throw ConnectionFailure(
-        address.scheme == 'http'
+        !viaSsh && address.scheme == 'http'
             ? ConnectionProblem.cleartextBlocked
-            : ConnectionProblem.directUnreachable,
+            : _unreachable,
       );
     } on TimeoutException {
-      throw const ConnectionFailure(ConnectionProblem.directUnreachable);
+      throw ConnectionFailure(_unreachable);
     } on HttpException {
-      throw const ConnectionFailure(ConnectionProblem.directUnreachable);
+      throw ConnectionFailure(_unreachable);
     } on FormatException {
       throw const ConnectionFailure(ConnectionProblem.invalidDashboard);
     } finally {
@@ -96,7 +98,9 @@ class DirectConnection {
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       final response = await request.close();
       if (response.statusCode >= 500) {
-        throw const ConnectionFailure(ConnectionProblem.directUnreachable);
+        throw const ConnectionFailure(
+          ConnectionProblem.dashboardApiUnavailable,
+        );
       }
       if (response.statusCode == 404 || response.statusCode == 405) {
         await _body(response);

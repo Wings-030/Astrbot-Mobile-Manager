@@ -18,45 +18,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_store.dart';
 
 void main() {
-  test('Direct connection uses the unauthenticated legacy probe and rejects redirects', () async {
-    final requests = <String>[];
-    var redirect = false;
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => server.close(force: true));
-    server.listen((request) async {
-      expect(request.headers.value('authorization'), isNull);
-      requests.add(request.uri.path);
-      if (redirect) {
-        request.response.statusCode = HttpStatus.found;
-        request.response.headers.set(HttpHeaders.locationHeader, '/unexpected');
-        await request.response.close();
-      } else if (request.uri.path == '/api/v1/auth/setup-status') {
-        await _reply(request, {}, status: 404);
-      } else {
-        expect(request.uri.path, '/api/auth/setup-status');
-        await _reply(request, {'setup_required': false});
-      }
-    });
+  test(
+    'Direct connection requires an AstrBot API response without credentials',
+    () async {
+      final requests = <String>[];
+      var redirect = false;
+      var html = false;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        expect(request.headers.value('authorization'), isNull);
+        requests.add(request.uri.path);
+        if (redirect) {
+          request.response.statusCode = HttpStatus.found;
+          request.response.headers.set(
+            HttpHeaders.locationHeader,
+            '/unexpected',
+          );
+          await request.response.close();
+        } else if (html) {
+          request.response.headers.contentType = ContentType.html;
+          request.response.write('<html>Dashboard</html>');
+          await request.response.close();
+        } else if (request.uri.path == '/api/v1/auth/setup-status') {
+          await _reply(request, {}, status: 404);
+        } else {
+          expect(request.uri.path, '/api/auth/setup-status');
+          await _reply(request, {'setup_required': true});
+        }
+      });
 
-    final store = testStore();
-    final controller = ConnectionController(store, SshConnector(store));
-    addTearDown(controller.dispose);
-    final profile = _directProfile('local', server.port);
-    await HttpOverrides.runWithHttpOverrides(() async {
-      await controller.start(profile);
-      expect(controller.channel?.address, profile.address!.replace(path: '/'));
-      expect(controller.verifiedHostPin, profile.directTrust);
-      expect(requests, ['/api/v1/auth/setup-status', '/api/auth/setup-status']);
+      final store = testStore();
+      final controller = ConnectionController(store, SshConnector(store));
+      addTearDown(controller.dispose);
+      final profile = _directProfile('local', server.port);
+      await HttpOverrides.runWithHttpOverrides(() async {
+        await controller.start(profile);
+        expect(
+          controller.channel?.address,
+          profile.address!.replace(path: '/'),
+        );
+        expect(controller.verifiedHostPin, profile.directTrust);
+        expect(requests, [
+          '/api/v1/auth/setup-status',
+          '/api/auth/setup-status',
+        ]);
 
-      redirect = true;
-      requests.clear();
-      await controller.start(profile);
-      expect(controller.phase, ConnectionPhase.error);
-      expect(controller.problem, ConnectionProblem.invalidDashboard);
-      expect(controller.channel, isNull);
-      expect(requests, ['/api/v1/auth/setup-status']);
-    }, _LoopbackTransport({server.port}));
-  });
+        redirect = true;
+        requests.clear();
+        await controller.start(profile);
+        expect(controller.phase, ConnectionPhase.error);
+        expect(controller.problem, ConnectionProblem.invalidDashboard);
+        expect(controller.channel, isNull);
+        expect(requests, ['/api/v1/auth/setup-status']);
+
+        redirect = false;
+        html = true;
+        requests.clear();
+        await controller.start(profile);
+        expect(controller.phase, ConnectionPhase.error);
+        expect(controller.problem, ConnectionProblem.invalidDashboard);
+        expect(controller.channel, isNull);
+        expect(requests, ['/api/v1/auth/setup-status']);
+      }, _LoopbackTransport({server.port}));
+    },
+  );
 
   test('Backgrounded direct connection and health probes are replaced on foreground', () async {
     final connectProbeStarted = Completer<void>();

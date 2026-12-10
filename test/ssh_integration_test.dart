@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:astrbot_mobile_manager/core/api/dashboard_probe.dart';
 import 'package:astrbot_mobile_manager/core/ssh/ssh_connector.dart';
 import 'package:astrbot_mobile_manager/core/tunnel/local_tunnel.dart';
 import 'package:astrbot_mobile_manager/models/connection_problem.dart';
@@ -33,16 +34,30 @@ void main() {
     () {
       late HttpServer dashboard;
       late _Fixture fixture;
-      var failNextDashboardProbe = false;
+      var apiAvailable = true;
 
       Future<void> serve(HttpRequest request) async {
-        if (request.uri.path == '/' && failNextDashboardProbe) {
-          failNextDashboardProbe = false;
-          request.response.statusCode = HttpStatus.serviceUnavailable;
-          await request.response.close();
-          return;
+        if (request.uri.path == '/api/v1/auth/setup-status') {
+          expect(
+            request.headers.value(HttpHeaders.authorizationHeader),
+            isNull,
+          );
+          final response = request.response;
+          if (apiAvailable) {
+            response.headers.contentType = ContentType.json;
+            response.write(
+              jsonEncode({
+                'status': 'ok',
+                'data': {'setup_required': false},
+              }),
+            );
+          } else {
+            response.statusCode = HttpStatus.serviceUnavailable;
+          }
+          await response.close();
+        } else {
+          await _serve(request);
         }
-        await _serve(request);
       }
 
       setUpAll(() async {
@@ -55,6 +70,8 @@ void main() {
         await fixture.stop();
         await dashboard.close(force: true);
       });
+
+      setUp(() => apiAvailable = true);
 
       ConnectionProfile profile({
         Authentication method = Authentication.password,
@@ -193,32 +210,31 @@ void main() {
         );
       });
 
-      test(
-        'SSH forwarding policy rejection and dashboard HTTP error are distinct',
-        () async {
-          final selected = profile();
-          final session = await SshConnector(testStore())
-              .connect(selected, password, (_) async => true);
-          addTearDown(session.close);
-          final tunnel = await LocalTunnel.bind();
-          addTearDown(tunnel.close);
-          await expectLater(
-            tunnel.attach(session, profile(port: dashboard.port == 1 ? 2 : 1)),
-            throwsA(failure(ConnectionProblem.forwardingDenied)),
-          );
-          await tunnel.attach(session, selected);
-          await dashboard.close(force: true);
-          await expectLater(
-            tunnel.checkDashboard(),
-            throwsA(failure(ConnectionProblem.dashboardUnavailable)),
-          );
-          dashboard = await HttpServer.bind(
-            InternetAddress.loopbackIPv4,
-            selected.dashboardPort,
-          );
-          dashboard.listen(serve);
-        },
-      );
+      test('SSH forwarding policy rejection and unavailable dashboard are distinct', () async {
+        final selected = profile();
+        final session = await SshConnector(testStore())
+            .connect(selected, password, (_) async => true);
+        addTearDown(session.close);
+        final tunnel = await LocalTunnel.bind();
+        addTearDown(tunnel.close);
+        await expectLater(
+          tunnel.attach(session, profile(port: dashboard.port == 1 ? 2 : 1)),
+          throwsA(failure(ConnectionProblem.forwardingDenied)),
+        );
+        await tunnel.attach(session, selected);
+        final probe = DashboardProbe(tunnel.uri, viaSsh: true);
+        await probe.check();
+        await dashboard.close(force: true);
+        await expectLater(
+          probe.check(),
+          throwsA(failure(ConnectionProblem.dashboardUnavailable)),
+        );
+        dashboard = await HttpServer.bind(
+          InternetAddress.loopbackIPv4,
+          selected.dashboardPort,
+        );
+        dashboard.listen(serve);
+      });
 
       test(
         'A dropped SSH connection recovers on foreground with the same origin',
@@ -290,11 +306,12 @@ void main() {
         },
       );
 
-      test('A failed Dashboard probe reconnects SSH on foreground with the same origin', () async {
+      test('An API outage with a working homepage recovers over the same SSH tunnel', () async {
         final selected = profile();
         final store = testStore();
         await store.save(selected, password);
-        final controller = ConnectionController(store, SshConnector(store));
+        final connector = _CountingConnector(store);
+        final controller = ConnectionController(store, connector);
         addTearDown(controller.dispose);
         controller.addListener(() {
           if (controller.hostKey case final key? when key.expected == null) {
@@ -302,22 +319,48 @@ void main() {
           }
         });
 
+        apiAvailable = false;
         await controller.start(selected);
+        expect(controller.phase, ConnectionPhase.retrying);
+        expect(controller.problem, ConnectionProblem.dashboardApiUnavailable);
+        expect(controller.channel, isNull);
+
+        // The automatic retry checks the API again without re-authenticating SSH.
+        apiAvailable = true;
+        await _waitFor(controller, ConnectionPhase.connected);
         final original = controller.channel!;
         final pin = controller.verifiedHostPin;
+
+        final client = HttpClient()..findProxy = (_) => 'DIRECT';
+        addTearDown(() => client.close(force: true));
+        final response = await (await client.getUrl(original.address)).close();
+        expect(response.statusCode, HttpStatus.ok);
+        expect(response.headers.contentType?.mimeType, 'text/html');
+        await response.drain<void>();
+
         await controller.setForeground(false);
-        failNextDashboardProbe = true;
+        apiAvailable = false;
         await controller
             .setForeground(true)
             .timeout(const Duration(seconds: 5));
-        expect(failNextDashboardProbe, isFalse);
+        expect(controller.phase, ConnectionPhase.retrying);
+        expect(controller.problem, ConnectionProblem.dashboardApiUnavailable);
+        expect(controller.channel, isNull);
+        expect(controller.uri, original.address);
+        expect(connector.attempts, 1);
+
+        await controller.setForeground(false);
+        apiAvailable = true;
+        await controller.setForeground(true);
         expect(controller.phase, ConnectionPhase.connected);
+        expect(controller.problem, isNull);
         expect(
           controller.channel!.generation,
           greaterThan(original.generation),
         );
         expect(controller.channel!.address, original.address);
         expect(controller.verifiedHostPin, pin);
+        expect(connector.attempts, 1);
       });
     },
     skip: Platform.environment['ASTRBOT_SSH_TEST'] != '1'
@@ -370,10 +413,35 @@ Future<void> _serve(HttpRequest request) async {
     await response.addStream(request);
   } else if (path == '/protected') {
     response.statusCode = HttpStatus.unauthorized;
+  } else if (path == '/') {
+    response.headers.contentType = ContentType.html;
+    response.write('<html>Dashboard</html>');
   } else {
     response.write(path);
   }
   await response.close();
+}
+
+class _CountingConnector extends SshConnector {
+  _CountingConnector(super.store);
+
+  int attempts = 0;
+
+  @override
+  Future<SshSession> connect(
+    ConnectionProfile profile,
+    SshCredentials credentials,
+    AskHostTrust askHostTrust, {
+    void Function(void Function())? onAbortAvailable,
+  }) {
+    attempts++;
+    return super.connect(
+      profile,
+      credentials,
+      askHostTrust,
+      onAbortAvailable: onAbortAvailable,
+    );
+  }
 }
 
 class _DelayedConnector extends SshConnector {

@@ -6,6 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../core/api/astrbot_api.dart';
 import '../../data/management/live_core_management_repository.dart';
 import '../../data/management/profile_models.dart';
+import '../../models/connection_problem.dart';
 import '../../services/connection_controller.dart';
 import '../components/dashboard_shell.dart';
 import '../components/preview_page.dart';
@@ -53,6 +54,11 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
   LiveProfileModelsRepository? _profileModels;
 
   DashboardSession get _session => widget.session;
+
+  String get _offlineStatus =>
+      _session.connection.problem == ConnectionProblem.dashboardApiUnavailable
+      ? '面板 API 暂不可用'
+      : '连接中断';
 
   @override
   void initState() {
@@ -222,6 +228,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
       return OverviewPage(
         repository: repository,
         instanceLabel: _session.profile.displayName,
+        offlineStatus: _offlineStatus,
         onOpenMore: () => DashboardTab.more.select(context),
         workbench: workbench,
         pluginsSection: workbench == null
@@ -356,7 +363,7 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
         )
       else
         PreviewStatusCard(
-          status: '连接中断',
+          status: _offlineStatus,
           color: CupertinoColors.systemRed,
           detail: _session.profile.endpointLabel,
         ),

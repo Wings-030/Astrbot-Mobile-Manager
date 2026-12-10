@@ -27,6 +27,7 @@ class OverviewPage extends StatelessWidget {
     this.onOpenService,
     this.workbench,
     this.pluginsSection,
+    this.offlineStatus = '连接中断',
     this.extraSections = const [],
   });
 
@@ -43,6 +44,7 @@ class OverviewPage extends StatelessWidget {
   final ValueChanged<ServiceCategory>? onOpenService;
   final PluginWorkbench? workbench;
   final Widget? pluginsSection;
+  final String offlineStatus;
   final List<Widget> extraSections;
 
   @override
@@ -53,7 +55,10 @@ class OverviewPage extends StatelessWidget {
       final data = state.data;
       final stale = !state.online || state.cached || state.expired;
       final (status, color) = switch (state) {
-        OverviewState(online: false) => ('连接中断', CupertinoColors.systemRed),
+        OverviewState(online: false) => (
+          offlineStatus,
+          CupertinoColors.systemRed,
+        ),
         OverviewState(problem: _?) => ('读取失败', CupertinoColors.systemOrange),
         OverviewState(data: null) => ('正在读取服务器数据', CupertinoColors.systemGrey),
         _ when state.expired => ('概览数据已过期', CupertinoColors.systemOrange),

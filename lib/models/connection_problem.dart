@@ -8,6 +8,7 @@ enum ConnectionProblem {
   handshake,
   forwardingDenied,
   dashboardUnavailable,
+  dashboardApiUnavailable,
   lost,
   storage,
   localListener,
