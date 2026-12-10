@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import 'package:astrbot_mobile_manager/main_preview.dart' as preview;
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_data.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_management.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/demo/demo_store.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/management/managed_form.dart';
+import 'package:astrbot_mobile_manager/mobile_ui/preview_app.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +35,7 @@ Future<void> _back(WidgetTester tester) async {
 Future<void> _launch(WidgetTester tester, String tab) async {
   await tester.binding.setSurfaceSize(const Size(420, 860));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  preview.main();
+  await tester.pumpWidget(const MobilePreviewApp());
   await tester.pumpAndSettle();
   await _tap(tester, find.byKey(ValueKey('tab-$tab')));
 }
@@ -51,6 +51,43 @@ Finder _switch(String text) => find.descendant(
 );
 
 void main() {
+  testWidgets(
+    'Demo overview refreshes a profile renamed or deleted in Configuration',
+    (tester) async {
+      await _launch(tester, '概览');
+      await _tap(tester, _row('配置档案'));
+      await _tap(tester, _choice('简洁回复'));
+      await _tap(tester, _row('对话模型'));
+      await _tap(tester, _row('chat-demo'));
+      await _tap(tester, find.text('保存'));
+      await _tap(tester, _row('回退模型'));
+      await _tap(tester, _row('vision-demo'));
+      await _tap(tester, find.text('保存'));
+      expect(tester.widget<PreviewRow>(_row('配置档案')).value, '简洁回复');
+
+      final configuration = find.byKey(const ValueKey('tab-配置'));
+      final overview = find.byKey(const ValueKey('tab-概览'));
+      await _tap(tester, configuration);
+      await _tap(tester, _row('配置档案'));
+      await _tap(tester, _row('简洁回复'));
+      await _tap(tester, _row('编辑配置'));
+      await tester.enterText(_field('name'), '精简答复');
+      await _tap(tester, find.text('保存'));
+      await _tap(tester, overview);
+      expect(tester.widget<PreviewRow>(_row('配置档案')).value, '精简答复');
+      expect(tester.widget<PreviewRow>(_row('对话模型')).value, 'chat-demo');
+      expect(tester.widget<PreviewRow>(_row('回退模型')).value, 'vision-demo');
+
+      await _tap(tester, configuration);
+      await _tap(tester, _row('删除配置'));
+      await _tap(tester, find.widgetWithText(CupertinoDialogAction, '删除'));
+      await _tap(tester, overview);
+      expect(tester.widget<PreviewRow>(_row('配置档案')).value, '默认配置');
+      expect(tester.widget<PreviewRow>(_row('对话模型')).value, '自动选择');
+      expect(tester.widget<PreviewRow>(_row('回退模型')).value, '未设置');
+    },
+  );
+
   testWidgets(
     'Alkaid collections can import, search and delete independently',
     (tester) async {

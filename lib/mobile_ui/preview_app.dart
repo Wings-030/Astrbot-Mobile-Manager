@@ -42,7 +42,7 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
   Set<String> _installedPlugins = {};
   late final _overview = DemoOverviewRepository(_demo);
   late final _profileModels = DemoProfileModelsRepository(_demo.management);
-  int _profileRefresh = 0;
+  final _profileRefresh = ValueNotifier(0);
   PreviewTheme _theme = PreviewTheme.system;
   GlassMode _glassMode = GlassMode.automatic;
   bool _reduceTransparency = false;
@@ -69,10 +69,13 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
   @override
   void dispose() {
     _demo.removeListener(_syncWorkbench);
+    _profileRefresh.dispose();
     _workbench.dispose();
     _demo.dispose();
     super.dispose();
   }
+
+  void _refreshProfiles() => _profileRefresh.value++;
 
   void _openWorkbench(BuildContext context) => unawaited(
     openDemoPluginWorkbench(context, _demo.management, _demo.chat, _workbench),
@@ -117,6 +120,9 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
     theme: _theme,
     glassMode: _glassMode,
     reduceTransparency: _reduceTransparency,
+    onTabSelected: (tab) {
+      if (tab == DashboardTab.overview) _refreshProfiles();
+    },
     overview: _sample(
       (context, data) => OverviewPage(
         repository: _overview,
@@ -129,20 +135,23 @@ class _MobilePreviewAppState extends State<MobilePreviewApp> {
               openDemoPluginPage(context, _demo.management, id),
           onBrowse: () => _openWorkbench(context),
         ),
-        onRefreshProfiles: () => setState(() => _profileRefresh++),
-        profileSection: OverviewProfileModels(
+        onRefreshProfiles: _refreshProfiles,
+        profileSection: ValueListenableBuilder(
           key: ValueKey(data.scenario),
-          repository: _profileModels,
-          online: data.connected,
-          refresh: _profileRefresh,
-          onOpenProfiles: () async {
-            await openManagedCatalog(
-              context,
-              _demo.management,
-              ManagedKind.profile,
-            );
-            if (mounted) setState(() => _profileRefresh++);
-          },
+          valueListenable: _profileRefresh,
+          builder: (_, refresh, _) => OverviewProfileModels(
+            repository: _profileModels,
+            online: data.connected,
+            refresh: refresh,
+            onOpenProfiles: () async {
+              await openManagedCatalog(
+                context,
+                _demo.management,
+                ManagedKind.profile,
+              );
+              if (mounted) _refreshProfiles();
+            },
+          ),
         ),
         onOpenLogs: () => openManagedLogs(context, _demo),
         onOpenTraces: () => openManagedTraces(context, _demo.management),
