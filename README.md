@@ -25,7 +25,7 @@ A floating Liquid Glass navigation bar switches between the four modules without
 
 ### Overview
 
-After sign-in, the overview shows CPU, memory and disk usage, activity trends and service status. If the connection drops, the last known readings stay visible with their timestamp. The logs page offers history, search, filters and a live stream.
+After sign-in, the overview shows CPU, memory and disk usage, activity trends and service status. Edit the overview to show, hide or reorder modules. Favorite plugin pages appear as shortcuts. If the connection drops, the last known readings stay visible with their timestamp. The logs page offers history, search, filters and a live stream.
 
 ### Conversations
 
@@ -34,6 +34,8 @@ Search recent and historical conversations, manage groups and projects, and work
 ### Management
 
 Configure platforms, model providers and profiles, manage plugins and marketplace sources, and operate routes, commands, tools, personas, sub-agents, knowledge bases, scheduled jobs, MCP, Skills and text-to-image templates. Available actions depend on the server version.
+
+Open **Extensions → Plugin Pages** to search, favorite, pin and reorder standalone plugin WebUI pages. The interface labels are **扩展 → 插件页面**.
 
 ### Settings
 

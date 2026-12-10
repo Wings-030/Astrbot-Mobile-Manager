@@ -14,8 +14,27 @@ import '../connected/dashboard_session.dart';
 import '../conversations/chat_controls.dart';
 import 'live_admin_widgets.dart';
 import 'live_core_management_page.dart' show adminTitle;
+import 'plugin_workbench_page.dart';
 
-enum PluginAdmin { installed, market, pages }
+enum PluginAdmin { installed, market }
+
+Future<void> openLivePluginWorkbench(
+  BuildContext context,
+  DashboardSession session, {
+  void Function(String plugin, String view)? onOpenPluginView,
+  VoidCallback? onOpenWebUi,
+}) => openPluginWorkbench(
+  context,
+  session.pluginWorkbench,
+  onOpenPage: (context, page) {
+    if (onOpenPluginView == null) {
+      unawaited(dashboardMessage(context, '请在 AstrBot WebUI 的插件工作区打开该页面。'));
+    } else if (session.verifiedChannel != null) {
+      onOpenPluginView(page.plugin, page.name);
+    }
+  },
+  onOpenWebUi: session.profile.canOpenWebUi ? onOpenWebUi : null,
+);
 
 Future<void> openPluginAdministration(
   BuildContext context,
@@ -30,15 +49,16 @@ Future<void> openPluginAdministration(
   final pages = _PluginPages(
     LivePluginManagementRepository(session.scopedSdk()),
     openPluginView,
-    () => unawaited(session.overviewRepository.refresh(force: true)),
+    () {
+      session.pluginWorkbench.invalidate();
+      unawaited(session.overviewRepository.refresh(force: true));
+    },
   );
   switch (area) {
     case PluginAdmin.installed:
       await pages.installed(context);
     case PluginAdmin.market:
       await pages.market(context);
-    case PluginAdmin.pages:
-      await pages.pages(context);
   }
 }
 
@@ -56,11 +76,9 @@ class _PluginPages {
   );
 
   static String _pluginId(ConfigMap row, {bool failed = false}) =>
-      managementText(
-        failed
-            ? row['id'] ?? row['root_dir_name'] ?? row['name']
-            : row['name'] ?? row['id'],
-      ) ??
+      (failed
+          ? managementText(row['id'] ?? row['root_dir_name'] ?? row['name'])
+          : installedPluginId(row)) ??
       (throw const AstrBotApiException(AstrBotApiProblem.invalidResponse));
 
   Future<void> installed(
@@ -464,17 +482,6 @@ class _PluginPages {
     if (context.mounted)
       await openChatDocument(context, changelog ? '更新记录' : '插件说明', content);
   }
-
-  Future<void> pages(BuildContext context) => pushPreviewPage(
-    context,
-    title: '插件页面',
-    builder: (_) => LiveAdminCatalog<ConfigMap>(
-      title: '插件页面',
-      load: repo.installed,
-      name: adminTitle,
-      open: (context, plugin, _) => _pluginPages(context, _pluginId(plugin)),
-    ),
-  );
 
   Future<void> _pluginPages(BuildContext context, String id) => pushPreviewPage(
     context,

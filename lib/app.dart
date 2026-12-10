@@ -127,6 +127,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
   bool _showWebUi = false;
   bool _webUiOpened = false;
   ({int revision, String fragment})? _webUiEntry;
+  int? _pluginWebUiGeneration;
 
   ConnectionProfile? get _profile => _servers.value.active;
 
@@ -204,6 +205,7 @@ class _ManagerHomeState extends State<_ManagerHome> {
       _showWebUi = false;
       _webUiOpened = false;
       _webUiEntry = null;
+      _pluginWebUiGeneration = null;
     });
     await closing;
     if (clearWebsite) {
@@ -459,6 +461,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
     final profile = _profile;
     final channel = _connection.channel;
     if (profile == null || channel == null || _changing) return;
+    final dashboard = _dashboard;
+    if (fragment != null && dashboard?.verifiedChannel != channel) return;
     if (!profile.canOpenWebUi) {
       await _message('此连接方式仅用于原生面板。WebUI 可通过 SSH 或使用系统受信任证书的 HTTPS 打开。');
       return;
@@ -468,8 +472,9 @@ class _ManagerHomeState extends State<_ManagerHome> {
         final address = fragment == null
             ? channel.address
             : channel.address.replace(fragment: fragment);
-        if (await launchUrl(address, mode: LaunchMode.externalApplication))
+        if (await launchUrl(address, mode: LaunchMode.externalApplication)) {
           return;
+        }
       } catch (_) {
         // Show the same error for a browser launch failure.
       }
@@ -478,11 +483,16 @@ class _ManagerHomeState extends State<_ManagerHome> {
     }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
-      if (fragment != null)
+      if (fragment != null) {
         _webUiEntry = (
           revision: (_webUiEntry?.revision ?? 0) + 1,
           fragment: fragment,
         );
+        _pluginWebUiGeneration = dashboard?.accountGeneration;
+      } else {
+        _webUiEntry = null;
+        _pluginWebUiGeneration = null;
+      }
       _showWebUi = true;
       _webUiOpened = true;
     });
@@ -519,7 +529,15 @@ class _ManagerHomeState extends State<_ManagerHome> {
           dashboard != null &&
           !_connection.trustBlocked &&
           (origin != null || showCachedDashboard);
-      final showWebUi = showDashboard && origin != null && _showWebUi;
+      final webUiCurrent =
+          _pluginWebUiGeneration == null ||
+          _pluginWebUiGeneration == dashboard?.accountGeneration;
+      final keepWebUi =
+          _webUiOpened &&
+          origin != null &&
+          !_connection.trustBlocked &&
+          webUiCurrent;
+      final showWebUi = showDashboard && keepWebUi && _showWebUi;
       return IndexedStack(
         index: showWebUi ? 1 : (showDashboard ? 0 : 2),
         sizing: StackFit.expand,
@@ -549,8 +567,11 @@ class _ManagerHomeState extends State<_ManagerHome> {
             )
           else
             const SizedBox.shrink(),
-          if (_webUiOpened && origin != null && !_connection.trustBlocked)
-            ExcludeFocus(excluding: !showWebUi, child: _webUiPage(origin))
+          if (keepWebUi)
+            ExcludeFocus(
+              excluding: !showWebUi,
+              child: _webUiPage(origin, active: showWebUi),
+            )
           else
             const SizedBox.shrink(),
           if (!showDashboard) _onboardingPage() else const SizedBox.shrink(),
@@ -559,15 +580,15 @@ class _ManagerHomeState extends State<_ManagerHome> {
     },
   );
 
-  Widget _webUiPage(Uri origin) {
+  Widget _webUiPage(Uri origin, {required bool active}) {
     final connected = _connection.phase == ConnectionPhase.connected;
     return cupertino.CupertinoPageScaffold(
       navigationBar: cupertino.CupertinoNavigationBar(
-        middle: const Text('AstrBot WebUI'),
+        middle: Text(_webUiEntry == null ? 'AstrBot WebUI' : '插件页面'),
         leading: cupertino.CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => setState(() => _showWebUi = false),
-          child: const Text('概览'),
+          child: const Text('返回'),
         ),
         trailing: cupertino.CupertinoButton(
           padding: EdgeInsets.zero,
@@ -586,6 +607,8 @@ class _ManagerHomeState extends State<_ManagerHome> {
                   key: ValueKey((_profile?.instanceId, origin)),
                   origin: origin,
                   online: connected,
+                  active: active,
+                  onClose: () => setState(() => _showWebUi = false),
                   refresh: _refresh,
                   entry: _webUiEntry,
                 ),

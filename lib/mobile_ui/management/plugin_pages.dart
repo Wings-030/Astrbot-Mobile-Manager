@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../../data/management/plugin_workbench.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../conversations/chat_controls.dart';
@@ -10,6 +13,7 @@ import '../demo/demo_chat.dart';
 import '../demo/demo_management.dart';
 import 'managed_catalog.dart';
 import 'managed_form.dart';
+import 'plugin_workbench_page.dart';
 
 Future<void> openPluginMarket(
   BuildContext context,
@@ -352,76 +356,91 @@ List<Widget> pluginSections(
   ),
 ];
 
-Future<void> openPluginViews(
+Future<void> openDemoPluginWorkbench(
   BuildContext context,
   DemoManagementStore store,
   DemoChatStore chat,
-) => pushPreviewPage(
+  PluginWorkbench workbench,
+) => openPluginWorkbench(
   context,
-  title: '插件视图',
-  builder: (_) => ListenableBuilder(
-    listenable: Listenable.merge([store, chat]),
-    builder: (context, _) {
-      final entries = store
-          .items(ManagedKind.plugin)
-          .where((item) => !item.failed);
-      final defaultView =
-          entries.where((item) => item.name == '待办清单').firstOrNull ??
-          entries.firstOrNull;
-      return PreviewPage(
-        title: '插件视图',
-        sections: [
-          PreviewSection(
-            title: '独立页面',
-            rows: [
-              if (defaultView == null) const PreviewRow(label: '暂无插件页面'),
-              if (defaultView != null)
-                PreviewRow(
-                  label: '${defaultView.name} · 页面样例',
-                  onTap: () => _openStandalone(context, store, defaultView.id),
-                ),
-              PreviewRow(
-                label: ManagedKind.alkaidCollection.title,
-                onTap: () => openManagedCatalog(
-                  context,
-                  store,
-                  ManagedKind.alkaidCollection,
-                ),
-              ),
-            ],
-          ),
-          PreviewSection(
-            title: '聊天',
-            rows: [
-              PreviewRow(
-                label: '聊天卡片样例',
-                onTap: () => _openChatPreview(context, chat),
-              ),
-              PreviewRow(
-                label: '聊天工作台样例',
-                onTap: () async {
-                  final session =
-                      chat.sessions.firstOrNull ?? chat.createSession();
-                  final target = await chatOptions(context, '选择会话', {
-                    for (final entry in chat.sessions) entry.id: entry.title,
-                  });
-                  if (target != null &&
-                      context.mounted &&
-                      chat.session(target) != null) {
-                    await openChatWorkbench(context, chat, target);
-                  } else if (context.mounted &&
-                      chat.session(session.id) == null) {
-                    await showManagedResult(context, '会话已移除', '返回会话列表后可重新创建。');
-                  }
-                },
-              ),
-            ],
-          ),
-        ],
-      );
-    },
-  ),
+  workbench,
+  onOpenPage: (context, page) => openDemoPluginPage(context, store, page),
+  extraSections: (context) => [
+    PreviewSection(
+      title: '扩展示例',
+      rows: [
+        PreviewRow(
+          label: ManagedKind.alkaidCollection.title,
+          onTap: () =>
+              openManagedCatalog(context, store, ManagedKind.alkaidCollection),
+        ),
+        PreviewRow(
+          label: '聊天卡片样例',
+          onTap: () => _openChatPreview(context, chat),
+        ),
+        PreviewRow(
+          label: '聊天工作台样例',
+          onTap: () async {
+            final session = chat.sessions.firstOrNull ?? chat.createSession();
+            final target = await chatOptions(context, '选择会话', {
+              for (final entry in chat.sessions) entry.id: entry.title,
+            });
+            if (target != null &&
+                context.mounted &&
+                chat.session(target) != null) {
+              await openChatWorkbench(context, chat, target);
+            } else if (context.mounted && chat.session(session.id) == null) {
+              await showManagedResult(context, '会话已移除', '返回会话列表后可重新创建。');
+            }
+          },
+        ),
+      ],
+    ),
+  ],
 );
+
+PluginCatalog demoPluginCatalog(DemoManagementStore store) {
+  final installed = store
+      .items(ManagedKind.plugin)
+      .where((item) => !item.failed);
+  final pages = <PluginPageId, PluginPage>{};
+  for (final item in installed) {
+    final checklist = (plugin: item.name, name: 'checklist');
+    pages[checklist] = PluginPage(checklist, '检查清单', item.name);
+    if (item.name == '待办清单') {
+      final guide = (plugin: item.name, name: 'guide');
+      pages[guide] = PluginPage(guide, '使用说明', item.name);
+    }
+  }
+  return (
+    installed: installed.map((item) => item.name).toSet(),
+    pages: pages,
+    failures: {},
+  );
+}
+
+void openDemoPluginPage(
+  BuildContext context,
+  DemoManagementStore store,
+  PluginPageId page,
+) {
+  final item = store
+      .items(ManagedKind.plugin)
+      .where((item) => !item.failed && item.name == page.plugin)
+      .firstOrNull;
+  if (item == null) return;
+  if (page.name == 'checklist') {
+    unawaited(_openStandalone(context, store, item.id));
+  } else {
+    unawaited(
+      openChatDocument(
+        context,
+        '使用说明',
+        '# 待办清单\n\n在检查清单中添加样例条目，或从聊天卡片打开相关工作台。',
+      ),
+    );
+  }
+}
 
 Future<void> _openChatPreview(BuildContext context, DemoChatStore chat) async {
   for (final session in chat.sessions) {

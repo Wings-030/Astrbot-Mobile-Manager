@@ -3,6 +3,10 @@ import 'package:file_selector/file_selector.dart';
 
 import '../../core/api/astrbot_sdk.dart';
 import 'live_core_management_repository.dart';
+import 'plugin_workbench.dart';
+
+String? installedPluginId(ConfigMap row) =>
+    managementText(row['name']) ?? managementText(row['id']);
 
 class LivePluginManagementRepository {
   LivePluginManagementRepository(this._sdk);
@@ -287,6 +291,61 @@ class LivePluginManagementRepository {
               row['type'] == 'page' && managementText(row['page_name']) != null,
         )
         .toList();
+  }
+
+  Future<PluginCatalog?> discoverPages(bool Function() isCurrent) async {
+    const parallelRequests = 4;
+    final plugins = <String, String>{};
+    final failures = <String, Object>{};
+    for (final row in await installed()) {
+      final failed = row['failed'] == true;
+      final id =
+          installedPluginId(row) ??
+          (failed ? managementText(row['root_dir_name']) : null);
+      if (id == null) {
+        throw const AstrBotApiException(AstrBotApiProblem.invalidResponse);
+      }
+      plugins[id] = managementText(row['display_name']) ?? id;
+      if (failed) {
+        failures[id] = const AstrBotApiException(AstrBotApiProblem.rejected);
+      }
+    }
+    final pending = plugins.entries
+        .where((plugin) => !failures.containsKey(plugin.key))
+        .toList()
+        .iterator;
+    final discovered = <PluginPageId, PluginPage>{};
+
+    Future<void> readPages() async {
+      while (isCurrent() && pending.moveNext()) {
+        final MapEntry(key: plugin, value: title) = pending.current;
+        try {
+          for (final row in await pages(plugin)) {
+            final name = managementText(row['page_name'])!;
+            final id = (plugin: plugin, name: name);
+            discovered[id] = PluginPage(
+              id,
+              managementText(row['title']) ??
+                  managementText(row['display_name']) ??
+                  name,
+              title,
+              description: managementText(row['description']),
+            );
+          }
+        } catch (error) {
+          failures[plugin] = error;
+        }
+      }
+    }
+
+    await Future.wait(List.generate(parallelRequests, (_) => readPages()));
+    return isCurrent()
+        ? (
+            installed: plugins.keys.toSet(),
+            pages: discovered,
+            failures: failures,
+          )
+        : null;
   }
 
   static Future<MultipartFile> _multipart(XFile file) async =>

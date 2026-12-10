@@ -66,6 +66,7 @@ class _LiveDashboardState extends State<LiveDashboard> {
         extensions: (_) => LiveExtensionsPage(
           session: _session,
           onOpenPluginView: widget.onOpenPluginView,
+          onOpenWebUi: widget.onOpenWebUi,
         ),
         more: (_) => LiveSettingsPage(
           session: _session,

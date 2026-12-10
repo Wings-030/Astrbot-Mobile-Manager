@@ -45,18 +45,20 @@ class DemoExtensionsPage extends StatelessWidget {
     required this.data,
     required this.store,
     required this.onOpenService,
+    required this.onOpenWorkbench,
   });
 
   final DemoSnapshot data;
   final DemoStore store;
   final ValueChanged<ServiceCategory> onOpenService;
+  final VoidCallback onOpenWorkbench;
 
   @override
   Widget build(BuildContext context) => ExtensionsIndex(
     pages: PreviewRow(
       label: '插件页面',
       leading: const Icon(CupertinoIcons.square_grid_2x2),
-      onTap: () => openPluginViews(context, store.management, store.chat),
+      onTap: onOpenWorkbench,
     ),
     installed: _service(data, ServiceCategory.plugins, onOpenService),
     market: PreviewRow(

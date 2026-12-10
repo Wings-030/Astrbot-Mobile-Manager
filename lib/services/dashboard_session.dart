@@ -12,6 +12,8 @@ import '../data/conversations/chat_private_cache.dart';
 import '../data/conversations/chat_records_repository.dart';
 import '../data/conversations/live_chat_repository.dart';
 import '../data/local/dashboard_database.dart';
+import '../data/management/live_plugin_management_repository.dart';
+import '../data/management/plugin_workbench.dart';
 import '../data/overview/live_overview_repository.dart';
 import '../data/overview/overview_repository.dart';
 import '../models/connection_profile.dart';
@@ -28,6 +30,15 @@ class DashboardSession extends ChangeNotifier {
   }) : _drafts = drafts ?? ChatDrafts(),
        _auth = DashboardAuth(connection.store, network, profile.instanceId) {
     _api = AstrBotApi(network, _auth);
+    pluginWorkbench = PluginWorkbench(
+      read: (scope) =>
+          connection.store.readDashboardHome(scope.instanceId, scope.accountId),
+      write: (scope, value) => connection.store.writeDashboardHome(
+        scope.instanceId,
+        scope.accountId,
+        value,
+      ),
+    );
     _chatCache = ChatPrivateCache(_database, connection.store);
     chat = LiveChatRepository(() => api.verifiedSdk, _chatCache);
     chatRecords = ChatRecordsRepository(() => api.verifiedSdk);
@@ -52,6 +63,7 @@ class DashboardSession extends ChangeNotifier {
   late final AstrBotApi _api;
   late final LiveOverviewRepository _overview;
   late final LiveChatRepository chat;
+  late final PluginWorkbench pluginWorkbench;
   late final ChatPrivateCache _chatCache;
   late final ChatRecordsRepository chatRecords;
   late final ChatFilesRepository chatFiles;
@@ -158,6 +170,11 @@ class DashboardSession extends ChangeNotifier {
     }
     _chatCache.bind(authenticated ? scope : null, channel);
     _wasAuthenticated = authenticated;
+    pluginWorkbench.bind(
+      authenticated ? scope : null,
+      refreshLease,
+      LivePluginManagementRepository(scopedSdk()).discoverPages,
+    );
     _overview.bind(scope, channel: channel);
     notifyListeners();
   }
@@ -251,6 +268,7 @@ class DashboardSession extends ChangeNotifier {
     connection.removeListener(_changed);
     _auth.removeListener(_changed);
     _auth.dispose();
+    pluginWorkbench.dispose();
     _overview.dispose();
     super.dispose();
   }

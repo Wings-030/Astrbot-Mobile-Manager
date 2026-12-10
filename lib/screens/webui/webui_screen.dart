@@ -14,12 +14,16 @@ class WebUiScreen extends StatefulWidget {
     super.key,
     required this.origin,
     required this.online,
+    this.active = true,
+    this.onClose,
     required this.refresh,
     this.entry,
   });
 
   final Uri origin;
   final bool online;
+  final bool active;
+  final VoidCallback? onClose;
   final ValueNotifier<int> refresh;
   final ({int revision, String fragment})? entry;
 
@@ -42,6 +46,7 @@ class _WebUiScreenState extends State<WebUiScreen> {
   bool _ready = false;
   bool _failed = false;
   bool _loading = true;
+  bool _goingBack = false;
   bool _canGoBack = false;
 
   @override
@@ -85,14 +90,15 @@ class _WebUiScreenState extends State<WebUiScreen> {
             if (page != null && isDashboardUri(widget.origin, page)) {
               _lastPage = page;
             }
-            unawaited(_updateHistory());
+            if (widget.onClose == null) unawaited(_updateHistory());
           },
           onPageFinished: (url) {
             if (!mounted) return;
             setState(() => _loading = false);
-            unawaited(_updateHistory());
+            if (widget.onClose == null) unawaited(_updateHistory());
             final page = Uri.tryParse(url);
             if (page != null && isDashboardUri(widget.origin, page)) {
+              _lastPage = page;
               unawaited(_downloads?.installScript());
             }
           },
@@ -159,6 +165,22 @@ class _WebUiScreenState extends State<WebUiScreen> {
     }
   }
 
+  Future<void> _back() async {
+    if (_goingBack) return;
+    _goingBack = true;
+    try {
+      if (widget.online && _ready && await _browser.canGoBack()) {
+        if (mounted && widget.active && widget.online) await _browser.goBack();
+        return;
+      }
+    } on PlatformException {
+      // The native view may have been released by the OS.
+    } finally {
+      _goingBack = false;
+    }
+    if (mounted && widget.active) widget.onClose?.call();
+  }
+
   Future<void> _updateHistory() async {
     if (!mounted) return;
     try {
@@ -193,11 +215,21 @@ class _WebUiScreenState extends State<WebUiScreen> {
         ? widget.origin
         : widget.origin.replace(fragment: entry.fragment);
     try {
+      if (entry != null && _lastPage != null && !_failed) {
+        final current = Uri.tryParse(await _browser.currentUrl() ?? '');
+        if (!mounted || widget.entry?.revision != entry.revision) return;
+        if (current == url) return;
+        if (!widget.online) {
+          _openedEntryRevision = previous;
+          return;
+        }
+      }
       await _browser.loadRequest(url);
     } on PlatformException {
-      if (_openedEntryRevision == entry?.revision)
+      if (_openedEntryRevision == entry?.revision) {
         _openedEntryRevision = previous;
-      _showPageFailure();
+        _showPageFailure();
+      }
     }
   }
 
@@ -228,7 +260,13 @@ class _WebUiScreenState extends State<WebUiScreen> {
           _lastPage != null) {
         await _browser.reload();
       } else {
-        await _browser.loadRequest(_lastPage ?? widget.origin);
+        final entry = widget.entry;
+        await _browser.loadRequest(
+          _lastPage ??
+              (entry == null
+                  ? widget.origin
+                  : widget.origin.replace(fragment: entry.fragment)),
+        );
       }
     } catch (_) {
       _showPageFailure();
@@ -252,9 +290,11 @@ class _WebUiScreenState extends State<WebUiScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: !_canGoBack || !widget.online,
+    canPop:
+        !widget.active ||
+        (widget.onClose == null && (!_canGoBack || !widget.online)),
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && _canGoBack && widget.online) unawaited(_browser.goBack());
+      if (!didPop && widget.active) unawaited(_back());
     },
     child: Stack(
       fit: StackFit.expand,

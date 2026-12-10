@@ -43,6 +43,29 @@ class ConnectionStore {
 
   String _chatKey(String instanceId) => '${_dashboardKey(instanceId)}.chat-key';
 
+  String _homePrefix(String instanceId) => '${_dashboardKey(instanceId)}.home.';
+
+  Future<String?> readDashboardHome(String instanceId, String accountId) =>
+      _withDashboardStorage(
+        () => preferences.getString('${_homePrefix(instanceId)}$accountId'),
+      );
+
+  Future<void> writeDashboardHome(
+    String instanceId,
+    String accountId,
+    String value,
+  ) => _withDashboardStorage(
+    () => preferences.setString('${_homePrefix(instanceId)}$accountId', value),
+  );
+
+  Future<void> _removeDashboardHome(String instanceId) =>
+      _withDashboardStorage(() async {
+        final prefix = _homePrefix(instanceId);
+        final keys = await preferences.getKeys();
+        final homeKeys = keys.where((key) => key.startsWith(prefix)).toSet();
+        if (homeKeys.isNotEmpty) await preferences.clear(allowList: homeKeys);
+      });
+
   // Order reads, writes and deletes even when a session is replaced while an
   // operation is pending. Each instance has one active dashboard account.
   Future<T> _withDashboardStorage<T>(Future<T> Function() action) {
@@ -270,6 +293,7 @@ class ConnectionStore {
       final profile = server.profile;
       await Future.wait([
         deleteDashboardCredential(id),
+        _removeDashboardHome(id),
         clearCache(id),
         if (profile.usesSsh) ...[
           _deleteSshCredentials(profile, server.credentialsRef),

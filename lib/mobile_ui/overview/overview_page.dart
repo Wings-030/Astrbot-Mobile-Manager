@@ -2,12 +2,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../core/api/dashboard_resources.dart';
+import '../../data/management/plugin_workbench.dart';
 import '../components/preview_page.dart';
 import '../components/preview_style.dart';
 import '../../data/overview/overview_repository.dart';
 import '../management/service_category.dart';
 import 'activity_metric.dart';
 import 'activity_summary.dart';
+import 'overview_module_settings.dart';
 
 class OverviewPage extends StatelessWidget {
   const OverviewPage({
@@ -23,6 +25,8 @@ class OverviewPage extends StatelessWidget {
     this.onOpenStatistics,
     this.onOpenTrend,
     this.onOpenService,
+    this.workbench,
+    this.pluginsSection,
     this.extraSections = const [],
   });
 
@@ -37,11 +41,13 @@ class OverviewPage extends StatelessWidget {
   final VoidCallback? onOpenStatistics;
   final ValueChanged<ActivityMetric>? onOpenTrend;
   final ValueChanged<ServiceCategory>? onOpenService;
+  final PluginWorkbench? workbench;
+  final Widget? pluginsSection;
   final List<Widget> extraSections;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: repository,
+    listenable: Listenable.merge([repository, workbench]),
     builder: (context, _) {
       final state = repository.state;
       final data = state.data;
@@ -84,8 +90,78 @@ class OverviewPage extends StatelessWidget {
           ? null
           : _observationTime(observedAt, state.now);
       final uptime = data == null ? null : _uptime(data);
+      final personalization = workbench;
+      final modules =
+          personalization?.modules ??
+          DashboardHomePreferences.completeModules(const []);
+      final hasFavorites =
+          personalization?.favorites.any(
+            (favorite) => !personalization.isMissing(favorite.page.id),
+          ) ??
+          false;
+
+      Widget? buildModule(OverviewModule module) => switch (module) {
+        OverviewModule.profiles =>
+          profileSection ??
+              PreviewSection(
+                rows: [
+                  PreviewRow(
+                    label: '配置档案',
+                    detail: '查看或编辑对话模型配置',
+                    onTap: onOpenProfiles,
+                  ),
+                ],
+              ),
+        OverviewModule.logs => PreviewSection(
+          rows: [PreviewRow(label: '运行日志', onTap: onOpenLogs)],
+        ),
+        OverviewModule.plugins => hasFavorites ? pluginsSection : null,
+        OverviewModule.activity => _OverviewSection(
+          title: stale ? '最近活动' : '今日活动',
+          child: ActivitySummaries(
+            messages: summary(ActivityMetric.messages),
+            tokens: summary(ActivityMetric.tokens),
+          ),
+        ),
+        OverviewModule.metrics => PreviewSection(
+          title: '运行数据',
+          rows: [
+            PreviewRow(label: '资源监控', onTap: () => _openResources(context)),
+            PreviewRow(label: '活动统计', onTap: onOpenStatistics),
+            PreviewRow(
+              label: stale ? '上次统计的活跃会话' : '今日活跃会话',
+              value: data?.activeSessions?.toString() ?? '—',
+            ),
+            PreviewRow(label: 'Trace', onTap: onOpenTraces),
+          ],
+        ),
+        OverviewModule.services => _OverviewSection(
+          title: stale ? '最后已知服务状态' : '服务状态',
+          child: PreviewSection(
+            rows: [
+              for (final category in ServiceCategory.values)
+                OverviewServiceRow(
+                  category: category,
+                  value: overviewServiceSummary(data, category),
+                  onTap: onOpenService == null
+                      ? null
+                      : () => onOpenService!(category),
+                ),
+            ],
+          ),
+        ),
+      };
       return PreviewPage(
         title: '概览',
+        leading: personalization == null
+            ? null
+            : CupertinoButton(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.square(PreviewStyle.targetSize),
+                onPressed: () =>
+                    openOverviewModuleSettings(context, personalization),
+                child: const Text('编辑'),
+              ),
         trailing: CupertinoButton(
           key: const ValueKey('overview-more'),
           onPressed: onOpenMore,
@@ -94,9 +170,13 @@ class OverviewPage extends StatelessWidget {
           child: const Icon(CupertinoIcons.gear, semanticLabel: '打开更多'),
         ),
         onRefresh: state.online
-            ? () {
+            ? () async {
                 onRefreshProfiles?.call();
-                return repository.refresh(force: true);
+                await Future.wait([
+                  repository.refresh(force: true),
+                  if (personalization != null)
+                    personalization.refreshIfNeeded(),
+                ]);
               }
             : null,
         sections: [
@@ -132,54 +212,12 @@ class OverviewPage extends StatelessWidget {
                     ],
                   ),
           ),
-          profileSection ??
-              PreviewSection(
-                rows: [
-                  PreviewRow(
-                    label: '配置档案',
-                    detail: '查看或编辑对话模型配置',
-                    onTap: onOpenProfiles,
-                  ),
-                ],
-              ),
-          PreviewSection(
-            rows: [PreviewRow(label: '运行日志', onTap: onOpenLogs)],
-          ),
-          ...extraSections,
-          _OverviewSection(
-            title: stale ? '最近活动' : '今日活动',
-            child: ActivitySummaries(
-              messages: summary(ActivityMetric.messages),
-              tokens: summary(ActivityMetric.tokens),
-            ),
-          ),
-          PreviewSection(
-            title: '运行数据',
-            rows: [
-              PreviewRow(label: '资源监控', onTap: () => _openResources(context)),
-              PreviewRow(label: '活动统计', onTap: onOpenStatistics),
-              PreviewRow(
-                label: stale ? '上次统计的活跃会话' : '今日活跃会话',
-                value: data?.activeSessions?.toString() ?? '—',
-              ),
-              PreviewRow(label: 'Trace', onTap: onOpenTraces),
-            ],
-          ),
-          _OverviewSection(
-            title: stale ? '最后已知服务状态' : '服务状态',
-            child: PreviewSection(
-              rows: [
-                for (final category in ServiceCategory.values)
-                  OverviewServiceRow(
-                    category: category,
-                    value: overviewServiceSummary(data, category),
-                    onTap: onOpenService == null
-                        ? null
-                        : () => onOpenService!(category),
-                  ),
-              ],
-            ),
-          ),
+          for (final setting in modules) ...[
+            if (setting.module == OverviewModule.activity) ...extraSections,
+            if (setting.visible)
+              if (buildModule(setting.module) case final Widget section)
+                KeyedSubtree(key: ValueKey(setting.module), child: section),
+          ],
         ],
       );
     },

@@ -47,6 +47,7 @@ Future<void> openLiveResource(
   DashboardSession session,
   LiveResource resource, {
   void Function(String plugin, String view)? onOpenPluginView,
+  VoidCallback? onOpenWebUi,
 }) => switch (resource) {
   LiveResource.platforms => openCoreAdministration(
     context,
@@ -90,11 +91,11 @@ Future<void> openLiveResource(
     PluginAdmin.market,
     openPluginView: onOpenPluginView,
   ),
-  LiveResource.views => openPluginAdministration(
+  LiveResource.views => openLivePluginWorkbench(
     context,
     session,
-    PluginAdmin.pages,
-    openPluginView: onOpenPluginView,
+    onOpenPluginView: onOpenPluginView,
+    onOpenWebUi: onOpenWebUi,
   ),
   LiveResource.personas => openLiveExtensions(
     context,
@@ -160,10 +161,12 @@ class LiveExtensionsPage extends StatelessWidget {
     super.key,
     required this.session,
     this.onOpenPluginView,
+    this.onOpenWebUi,
   });
 
   final DashboardSession session;
   final void Function(String plugin, String view)? onOpenPluginView;
+  final VoidCallback? onOpenWebUi;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -177,6 +180,7 @@ class LiveExtensionsPage extends StatelessWidget {
         session,
         resource,
         onOpenPluginView: onOpenPluginView,
+        onOpenWebUi: onOpenWebUi,
       );
       return ExtensionsIndex(
         pages: row(LiveResource.views),
@@ -203,6 +207,7 @@ PreviewRow _resourceRow(
   DashboardSession session,
   LiveResource resource, {
   void Function(String plugin, String view)? onOpenPluginView,
+  VoidCallback? onOpenWebUi,
 }) {
   final category = switch (resource) {
     LiveResource.platforms => ServiceCategory.platforms,
@@ -225,6 +230,7 @@ PreviewRow _resourceRow(
       session,
       resource,
       onOpenPluginView: onOpenPluginView,
+      onOpenWebUi: onOpenWebUi,
     ),
   );
 }

@@ -12,6 +12,8 @@ import '../components/preview_page.dart';
 import '../connected/dashboard_session.dart';
 import '../connected/dashboard_feedback.dart';
 import '../management/live_management_page.dart';
+import '../management/live_plugin_management_page.dart';
+import '../management/plugin_workbench_page.dart';
 import '../management/live_admin_widgets.dart';
 import 'activity_metric.dart';
 import 'live_activity_trend_page.dart';
@@ -214,10 +216,27 @@ class _LiveOverviewPageState extends State<LiveOverviewPage> {
           (state.data == null || (_session.online && !_session.restoring))) {
         return _loginPage();
       }
+      final workbench = _session.authenticated
+          ? _session.pluginWorkbench
+          : null;
       return OverviewPage(
         repository: repository,
         instanceLabel: _session.profile.displayName,
         onOpenMore: () => DashboardTab.more.select(context),
+        workbench: workbench,
+        pluginsSection: workbench == null
+            ? null
+            : PluginFavoritesSection(
+                workbench: workbench,
+                onOpenPage: (_, id) =>
+                    widget.onOpenPluginView?.call(id.plugin, id.name),
+                onBrowse: () => openLivePluginWorkbench(
+                  context,
+                  _session,
+                  onOpenPluginView: widget.onOpenPluginView,
+                  onOpenWebUi: widget.onOpenWebUi,
+                ),
+              ),
         onRefreshProfiles: () => setState(() => _profileRefresh++),
         profileSection: _session.authenticated
             ? OverviewProfileModels(

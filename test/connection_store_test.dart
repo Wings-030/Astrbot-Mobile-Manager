@@ -148,6 +148,21 @@ void main() {
     );
     await store.saveDashboardCredential(primary.instanceId, session);
     await store.saveDashboardCredential(secondary.instanceId, session);
+    await store.writeDashboardHome(
+      primary.instanceId,
+      'alice',
+      'primary-alice',
+    );
+    await store.writeDashboardHome(
+      primary.instanceId,
+      'guest',
+      'primary-guest',
+    );
+    await store.writeDashboardHome(
+      secondary.instanceId,
+      'alice',
+      'secondary-alice',
+    );
     await store.writePin(primary.sshPinKey, 'primary-pin');
     await store.writePin(secondary.sshPinKey, 'secondary-pin');
     await store.savePort(primary, 32000);
@@ -179,6 +194,12 @@ void main() {
     );
     expect(await store.readCredentials(primary.instanceId), isNull);
     expect(await store.readDashboardCredential(primary.instanceId), isNull);
+    expect(await store.readDashboardHome(primary.instanceId, 'alice'), isNull);
+    expect(await store.readDashboardHome(primary.instanceId, 'guest'), isNull);
+    expect(
+      await store.readDashboardHome(secondary.instanceId, 'alice'),
+      'secondary-alice',
+    );
     expect(await store.readPin(primary.sshPinKey), isNull);
     expect(await store.preferredPort(primary), isNull);
     expect(

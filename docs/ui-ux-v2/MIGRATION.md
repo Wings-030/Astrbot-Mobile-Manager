@@ -1,6 +1,6 @@
 # UI/UX V2 · 功能迁移清单
 
-基线 `3268c15` 的导航顺序为「概览、会话、管理、设置」。下表记录 Phase 2 已接通的 V2 入口及复用页面，也用于 Phase 7 回归。验证范围见 [Phase 2 记录](phases/PHASE_2.md#验收与交付)。
+基线 `3268c15` 的导航顺序为「概览、会话、管理、设置」。下表记录 V2 入口及复用页面，也用于 Phase 7 回归。一级页面变更见 [Phase 2](phases/PHASE_2.md#验收与交付)，概览自定义及插件收藏见 [Phase 5](phases/PHASE_5.md#验收与交付)。
 
 Live 路由默认保留认证、连接状态、权限及版本判断。Demo 对照 `MobilePreviewApp`、`DemoStore` 及同类页面核对入口和状态。样例数据只代表演示场景。
 
@@ -16,7 +16,7 @@ Live 路由默认保留认证、连接状态、权限及版本判断。Demo 对�
 | 管理 → 运行记录 → Trace | 概览 → 运行数据 → Trace | `openLiveResource(LiveResource.traces)` → `openLiveMaintenance(MaintenanceArea.traces)`；Demo 使用 `openManagedTraces()`。继续提供各自的记录及采集设置。 |
 | 概览 → 刷新概览 | 概览 → 下拉刷新 | `LiveOverviewPage` 原刷新及自动更新，保留断线时查看连接状态、重试和缓存反馈。 |
 | 管理 → 配置档案内的模型字段 | 概览 → 配置档案／对话模型／回退模型 | 概览可选档案并打开 [Phase 4 快捷模型页](phases/PHASE_4.md)。「管理配置档案」通往完整的档案列表和编辑器。 |
-| 管理 → 插件页面 | 扩展 → 插件工作台 → 插件页面 | Phase 5 接入工作台收藏及概览模块。 |
+| 管理 → 插件页面 | 概览 → 常用插件；扩展 → 插件页面 | 概览按工作台收藏顺序展示快捷入口。「编辑」可调整常用插件、运行日志等模块，运行状态固定显示。 |
 
 ## 配置
 
@@ -35,7 +35,7 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 
 | 旧入口 | V2 入口 | 复用目标及保留能力 |
 | --- | --- | --- |
-| 管理 → 扩展 → 插件页面（原 Demo 为插件视图），插件详情 → 可用页面 | 扩展 → 插件工作台 → 插件页面 | `PluginAdmin.pages`、`installed()`、`pages(pluginId)`、`onOpenPluginView(pluginId, view)`。Phase 5 新增统一发现、搜索、收藏及排序。 |
+| 管理 → 扩展 → 插件页面（原 Demo 为插件视图），插件详情 → 可用页面 | 扩展 → 插件页面 → 插件工作台；插件详情 → 插件页面 | 工作台通过 `installed()` 和 `pages(pluginId)` 发现页面，支持搜索、收藏、置顶和排序。工作台、概览和已安装详情复用 `onOpenPluginView(pluginId, view)`。 |
 | 管理 → 服务 → 已安装插件 | 扩展 → 插件管理 → 已安装／加载失败 | `PluginAdmin.installed`。保留启停、安装、更新、重载、卸载、失败修复、说明和变更日志、设置、日志级别及插件配置模板或文件。 |
 | 管理 → 扩展 → 插件市场 | 扩展 → 插件管理 → 插件市场 → 插件源 | `PluginAdmin.market` 及现有插件源和安装流程。保留搜索、源配置、功能支持时的分类，以及市场、Git、URL 或 ZIP 安装方式。 |
 | 管理 → 扩展 → MCP | 扩展 → AI 扩展 → MCP | `openLiveExtensions(ExtensionAdmin.mcp)`，保留服务管理、测试和同步。 |

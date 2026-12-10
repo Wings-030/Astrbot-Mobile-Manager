@@ -2,6 +2,7 @@
 import 'package:astrbot_mobile_manager/core/api/astrbot_api.dart';
 import 'package:astrbot_mobile_manager/core/api/astrbot_sdk.dart';
 import 'package:astrbot_mobile_manager/data/overview/overview_repository.dart';
+import 'package:astrbot_mobile_manager/data/management/plugin_workbench.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/dashboard_shell.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_page.dart';
 import 'package:astrbot_mobile_manager/mobile_ui/components/preview_style.dart';
@@ -102,6 +103,11 @@ class _Session extends Fake implements DashboardSession {
   final connection = _Connection();
   @override
   final _Repository overviewRepository = _Repository();
+  @override
+  final pluginWorkbench = PluginWorkbench(
+    read: (_) async => null,
+    write: (_, _) async {},
+  );
   @override
   final profile = const ConnectionProfile(
     name: '测试服务器',
