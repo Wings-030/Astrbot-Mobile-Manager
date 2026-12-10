@@ -66,6 +66,7 @@ class _ConfigSdk extends Fake implements AstrBotSdk {
   final calls = <AstrBotOperation>[];
   final writes = <String>[];
   bool nextEnabled = true;
+  bool failProviderList = false;
   bool loseWriteResult = false;
 
   @override
@@ -92,16 +93,21 @@ class _ConfigSdk extends Fake implements AstrBotSdk {
         return {'config': configs[id]};
       case AstrBotOperation.listProviders:
         expect(query, {'capability': 'chat_completion', 'enabled': true});
+        if (failProviderList) {
+          throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+        }
         return {
           'providers': [
             {
               'id': 'old',
+              'display_name': 'Preferred model',
               'model': 'Old model',
               'enable': true,
               'provider_type': 'chat_completion',
             },
             {
               'id': 'next-id',
+              'display_name': ' ',
               'model': 'Next model',
               'enable': nextEnabled,
               'provider_type': 'chat_completion',
@@ -114,7 +120,14 @@ class _ConfigSdk extends Fake implements AstrBotSdk {
             },
             {
               'id': 'disabled',
+              'display_name': 'Disabled model',
               'enable': false,
+              'provider_type': 'chat_completion',
+            },
+            {
+              'id': 'unnamed',
+              'model': ' ',
+              'enable': true,
               'provider_type': 'chat_completion',
             },
           ],
@@ -166,6 +179,35 @@ class _ConfigSdk extends Fake implements AstrBotSdk {
 }
 
 void main() {
+  test('profile reads resolve names for available chat models only', () async {
+    final sdk = _ConfigSdk();
+    final model =
+        sdk.configs['default']!['agent']['config']['model'] as ConfigMap;
+    final fallbacks = ['next-id', 'disabled', 'archived', 'unnamed', 'embed'];
+    model['fallback_provider_ids'] = fallbacks;
+    final repository = LiveProfileModelsRepository(
+      LiveCoreManagementRepository(() => sdk),
+    );
+
+    final profile = await repository.read('default');
+    expect(profile.primary, 'old');
+    expect(profile.displayName(profile.primary), 'Preferred model');
+    expect(profile.fallbacks, fallbacks);
+    expect(profile.fallbacks!.map(profile.displayName), [
+      'Next model',
+      'disabled',
+      'archived',
+      'unnamed',
+      'embed',
+    ]);
+
+    sdk.failProviderList = true;
+    final unavailable = await repository.read('default');
+    expect(unavailable.editable, isTrue);
+    expect(unavailable.displayName(unavailable.primary), 'old');
+    expect(unavailable.fallbacks!.map(unavailable.displayName), fallbacks);
+  });
+
   test(
     'quick save merges only selected model fields on a fresh profile read',
     () async {
@@ -226,6 +268,7 @@ void main() {
       );
       final legacy = await repository.read('default');
       expect(legacy.schema, ProfileModelSchema.legacy);
+      expect(legacy.displayName(legacy.primary), 'Preferred model');
       expect((await repository.read('secondary')).editable, isFalse);
       await repository.save('default', legacy, (
         primary: 'next-id',
@@ -371,10 +414,18 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('默认档案'), findsOneWidget);
+      expect(find.text('Preferred model'), findsOneWidget);
+      expect(find.text('Preferred model → archived'), findsOneWidget);
+      sdk.calls.clear();
       await _tap(tester, _row('对话模型'));
+      expect(sdk.calls, [
+        AstrBotOperation.getConfigProfile,
+        AstrBotOperation.listProviders,
+      ]);
+      expect(_row('Preferred model'), findsOneWidget);
       await tester.enterText(find.byType(CupertinoSearchTextField), 'next-id');
       await tester.pumpAndSettle();
-      expect(_row('Old model'), findsNothing);
+      expect(_row('Preferred model'), findsNothing);
       expect(_row('Embedding'), findsNothing);
       await _tap(tester, _row('Next model'));
       await _tap(tester, find.text('取消'));
@@ -390,7 +441,14 @@ void main() {
       await _tap(tester, moveUp.last);
       await _tap(tester, find.text('保存'));
       expect(sdk.writes, ['default']);
-      expect(find.text('old → next-id → archived'), findsOneWidget);
+      expect(
+        sdk.configs['default']!['agent']['config']['model']['fallback_provider_ids'],
+        ['old', 'next-id', 'archived'],
+      );
+      expect(
+        find.text('Preferred model → Next model → archived'),
+        findsOneWidget,
+      );
     },
   );
 

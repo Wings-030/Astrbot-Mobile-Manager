@@ -73,7 +73,7 @@ class ProfileModelUnavailable implements Exception {
 
 abstract interface class ProfileModelsRepository {
   Future<List<ProfileChoice>> profiles();
-  Future<ProfileModels> read(String id);
+  Future<ProfileModels> read(String id, {bool includeModelNames = true});
   Future<List<ProfileModelChoice>> choices();
   Future<void> save(String id, ProfileModels original, ProfileModelDraft draft);
 }
@@ -91,8 +91,28 @@ class LiveProfileModelsRepository implements ProfileModelsRepository {
   ];
 
   @override
-  Future<ProfileModels> read(String id) async =>
-      ProfileModels.fromConfig((await _core.profile(id)).values);
+  Future<ProfileModels> read(String id, {bool includeModelNames = true}) async {
+    final profile = ProfileModels.fromConfig((await _core.profile(id)).values);
+    if (!includeModelNames ||
+        !profile.editable ||
+        (profile.primary.isEmpty && (profile.fallbacks?.isEmpty ?? true))) {
+      return profile;
+    }
+
+    try {
+      final models = await choices();
+      return ProfileModels(
+        schema: profile.schema,
+        primary: profile.primary,
+        fallbacks: profile.fallbacks,
+        modelNames: Map.unmodifiable({
+          for (final model in models) model.id: model.name,
+        }),
+      );
+    } on AstrBotApiException {
+      return profile;
+    }
+  }
 
   @override
   Future<List<ProfileModelChoice>> choices() async {

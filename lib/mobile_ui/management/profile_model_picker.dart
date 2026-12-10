@@ -71,7 +71,7 @@ class _ProfileModelPickerState extends State<_ProfileModelPicker> {
 
   Future<_ModelOptions> _load() async {
     final id = _profile.id;
-    final profile = await widget.repository.read(id);
+    final profile = await widget.repository.read(id, includeModelNames: false);
     return (
       original: profile,
       choices: profile.editable

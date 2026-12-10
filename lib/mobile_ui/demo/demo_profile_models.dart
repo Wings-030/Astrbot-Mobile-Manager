@@ -25,16 +25,17 @@ class DemoProfileModelsRepository implements ProfileModelsRepository {
   }
 
   @override
-  Future<ProfileModels> read(String id) async {
+  Future<ProfileModels> read(String id, {bool includeModelNames = true}) async {
     final item = _profile(id);
     return ProfileModels(
       schema: ProfileModelSchema.builtIn,
       primary: item.field<String>('provider_id') ?? '',
       fallbacks: item.field<List<String>>('fallback_provider_ids') ?? const [],
       modelNames: {
-        for (final provider in _store.items(ManagedKind.provider))
-          provider.id.toString():
-              provider.field<String>('model') ?? provider.name,
+        if (includeModelNames)
+          for (final provider in _store.items(ManagedKind.provider))
+            provider.id.toString():
+                provider.field<String>('model') ?? provider.name,
       },
     );
   }
@@ -58,7 +59,7 @@ class DemoProfileModelsRepository implements ProfileModelsRepository {
     ProfileModels original,
     ProfileModelDraft draft,
   ) async {
-    final current = await read(id);
+    final current = await read(id, includeModelNames: false);
     if (original.primary != current.primary ||
         !listEquals(original.fallbacks, current.fallbacks)) {
       throw const ProfileModelsConflict();
