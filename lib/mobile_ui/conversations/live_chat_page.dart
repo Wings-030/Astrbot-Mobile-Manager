@@ -23,11 +23,13 @@ class LiveChatPage extends StatefulWidget {
     required this.session,
     required this.entry,
     this.onOpenWebUi,
+    this.onChanged,
   });
 
   final DashboardSession session;
   final ChatSessionSummary entry;
   final VoidCallback? onOpenWebUi;
+  final VoidCallback? onChanged;
 
   @override
   State<LiveChatPage> createState() => _LiveChatPageState();
@@ -85,6 +87,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
       config: _config,
     ))
       return;
+    widget.onChanged?.call();
     _draft.clear();
     setState(_files.clear);
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -206,6 +209,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
           final name = await chatText(context, '重命名会话', initial: _chat.title);
           if (name == null || !mounted) return;
           await _session.chat.renameSession(_id, name);
+          widget.onChanged?.call();
           await _chat.refresh();
         case 'config':
           final options = await _session.chat.chatConfigs();
@@ -225,6 +229,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
           });
           if (id == null || !mounted) return;
           await _session.chatRecords.moveSession(_id, id.isEmpty ? null : id);
+          widget.onChanged?.call();
           await _chat.refresh();
         case 'threads':
           final id = await chatOptions(context, '分支会话', {
@@ -246,6 +251,7 @@ class _LiveChatPageState extends State<LiveChatPage> {
           );
           if (!confirmed || !mounted) return;
           await _session.chat.deleteSession(widget.entry);
+          widget.onChanged?.call();
           _session.writeChatDraft(_id, '');
           if (mounted) Navigator.of(context).pop();
       }
@@ -327,6 +333,9 @@ class _LiveChatPageState extends State<LiveChatPage> {
     try {
       await action();
     } on AstrBotApiException catch (error) {
+      if (error.problem == AstrBotApiProblem.resultUnknown) {
+        widget.onChanged?.call();
+      }
       if (mounted) await dashboardMessage(context, error.problem.message);
     } finally {
       if (mounted) setState(() => _mutating = false);

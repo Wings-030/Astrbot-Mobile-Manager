@@ -40,6 +40,7 @@ class PreviewPage extends StatelessWidget {
     this.controller,
     this.listSliver,
     this.onRefresh,
+    this.bottomBar,
   });
 
   final String title;
@@ -49,66 +50,78 @@ class PreviewPage extends StatelessWidget {
   final ScrollController? controller;
   final Widget? listSliver;
   final Future<void> Function()? onRefresh;
+  final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
     final chrome = PreviewChrome.of(context);
     final padding = MediaQuery.paddingOf(context);
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: CustomScrollView(
-        controller: controller,
-        physics: onRefresh == null
-            ? null
-            : const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-        slivers: [
-          CupertinoSliverNavigationBar(
-            largeTitle: Text(title),
-            alwaysShowMiddle: false,
-            leading: leading,
-            automaticallyImplyLeading: leading == null,
-            trailing: trailing,
-            backgroundColor: chrome.opaque
-                ? CupertinoColors.systemGroupedBackground
-                : null,
-            enableBackgroundFilterBlur: !chrome.opaque,
-            transitionBetweenRoutes: !MediaQuery.disableAnimationsOf(context),
+    final bottomInset = bottomBar == null ? chrome.bottomInset : 0.0;
+    final scroll = CustomScrollView(
+      controller: controller,
+      physics: onRefresh == null
+          ? null
+          : const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+      slivers: [
+        CupertinoSliverNavigationBar(
+          largeTitle: Text(title),
+          alwaysShowMiddle: false,
+          leading: leading,
+          automaticallyImplyLeading: leading == null,
+          trailing: trailing,
+          backgroundColor: chrome.opaque
+              ? CupertinoColors.systemGroupedBackground
+              : null,
+          enableBackgroundFilterBlur: !chrome.opaque,
+          transitionBetweenRoutes: !MediaQuery.disableAnimationsOf(context),
+        ),
+        if (onRefresh case final refresh?)
+          CupertinoSliverRefreshControl(onRefresh: refresh),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            padding.left + PreviewStyle.pageInset,
+            0,
+            padding.right + PreviewStyle.pageInset,
+            listSliver == null ? bottomInset + PreviewStyle.pageInset : 0,
           ),
-          if (onRefresh case final refresh?)
-            CupertinoSliverRefreshControl(onRefresh: refresh),
+          sliver: SliverList.list(
+            children: [
+              for (final section in sections)
+                Padding(
+                  key: section.key == null ? null : ValueKey(section.key),
+                  padding: const EdgeInsets.only(
+                    bottom: PreviewStyle.sectionGap,
+                  ),
+                  child: section,
+                ),
+            ],
+          ),
+        ),
+        if (listSliver case final list?)
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               padding.left + PreviewStyle.pageInset,
               0,
               padding.right + PreviewStyle.pageInset,
-              listSliver == null
-                  ? chrome.bottomInset + PreviewStyle.pageInset
-                  : 0,
+              bottomInset + PreviewStyle.pageInset,
             ),
-            sliver: SliverList.list(
-              children: [
-                for (final section in sections)
-                  Padding(
-                    key: section.key == null ? null : ValueKey(section.key),
-                    padding: const EdgeInsets.only(
-                      bottom: PreviewStyle.sectionGap,
-                    ),
-                    child: section,
-                  ),
-              ],
-            ),
+            sliver: list,
           ),
-          if (listSliver case final list?)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                padding.left + PreviewStyle.pageInset,
-                0,
-                padding.right + PreviewStyle.pageInset,
-                chrome.bottomInset + PreviewStyle.pageInset,
-              ),
-              sliver: list,
+      ],
+    );
+    final bar = bottomBar;
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: Column(
+        children: [
+          Expanded(child: scroll),
+          if (bar != null)
+            SafeArea(
+              top: false,
+              minimum: EdgeInsets.only(bottom: chrome.bottomInset),
+              child: bar,
             ),
         ],
       ),

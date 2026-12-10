@@ -5,9 +5,9 @@
 | Issue | 阶段 | 现状与修复目标 |
 | --- | --- | --- |
 | [#7 管理资源列表中的刷新入口与业务条目混排](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/7) | [Phase 1](phases/PHASE_1.md) | 普通和分页管理列表已改为下拉刷新。短列表、空态、失败重试和断线快照已通过隔离测试及 Android 受控验收。 |
-| [#8 服务器连接表单文字样式异常及布局不统一](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/8) | [Phase 6](phases/PHASE_6.md) | 真机报告大红字及黄下划线。`ConnectionScreen._field()` 中标签样式继承需验证，首次配置与添加或编辑已有共同的 `ConnectionScreen` 调用入口。统一分组、字段样式、键盘及高级项，保留安全流程。 |
+| [#8 服务器连接表单文字样式异常及布局不统一](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/8) | [Phase 6](phases/PHASE_6.md) | 已将首次连接、新增和编辑统一为 Cupertino 分组表单，为标签设置主题文字样式。隔离测试覆盖浅深色、窄屏、输入、高级项保值和信任确认。原报告的 iOS 真机表现待复验。 |
 | [#9 点击管理列表条目无法打开详情页面，仅触发刷新](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/9) | [Phase 1](phases/PHASE_1.md) | 已修正异步详情导航使用的上下文。模型、更新公告和 Trace 的详情导航已通过 Android 受控验收，只读返回保留原列表状态，写入后按需刷新。 |
-| [#10 会话列表批量选择及删除交互不符合 Cupertino 设计风格](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/10) | [Phase 6](phases/PHASE_6.md) | Live 最近会话的选择、删除和刷新仍与数据行混排。改为原生编辑交互、独立批量栏、滑动删除、长按菜单及下拉刷新，检查历史与 Demo 对应页面。 |
+| [#10 会话列表批量选择及删除交互不符合 Cupertino 设计风格](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/10) | [Phase 6](phases/PHASE_6.md) | Live 最近、项目和历史会话及 Demo 共用导航栏编辑、选择圆圈、底部批量栏、滑动删除、长按菜单和下拉刷新。隔离测试已覆盖确认取消、部分失败与重试。设备手势及真实 Live 待复验。 |
 | [#11 动态配置编辑器缺少国际化解析及配置分类](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/11) | [Phase 4](phases/PHASE_4.md) | 共享编辑器已接入官方中英文词典和插件翻译，保留服务端分组、嵌套、条件和高级字段。译文搜索、原值保存和快捷模型更新已通过隔离测试，设备与真实 Live 待验收。 |
 | [#12 日志页面信息密度过低及连续阅读体验不足](https://github.com/Wings-030/Astrbot-Mobile-Manager/issues/12) | [Phase 3](phases/PHASE_3.md) | 连续控制台已提供正序正文、堆栈、跟随和紧凑工具栏。订阅、重连、去重和脱敏 ZIP 已通过隔离验证，设备和真实 Live 待验收。 |
 

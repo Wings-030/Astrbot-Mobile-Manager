@@ -50,8 +50,8 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 
 | 旧入口 | V2 入口 | 复用目标及保留能力 |
 | --- | --- | --- |
-| 会话 → 最近／新建 → 聊天 | 更多 → 会话 → 会话与聊天 → 最近／新建 | `LiveConversationsPage` → `LiveChatPage`；Demo `ConversationsPage` → `ChatPage`。保留草稿、附件、发送、续接、消息操作、工具反馈及现有媒体和卡片交互。Phase 6 优化列表编辑。 |
-| 会话 → 项目／工作区／历史会话 | 更多 → 会话 → 项目与工作区／历史会话 | `openLiveProjects()`、`openLiveWorkspace()`、`openLiveHistoryList()`；Demo 复用项目和历史页。会话列表内的原快捷入口继续可用。 |
+| 会话 → 最近／新建 → 聊天 | 更多 → 会话 → 会话与聊天 → 最近／新建 | `LiveConversationsPage` → `LiveChatPage`；Demo `ConversationsPage` → `ChatPage`。保留草稿、附件、发送、续接、消息操作、工具反馈及现有媒体和卡片交互。导航栏进入编辑，底栏管理已选会话。普通模式可左滑或长按菜单删除，列表可下拉刷新。 |
+| 会话 → 项目／工作区／历史会话 | 更多 → 会话 → 项目与工作区／历史会话 | `openLiveProjects()`、`openLiveWorkspace()`、`openLiveHistoryList()`；Demo 复用项目和历史页。会话列表内的原快捷入口继续可用。Live 历史会话在同一筛选范围内保留跨页选择，底栏保留导出。 |
 | 会话 → 会话分组／实时通信 | 更多 → 会话 → 分组／平台消息与实时通信 | `openLiveConversationGroups()`、`openLiveCommunication()`。保留分组管理、平台消息与连接状态。 |
 | 概览 → 打开设置，设置 → 服务器 | 概览右上角切到更多；更多 → 服务器与账号 → 服务器 | Live 复用 `onOpenServer`，保留服务器列表、详情、添加与编辑、切换、重连。Demo 使用「服务器连接」。概览快捷按钮保留更多当前返回栈。 |
 | 设置 → 账号 → 双因素认证／开发者 API Key | 更多 → 服务器与账号 → 账号相关页面 | `openLiveAccount()`。保留账号资料与登录状态、退出、TOTP 与恢复码、API Key 签发、权限、吊销及删除。 |
@@ -71,7 +71,7 @@ Live 的基础分派在 [`live_management_page.dart`](../../lib/mobile_ui/manage
 
 | 旧入口 | V2 入口 | 复用目标及保留能力 |
 | --- | --- | --- |
-| 首次启动／新增／编辑服务器、连接状态 | 首次连接仍走独立流程，新增和编辑从服务器入口打开 | `app.dart`、`ConnectionScreen`、`ConnectionStatus` 和设置服务器列表及详情。Phase 6 统一表单，保留 SSH、HTTP/HTTPS、密码、私钥及连接参数。 |
+| 首次启动／新增／编辑服务器、连接状态 | 首次连接仍走独立流程，新增和编辑从服务器入口打开 | `app.dart`、`ConnectionScreen`、`ConnectionStatus` 和设置服务器列表及详情。三个入口共用分组表单。SSH 端口、SSH 转发目标及 HTTPS 自定义证书指纹可在「高级设置」编辑。 |
 | 未连接、登录、初始化、升级密码、恢复或验证 | 继续使用相应的连接、认证及恢复流程 | `LiveOverviewPage`、`DashboardSignInPrompt`、会话及连接控制器。保留 SSH 指纹确认、TLS 证书验证、凭据安全存储及登录／退出后的导航。 |
 | 聊天消息卡片、工作台与链接触发的插件入口 | 相同上下文进入插件页面；通用入口在扩展工作台 | 核对现有客户端回调、桥接和旧 WebUI 回退；按当前上游契约验证动态页面与实际权限。 |
 

@@ -17,6 +17,9 @@ void main() {
     await tester.pumpWidget(AstrBotMobileApp(store: testStore()));
     await tester.pumpAndSettle();
     expect(find.text('连接服务器'), findsOneWidget);
+    expect(find.text('127.0.0.1'), findsNothing);
+    await tester.tap(find.text('高级设置'));
+    await tester.pumpAndSettle();
     expect(find.text('127.0.0.1'), findsOneWidget);
     expect(find.text('6185'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('server-settings')));
@@ -55,7 +58,6 @@ void main() {
     );
     Finder field(String label) => find.byKey(ValueKey(label));
     await tester.enterText(field('SSH 主机'), 'https://example.org');
-    await tester.enterText(field('SSH 端口'), '65536');
     final submit = find.text('保存并连接');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
@@ -63,7 +65,6 @@ void main() {
     expect(savedProfile, isNull);
     expect(find.text('请输入 IPv4、IPv6 或主机名'), findsOneWidget);
     await tester.enterText(field('SSH 主机'), 'example.org');
-    await tester.enterText(field('SSH 端口'), '22');
     await tester.enterText(field('SSH 用户名'), 'alice');
     await tester.enterText(field('SSH 密码'), 'test-only-password');
     await tester.ensureVisible(submit);

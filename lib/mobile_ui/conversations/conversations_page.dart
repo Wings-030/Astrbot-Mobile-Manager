@@ -38,11 +38,9 @@ class ConversationsPage extends StatefulWidget {
 }
 
 class _ConversationsPageState extends State<ConversationsPage> {
-  final _selected = <int>{};
   String _query = '';
   String _platform = '';
   String _sender = '';
-  bool _selecting = false;
 
   DemoChatStore get _store => widget.store;
 
@@ -66,20 +64,12 @@ class _ConversationsPageState extends State<ConversationsPage> {
       } else {
         _sender = key;
       }
-      _selected.clear();
     });
   }
 
-  Future<void> _delete(BuildContext context, List<int> ids) async {
-    if (await confirmChatDelete(
-          context,
-          '删除选中的会话？',
-          '将移除 ${ids.length} 条演示会话及其消息分支。',
-        ) &&
-        mounted) {
-      _store.deleteSessions(ids);
-      setState(_selected.clear);
-    }
+  Future<int> _delete(List<int> ids) async {
+    _store.deleteSessions(ids);
+    return 0;
   }
 
   Future<void> _addToProject(BuildContext context, int projectId) async {
@@ -148,20 +138,31 @@ class _ConversationsPageState extends State<ConversationsPage> {
                   (message) => message.text.toLowerCase().contains(query),
                 ));
       }).toList();
-      final selected = items
-          .where((item) => _selected.contains(item.id))
-          .map((item) => item.id)
-          .toList();
-
-      return ConversationListPage(
+      return ConversationListPage<int>(
         title: project?.title ?? (widget.history ? '历史会话' : '会话'),
+        listTitle: widget.history ? '历史记录' : '最近会话',
+        emptyLabel: query.isEmpty ? '暂无会话' : '没有找到匹配的会话',
+        selectionScope: (query, _platform, _sender, projectId),
+        items: [
+          for (final item in items)
+            (
+              id: item.id,
+              value: item.id,
+              title: item.title,
+              detail: widget.history
+                  ? '${item.platform} · ${item.sender}'
+                  : null,
+            ),
+        ],
+        onOpen: (id) => openChatSession(context, _store, id),
+        onDelete: _delete,
+        onExport: (ids) =>
+            openChatDocument(context, '导出预览', _store.export(ids)),
+        onRefresh: () async => setState(() {}),
         showCreate: !widget.history,
         onCreate: () => _create(context),
         searchPlaceholder: widget.history ? '搜索标题或消息' : '搜索会话',
-        onSearch: (value) => setState(() {
-          _query = value;
-          _selected.clear();
-        }),
+        onSearch: (value) => setState(() => _query = value),
         sections: [
           if (project != null)
             PreviewSection(
@@ -215,61 +216,6 @@ class _ConversationsPageState extends State<ConversationsPage> {
                 PreviewRow(
                   label: '历史会话',
                   onTap: () => openDemoHistory(context, _store),
-                ),
-              ],
-            ),
-          PreviewSection(
-            title: widget.history ? '历史记录' : '最近会话',
-            rows: [
-              if (items.isEmpty)
-                PreviewRow(label: query.isEmpty ? '暂无会话' : '没有找到匹配的会话')
-              else
-                for (final item in items)
-                  PreviewRow(
-                    key: ValueKey(item.id),
-                    label: item.title,
-                    detail: widget.history
-                        ? '${item.platform} · ${item.sender}'
-                        : null,
-                    selected: _selecting ? _selected.contains(item.id) : null,
-                    onTap: () {
-                      if (!_selecting) {
-                        openChatSession(context, _store, item.id);
-                      } else {
-                        setState(() {
-                          if (!_selected.add(item.id)) {
-                            _selected.remove(item.id);
-                          }
-                        });
-                      }
-                    },
-                  ),
-              PreviewRow(
-                label: _selecting ? '结束批量管理' : '批量管理',
-                onTap: _selecting || items.isNotEmpty
-                    ? () => setState(() {
-                        _selecting = !_selecting;
-                        _selected.clear();
-                      })
-                    : null,
-              ),
-            ],
-          ),
-          if (_selecting && selected.isNotEmpty)
-            PreviewSection(
-              title: '已选 ${selected.length} 条',
-              rows: [
-                PreviewRow(
-                  label: '导出所选会话',
-                  onTap: () => openChatDocument(
-                    context,
-                    '导出预览',
-                    _store.export(selected),
-                  ),
-                ),
-                PreviewRow(
-                  label: '删除所选会话',
-                  onTap: () => _delete(context, selected),
                 ),
               ],
             ),

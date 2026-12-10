@@ -11,6 +11,7 @@ import '../connected/dashboard_feedback.dart';
 import '../connected/dashboard_session.dart';
 import 'chat_controls.dart';
 import 'chat_download.dart';
+import 'conversation_list_page.dart';
 import 'live_conversations_page.dart';
 
 Future<void> openLiveProjects(
@@ -309,168 +310,216 @@ class _HistoryList extends StatefulWidget {
 }
 
 class _HistoryListState extends State<_HistoryList> {
-  late Future<ConversationResults> _results = _fetch();
+  final _read = ConversationListRead<(int, ConversationResults)>();
   int _page = 1;
   String _query = '';
   String? _platform;
-  bool _selecting = false;
-  bool _busy = false;
-  final _selected = <(String, String), ConversationRecord>{};
+  int? _lease;
+  bool _authenticated = false;
+  bool _filtering = false;
 
   ChatRecordsRepository get _repo => widget.session.chatRecords;
-  Future<ConversationResults> _fetch() =>
-      _repo.conversations(page: _page, query: _query, platform: _platform);
-  void _reload() => setState(() => _results = _fetch());
 
-  Future<void> _action(Future<void> Function() callback) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await callback();
-    } on AstrBotApiException catch (error) {
-      if (mounted) await dashboardMessage(context, error.problem.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _lease = widget.session.refreshLease;
+    _authenticated = widget.session.authenticated;
+    widget.session.addListener(_onConnection);
+    if (_lease != null) _read.refresh(_fetch, _onRead);
   }
 
   @override
-  Widget build(BuildContext context) => PreviewPage(
-    title: '历史会话',
-    sections: [
-      CupertinoSearchTextField(
-        placeholder: '搜索标题或消息',
-        onSubmitted: (value) {
-          _query = value.trim();
-          _page = 1;
-          _reload();
-        },
-      ),
-      PreviewSection(
-        rows: [
-          PreviewRow(
-            label: '平台筛选',
-            value: _platform ?? '全部',
-            onTap: _busy
-                ? null
-                : () => _action(() async {
-                    final choices = await _repo.conversationPlatforms();
-                    if (!context.mounted) return;
-                    final platform = await chatOptions(context, '平台筛选', {
-                      '': '全部',
-                      ...choices,
-                    });
-                    if (platform == null || !mounted) return;
-                    _platform = platform.isEmpty ? null : platform;
-                    _page = 1;
-                    _reload();
-                  }),
-          ),
-          PreviewRow(
-            label: _selecting ? '结束选择' : '批量选择',
-            onTap: () => setState(() {
-              _selecting = !_selecting;
-              _selected.clear();
-            }),
-          ),
-          if (_selected.isNotEmpty) ...[
-            PreviewRow(
-              label: '导出选中',
-              value: '${_selected.length}',
-              onTap: _busy
-                  ? null
-                  : () => _action(
-                      () => _export(context, _repo, _selected.values.toList()),
-                    ),
-            ),
-            PreviewRow(
-              label: '删除选中',
-              value: '${_selected.length}',
-              onTap: _busy
-                  ? null
-                  : () => _action(() async {
-                      if (!await confirmChatDelete(
-                            context,
-                            '删除历史会话？',
-                            '将删除选中的 ${_selected.length} 项记录。',
-                          ) ||
-                          !mounted)
-                        return;
-                      final failed = await _repo.deleteConversations(
-                        _selected.values.toList(),
-                      );
-                      if (context.mounted && failed > 0)
-                        await dashboardMessage(
-                          context,
-                          '$failed 项记录未删除，请查看刷新后的列表。',
-                        );
-                      if (mounted) {
-                        _selected.clear();
-                        _page = 1;
-                        _reload();
-                      }
-                    }),
-            ),
-          ],
-        ],
-      ),
-      DashboardData(
-        future: _results,
-        onRetry: _reload,
-        builder: (context, result) => PreviewSection(
-          title: '第 $_page / ${result.totalPages} 页',
+  void dispose() {
+    widget.session.removeListener(_onConnection);
+    _read.invalidate();
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _onRead() {
+    if (_read.data case (final page, _)) _page = page;
+    _changed();
+  }
+
+  void _onConnection() {
+    final lease = widget.session.refreshLease;
+    final authenticated = widget.session.authenticated;
+    if (lease == _lease && authenticated == _authenticated) return;
+    _lease = lease;
+    _authenticated = authenticated;
+    _read.invalidate(clear: !authenticated);
+    if (lease != null) _read.refresh(_fetch, _onRead);
+    _changed();
+  }
+
+  Future<(int, ConversationResults)> _fetch() async {
+    final page = _page;
+    final query = _query;
+    final platform = _platform;
+    final lease = _lease;
+    final load = _repo.conversations;
+    final result = await load(page: page, query: query, platform: platform);
+    final last = result.totalPages;
+    if (page <= last || !mounted || lease != _lease) return (page, result);
+    return (last, await load(page: last, query: query, platform: platform));
+  }
+
+  Future<void> _reload({bool clear = false, bool afterWrite = false}) async {
+    if (!mounted) return;
+    if (clear || afterWrite) _read.invalidate(clear: clear);
+    if (_lease == null) {
+      _changed();
+      return;
+    }
+    final read = _read.refresh(_fetch, _onRead);
+    _changed();
+    await read;
+  }
+
+  void _search(String value) {
+    final query = value.trim();
+    if (query == _query) return;
+    _query = query;
+    _page = 1;
+    _reload(clear: true);
+  }
+
+  void _goToPage(int page) {
+    _page = page;
+    _reload(clear: true);
+  }
+
+  Future<void> _filter() async {
+    final lease = _lease;
+    if (_filtering || lease == null) return;
+    setState(() => _filtering = true);
+    try {
+      final choices = await _repo.conversationPlatforms();
+      if (!mounted || lease != _lease) return;
+      final platform = await chatOptions(context, '平台筛选', {
+        '': '全部',
+        ...choices,
+      });
+      if (!mounted ||
+          lease != _lease ||
+          platform == null ||
+          platform == (_platform ?? ''))
+        return;
+      _platform = platform.isEmpty ? null : platform;
+      _goToPage(1);
+    } on AstrBotApiException catch (error) {
+      if (mounted) await dashboardMessage(context, error.problem.message);
+    } finally {
+      if (mounted) setState(() => _filtering = false);
+    }
+  }
+
+  Future<void> _open(ConversationRecord record) async {
+    var changed = false;
+    await pushPreviewPage(
+      context,
+      title: record.title,
+      builder: (_) => _HistoryDetail(_repo, record, () => changed = true),
+    );
+    if (changed) await _reload(afterWrite: true);
+  }
+
+  Future<int> _delete(List<ConversationRecord> records, int? lease) async {
+    if (lease == null || lease != widget.session.refreshLease) {
+      throw const AstrBotApiException(AstrBotApiProblem.unavailable);
+    }
+    final int failed;
+    if (records.length == 1) {
+      await _repo.removeHistory(records.single);
+      failed = 0;
+    } else {
+      failed = await _repo.deleteConversations(records);
+    }
+    if (lease == _lease) await _reload(afterWrite: true);
+    return failed;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_authenticated) return const DashboardSignInPrompt(title: '历史会话');
+    final lease = _lease;
+    final online = lease != null;
+    final (page, result) = _read.data ?? (_page, null);
+    return ConversationListPage<ConversationRecord>(
+      title: '历史会话',
+      listTitle: result == null ? null : '第 $page / ${result.totalPages} 页',
+      emptyLabel: '暂无记录',
+      searchPlaceholder: '搜索标题或消息',
+      searchOnSubmit: true,
+      showCreate: false,
+      onSearch: _search,
+      onOpen: online ? _open : null,
+      onRefresh: online ? _reload : null,
+      onDelete: (records) => _delete(records, lease),
+      onExport: (records) => _export(context, _repo, records),
+      selectionScope: (lease, _query, _platform),
+      selectionPage: page,
+      canManage: online && !_read.loading && _read.error == null,
+      busy: _filtering,
+      items: result == null
+          ? null
+          : [
+              for (final item in result.items)
+                (
+                  id: (item.origin, item.id),
+                  value: item,
+                  title: item.title,
+                  detail: [item.origin, ?item.platform].join(' · '),
+                ),
+            ],
+      sections: [
+        if (!online) const PreviewSection(rows: [PreviewRow(label: '面板连接中断')]),
+        PreviewSection(
           rows: [
-            if (result.items.isEmpty) const PreviewRow(label: '暂无记录'),
-            for (final item in result.items)
-              PreviewRow(
-                label: item.title,
-                detail: item.origin,
-                value: item.platform,
-                selected: _selecting
-                    ? _selected.containsKey((item.origin, item.id))
-                    : null,
-                onTap: _selecting
-                    ? () => setState(() {
-                        final key = (item.origin, item.id);
-                        if (_selected.remove(key) == null)
-                          _selected[key] = item;
-                      })
-                    : () async {
-                        await pushPreviewPage(
-                          context,
-                          title: item.title,
-                          builder: (_) => _HistoryDetail(_repo, item),
-                        );
-                        if (mounted) _reload();
-                      },
-              ),
-            if (_page > 1)
-              PreviewRow(
-                label: '上一页',
-                onTap: () {
-                  _page--;
-                  _reload();
-                },
-              ),
-            if (_page < result.totalPages)
-              PreviewRow(
-                label: '下一页',
-                onTap: () {
-                  _page++;
-                  _reload();
-                },
-              ),
+            PreviewRow(
+              label: '平台筛选',
+              value: _platform ?? '全部',
+              onTap: online && !_filtering ? _filter : null,
+            ),
           ],
         ),
-      ),
-    ],
-  );
+        if (_read.error case final error?)
+          DashboardFailure(error, onRetry: online ? _reload : null)
+        else if (result == null && _read.loading)
+          const Center(child: CupertinoActivityIndicator()),
+      ],
+      afterList: result != null && result.totalPages > 1
+          ? PreviewSection(
+              key: const ValueKey('history-pagination'),
+              rows: [
+                if (page > 1)
+                  PreviewRow(
+                    label: '上一页',
+                    onTap: online && !_read.loading
+                        ? () => _goToPage(page - 1)
+                        : null,
+                  ),
+                if (page < result.totalPages)
+                  PreviewRow(
+                    label: '下一页',
+                    onTap: online && !_read.loading
+                        ? () => _goToPage(page + 1)
+                        : null,
+                  ),
+              ],
+            )
+          : null,
+    );
+  }
 }
 
 class _HistoryDetail extends StatefulWidget {
-  const _HistoryDetail(this.repo, this.record);
+  const _HistoryDetail(this.repo, this.record, this.onChanged);
   final ChatRecordsRepository repo;
   final ConversationRecord record;
+  final VoidCallback onChanged;
 
   @override
   State<_HistoryDetail> createState() => _HistoryDetailState();
@@ -515,6 +564,7 @@ class _HistoryDetailState extends State<_HistoryDetail> {
       for (final (i, row) in source.indexed)
         i == index ? {...row, 'content': value} : row,
     ]);
+    widget.onChanged();
     if (mounted) _reload();
   }
 
@@ -536,6 +586,7 @@ class _HistoryDetailState extends State<_HistoryDetail> {
                     );
                     if (name == null || !mounted) return;
                     await widget.repo.renameConversation(widget.record, name);
+                    widget.onChanged();
                     if (mounted) setState(() => _title = name);
                   }),
           ),
@@ -560,6 +611,7 @@ class _HistoryDetailState extends State<_HistoryDetail> {
                         !mounted)
                       return;
                     await widget.repo.removeHistory(widget.record);
+                    widget.onChanged();
                     if (context.mounted) Navigator.of(context).pop();
                   }),
           ),
